@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ANKA - Cricket Scorer App</title>
 <meta name="claude:search" content="ANKA, an offline cricket and box cricket match scorer for a phone. The umpire taps runs, extras and wickets on a large keypad and the app keeps a live scoreboard, scorecard, charts and ball-by-ball log, with PDF export, a result poster, a big-screen scoreboard and a tournament points table with leaders. Light design in navy blue and orange. Similar to a cricket scoring app or digital scorebook.">
-<meta name="author" content="Er. Surendra Pant">
-<meta name="description" content="ANKA (अङ्क, Nepali for score) by Er. Surendra Pant: offline cricket match scorer with live scorecard, ball-by-ball log and shareable scorecard image.">
+<meta name="author" content="Rabbit Solutions">
+<meta name="description" content="ANKA (अङ्क, Nepali for score) by Rabbit Solutions: offline cricket match scorer with live scorecard, ball-by-ball log and shareable scorecard image.">
 <meta name="theme-color" content="#05060A">
 <script>try{var p=JSON.parse(localStorage.getItem('cricscore.prefs')||'{}');document.documentElement.dataset.theme=p.theme==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -672,6 +672,8 @@ html[data-theme="dark"] body{background:radial-gradient(70% 45% at 0% 0%,rgba(15
 [data-theme="dark"] #inst{background:rgba(16,19,28,.94);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 24px 50px -20px #000}
 [data-theme="dark"] #inst .it b{color:#fff}
 @media(prefers-reduced-motion:reduce){[data-theme="dark"] .k:active,[data-theme="dark"] .a:active,[data-theme="dark"] .x:active{transform:none}}
+.credit a{color:inherit;font-weight:700;text-decoration:none;border-bottom:1px solid currentColor}
+[data-theme="dark"] .credit a{color:#9CBCFF}
 </style>
 </head>
 <body>
@@ -1413,7 +1415,7 @@ function render(){
   const m = M();
   let tab = ui.tab; if(!m && tab !== 'matches') tab = 'setup';
   const view = tab === 'setup' ? setupView() : tab === 'score' ? scoreView(m) : tab === 'card' ? cardView(m) : tab === 'charts' ? chartsView(m) : tab === 'log' ? logView(m) : matchesView(m);
-  $('#app').innerHTML = topBar(m) + view + '<footer class="credit"><b>ANKA</b> <span lang="ne">अङ्क</span><br>Developed by Er. Surendra Pant</footer>';
+  $('#app').innerHTML = topBar(m) + view + '<footer class="credit"><b>ANKA</b> <span lang="ne">अङ्क</span><br>Developed by <a href="https://rabbitsolutions.com.np" target="_blank" rel="noopener">Rabbit Solutions</a></footer>';
   const tabs = [['score','Score',IC.score],['card','Scorecard',IC.card],['charts','Charts',IC.chart],['log','Ball log',IC.log],['matches','Matches',IC.match]];
   $('#tabs').innerHTML = m && tab !== 'setup' ? '<div>' + tabs.map(([k,l,i]) => `<button class="${tab===k?'on':''}" data-a="tab" data-v="${k}">${i}${l}</button>`).join('') + '</div>' : '';
   $('#tabs').style.display = m && tab !== 'setup' ? '' : 'none';
@@ -2184,7 +2186,7 @@ function importData(x){
 const NE = {
   // tabs, top bar, common
   'Score':'स्कोर','Scorecard':'स्कोरकार्ड','Charts':'चार्ट','Ball log':'बल विवरण','Matches':'खेलहरू','More':'थप',
-  'Saved':'सुरक्षित','Offline ready':'इन्टरनेट बिना चल्छ','Cricket scorer app':'क्रिकेट स्कोर एप','Developed by Er. Surendra Pant':'निर्माता: इ. सुरेन्द्र पन्त',
+  'Saved':'सुरक्षित','Offline ready':'इन्टरनेट बिना चल्छ','Cricket scorer app':'क्रिकेट स्कोर एप','Developed by':'निर्माता:',
   'Cancel':'रद्द गर्नुहोस्','Save':'सुरक्षित गर्नुहोस्','Delete':'मेटाउनुहोस्','Open':'खोल्नुहोस्','Close':'बन्द गर्नुहोस्','Edit':'सच्याउनुहोस्','Change':'बदल्नुहोस्',
   'Got it':'बुझेँ','Not now':'अहिले होइन','Install':'इन्स्टल गर्नुहोस्','Install ANKA':'ANKA इन्स्टल गर्नुहोस्','Install ANKA on this phone':'यो फोनमा ANKA इन्स्टल गर्नुहोस्',
   'Opens full screen and works offline':'पूरा स्क्रिनमा खुल्छ र इन्टरनेट बिना चल्छ',
