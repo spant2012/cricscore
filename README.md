@@ -7,6 +7,7 @@ CricScore is an offline cricket scorer for your phone. The umpire or scorer taps
 ## Features
 
 - Big keypad for runs, extras, wickets and undo
+- Overthrows (also on run outs), penalty runs, and a 5+ key for bonus or custom runs
 - Live scoreboard, full scorecard and ball-by-ball log
 - Charts tab, and a big-screen scoreboard view
 - A4 PDF scorecard, result poster image and a text summary to share

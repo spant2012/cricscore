@@ -134,7 +134,7 @@ b,strong{font-weight:700}
 .now .l b{color:var(--tx);font-weight:700}
 .now .r{flex:none;font-size:13px;font-weight:600;color:var(--pav)}
 .now .r.fh{color:var(--brass2)}
-.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .k{height:76px;border-radius:14px;background:var(--s1);border:1px solid var(--line2);color:var(--tx);box-shadow:0 2px 0 var(--s4);
   font-family:var(--fc);font-stretch:72%;font-size:40px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;
   transition:transform .06s,box-shadow .06s,background .06s;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -409,6 +409,22 @@ table.pt{font-size:13.5px}
 .potm span{font-size:13px;color:var(--mut)}
 .ldt{margin-top:-4px}
 .ldt select{font-size:14.5px;padding-top:10px;padding-bottom:10px}
+
+/* more runs & overthrows */
+.ball.ot{background:var(--slatebg);border-color:var(--brass);color:var(--brass2)}
+.ball.bonus{background:var(--brassbg);border-color:var(--brass);color:var(--brass2);font-weight:800}
+.k.kx{font-size:30px;font-stretch:75%;color:var(--pav);background:var(--s2)}
+.k.kx small{color:var(--mut)}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rk{height:72px;border-radius:14px;background:var(--s1);border:1px solid var(--line2);box-shadow:0 2px 0 var(--s4);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:var(--fc);font-stretch:72%;font-size:34px;font-weight:800;color:var(--pav);line-height:1}
+.rk small{font-family:var(--f);font-stretch:100%;font-size:11.5px;font-weight:600;color:var(--dim);margin-top:4px}
+.rk:active{transform:translateY(2px);box-shadow:none}
+.rk.rin{padding:6px}
+.rk.rin input{height:100%;text-align:center;font-family:var(--fc);font-stretch:72%;font-size:30px;font-weight:800;padding:0 4px;border-radius:10px}
+.otrow{margin-top:8px}
+.otrow>span{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
+.otrow .chip{min-width:52px}
 </style>
 </head>
 <body>
@@ -448,7 +464,7 @@ function derive(m, idx){
     return bm[id]; };
   const arrive = id => { const b = B(id); if(b && b.ret && !b.final){ b.out=false; b.ret=false; b.how=''; } return b; };
   const W = id => { if(!wm[id]){ wm[id] = {id,name:nameOf(id),balls:0,r:0,w:0,m:0,dots:0,wd:0,nb:0}; d.bowlers.push(wm[id]); } return wm[id]; };
-  let s = null, n = null, part = null, fh = false;
+  let s = null, n = null, part = null, fh = false, penCarry = 0;
   if(inn.openers){ s = inn.openers[0]; n = inn.openers[1]; B(s); B(n); }
   const newPart = () => { if(s && n){ part = {a:s,b:n,an:nameOf(s),bn:nameOf(n),runs:0,balls:0,ar:0,ab:0,br:0,bb:0,ex:0,open:true,wk:d.wkts+1}; d.parts.push(part); } };
   newPart();
@@ -464,7 +480,8 @@ function derive(m, idx){
 
   for(const ev of inn.events){
     if(ev.k === 'swap'){ [s,n] = [n,s]; continue; }
-    if(ev.k === 'pen'){ d.runs += ev.runs; d.ex.pen += ev.runs; d.ex.total += ev.runs; if(part){ part.runs += ev.runs; part.ex += ev.runs; } continue; }
+    if(ev.k === 'pen'){ d.runs += ev.runs; d.ex.pen += ev.runs; d.ex.total += ev.runs; if(part){ part.runs += ev.runs; part.ex += ev.runs; }
+      const lo = d.overs[d.overs.length-1]; if(lo && lo.no === Math.floor(d.legal/BPO)) lo.runs += ev.runs; else penCarry += ev.runs; continue; }
     if(ev.k === 'retire'){
       const o = B(ev.out), isOut = ev.kind === 'Retired out';
       if(o){ o.ret = true; o.final = isOut; o.out = isOut; o.how = isOut ? 'retired out' : 'retired hurt'; }
@@ -475,16 +492,16 @@ function derive(m, idx){
       newPart(); continue; }
     if(ev.k !== 'ball') continue;
 
-    const ex = ev.ex || 'none', bat = ev.bat || 0, xr = ev.xr || 0;
+    const ex = ev.ex || 'none', bat = ev.bat || 0, xr = ev.xr || 0, ot = ev.ot || 0;
     const legal = ex === 'none' || ex === 'b' || ex === 'lb';
     const AUTO = ev.ar !== false;
     const total = bat + xr, ovNo = Math.floor(d.legal/BPO);
     let ov = d.overs[d.overs.length-1];
-    if(!ov || ov.no !== ovNo){ ov = {no:ovNo,bw:ev.bw,runs:0,bowlerRuns:0,legal:0,wk:0,balls:[]}; d.overs.push(ov); }
+    if(!ov || ov.no !== ovNo){ ov = {no:ovNo,bw:ev.bw,runs:penCarry,bowlerRuns:0,legal:0,wk:0,balls:[]}; d.overs.push(ov); penCarry = 0; }
     const st = B(s) || {r:0,b:0,x4:0,x6:0}, bo = W(ev.bw);
     d.runs += total;
     if(ex !== 'none'){ d.ex[ex] += xr; d.ex.total += xr; }
-    st.r += bat; if(ex !== 'wd') st.b++; if(bat === 4) st.x4++; if(bat === 6) st.x6++;
+    st.r += bat; if(ex !== 'wd') st.b++; if(!ot && bat === 4) st.x4++; if(!ot && bat === 6) st.x6++;
     const charged = ex==='none' ? bat : ex==='wd' ? xr : ex==='nb' ? bat+xr : 0;
     bo.r += charged; if(legal){ bo.balls++; if(total === 0) bo.dots++; }
     if(ex === 'wd') bo.wd += xr; if(ex === 'nb') bo.nb++;
@@ -493,7 +510,7 @@ function derive(m, idx){
       part.runs += total; if(legal) part.balls++; if(ex !== 'none') part.ex += xr;
       if(s === part.a){ part.ar += bat; if(ex !== 'wd') part.ab++; }
       else if(s === part.b){ part.br += bat; if(ex !== 'wd') part.bb++; } }
-    const rec = {id:ev.id, ex, bat, xr, total, legal, w:ev.w||null, bw:ev.bw, strikerName:nameOf(s), bowlerName:nameOf(ev.bw)};
+    const rec = {id:ev.id, ex, bat, xr, ot, total, legal, w:ev.w||null, bw:ev.bw, strikerName:nameOf(s), bowlerName:nameOf(ev.bw)};
     ov.balls.push(rec);
 
     const run = ex==='none' ? bat : ex==='wd' ? Math.max(0,xr-1) : ex==='nb' ? bat : xr;
@@ -641,20 +658,24 @@ function ball(o){
   const legal = !o.ex || o.ex === 'none' || o.ex === 'b' || o.ex === 'lb';
   const preD = S.d[m.cur], msId = preD.s, msPre = msId && preD.byId[msId] ? preD.byId[msId].r : 0;
   const bwId = inn.bowlerId, bwPre = (preD.bowlers.find(b => b.id === bwId) || {w:0}).w;
-  inn.events.push({k:'ball', id:uid(), bw:inn.bowlerId, bat:o.bat||0, ex:o.ex||'none', xr:o.xr||0, w:o.w||null, ar:m.autoRotate !== false});
+  const ev = {k:'ball', id:uid(), bw:inn.bowlerId, bat:o.bat||0, ex:o.ex||'none', xr:o.xr||0, w:o.w||null, ar:m.autoRotate !== false};
+  if(o.ot > 0) ev.ot = o.ot;
+  inn.events.push(ev);
   ui.armed = null;
   const S2 = sum(m), d = S2.d[m.cur];
   const overEnd = legal && d.legal % BPO === 0 && d.legal > 0;
   const finished = S2.done[m.cur];
-  const exName = {wd:'Wide', nb:'No ball', b:'Bye', lb:'Leg bye'}[o.ex], boundary = (o.bat === 6 || o.bat === 4) && (!o.ex || o.ex === 'none' || o.ex === 'nb');
+  const exName = {wd:'Wide', nb:'No ball', b:'Bye', lb:'Leg bye'}[o.ex], boundary = !(o.ot > 0) && (o.bat === 6 || o.bat === 4) && (!o.ex || o.ex === 'none' || o.ex === 'nb');
   let say = '';
   if(o.w){ vib([40,30,40]); signal('OUT!', o.w.kind, 'out'); say = 'Out! ' + o.w.kind + '.'; }
   else if(o.bat === 6 && boundary){ vib([20,20,30]); signal('SIX', 'Maximum', 'six'); say = 'Six!'; }
   else if(o.bat === 4 && boundary){ vib([20,20,20]); signal('FOUR', 'Boundary', 'four'); say = 'Four!'; }
+  else if(o.ot > 0){ vib([20,20,20]); const tt = (o.ex && o.ex !== 'none' && o.ex !== 'nb') ? o.xr : (o.bat||0); signal('OVERTHROW', (exName ? exName + ', ' : '') + plural(tt,'run') + ' with ' + o.ot + ' overthrow' + (o.ot===1?'':'s'), 'ex'); say = 'Overthrow! ' + plural(tt,'run') + '.'; }
+  else if((!o.ex || o.ex === 'none') && o.bat > 6){ vib([20,20,30]); signal(String(o.bat), 'Bonus runs', 'six'); say = o.bat + ' runs!'; }
   else if(exName){ vib(15); signal(exName.toUpperCase(), o.ex === 'nb' ? 'Free hit next ball' : (o.xr + (o.xr === 1 ? ' run' : ' runs')), 'ex'); say = exName + (o.ex === 'nb' ? '. Free hit.' : '.'); }
   else vib(10);
   const lastOv = d.overs[d.overs.length-1], maiden = overEnd && lastOv && lastOv.legal === BPO && lastOv.bowlerRuns === 0;
-  if(overEnd && !finished && !o.w && !boundary && !exName) signal(maiden ? 'MAIDEN' : 'OVER', maiden ? (lastOv.balls[0] ? lastOv.balls[0].bowlerName : '') + ', over ' + (d.legal / BPO) : 'Over ' + (d.legal / BPO) + ' complete', 'gold');
+  if(overEnd && !finished && !o.w && !boundary && !exName && !(o.ot > 0) && !(o.bat > 6)) signal(maiden ? 'MAIDEN' : 'OVER', maiden ? (lastOv.balls[0] ? lastOv.balls[0].bowlerName : '') + ', over ' + (d.legal / BPO) : 'Over ' + (d.legal / BPO) + ' complete', 'gold');
   if(overEnd && !finished) say += ' ' + (maiden ? 'Maiden over. ' : '') + d.batName + ' ' + d.runs + ' for ' + d.wkts + ', after ' + plural(d.legal / BPO, 'over') + '.';
   if(finished) say += ' ' + (S2.phase === 'done' ? (S2.result || 'Match complete') : 'Innings complete. ' + d.batName + ' ' + d.runs + ' for ' + d.wkts) + '.';
   const bAlert = o.w ? bowlingAlert(m, m.cur, bwId, bwPre) : null;
@@ -693,6 +714,21 @@ function run(n){
   ball({ex:a, xr:n});
 }
 
+function runCustom(n, ot){
+  const m = M(), S = sum(m); if(S.phase !== 'live') return;
+  n = Math.max(0, Math.min(99, parseInt(n,10) || 0)); ot = Math.max(0, Math.min(n, parseInt(ot,10) || 0));
+  const a = ui.armed;
+  if(!a) return ball({bat:n, ot});
+  if(a === 'wd') return ball({ex:'wd', xr:1+n, ot});
+  if(a === 'nb') return ball({ex:'nb', xr:1, bat:n, ot});
+  if(n === 0){ ui.armed = null; render(); return; }
+  ball({ex:a, xr:n, ot});
+}
+function openRuns(mode){
+  const m = M(), S = sum(m); if(S.phase !== 'live') return; const inn = cur(m);
+  if(!inn.openers){ openStart(); return; } if(!inn.bowlerId){ openBowler(); return; }
+  openSheet('runs', {mode:mode||'more', run:1, ot:4, n:''});
+}
 function swapStrike(){ const m = M(); cur(m).events.push({k:'swap', id:uid()}); commit(); toast('Strike rotated'); }
 
 function startNextInnings(){
@@ -758,7 +794,9 @@ const SHEETS = {
       <div class="chips">${kinds.map(k => `<button class="chip bad ${w.kind===k?'on':''} ${d.freeHit&&k!=='Run out'?'off':''}" data-a="wkKind" data-v="${k}">${k}</button>`).join('')}</div>
       ${ro ? `<h4>Who is out</h4><div class="chips">${[d.s,d.n].filter(Boolean).map(id => `<button class="chip ${w.out===id?'on':''}" data-a="wkOut" data-v="${id}">${esc(nm(id))}${id===d.s?' · striker':''}</button>`).join('')}</div>
       <h4>Runs completed before the run out</h4>
-      <div class="step"><button data-a="wkRuns" data-v="-1">−</button><b>${w.runs}</b><button data-a="wkRuns" data-v="1">+</button></div>` : ''}
+      <div class="step"><button data-a="wkRuns" data-v="-1">−</button><b>${w.runs}</b><button data-a="wkRuns" data-v="1">+</button></div>
+      <h4>Overthrows on this ball</h4>
+      <div class="step"><button data-a="wkOt" data-v="-1">−</button><b>${w.ot||0}</b><button data-a="wkOt" data-v="1">+</button></div>` : ''}
       <h4>Fielder (optional)</h4>
       <label class="f"><select id="wk-f" data-a="wkField"><option value="">—</option>${bsq.map(p => `<option ${w.fielder===p.name?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
       <h4>Incoming batter</h4>
@@ -802,8 +840,26 @@ const SHEETS = {
       <label class="f"><span>Name</span><input data-k="apn" value="${esc(v('apn',''))}" placeholder="Player name"></label></div>
       <button class="btn sec block" data-a="addPlayer">${IC.plus} Add player</button>`};
   },
+  runs(m, x){
+    const a = ui.armed, lab = {wd:'wides', nb:'runs off the bat on the no ball', b:'byes', lb:'leg byes'}[a] || 'runs off the bat';
+    const big = [5,7,8,10,12];
+    const more = `<h4>${a ? 'How many ' + lab + '?' : 'Runs off the bat, including box-cricket bonus spots'}</h4>
+      <div class="rgrid">${big.map(n => `<button class="rk" data-a="rcPick" data-v="${n}">${n}<small>${n===8?'Bonus spot':n===5?'All run':'runs'}</small></button>`).join('')}
+      <label class="rk rin"><input id="rc-n" type="number" inputmode="numeric" min="0" max="99" placeholder="Any" value="${esc(x.n)}" aria-label="Custom runs"></label></div>
+      <button class="btn sec block" style="margin-top:8px" data-a="rcCustom">Add the number typed</button>`;
+    const total = x.run + x.ot;
+    const otb = `<h4>Overthrows${a ? ' on the ' + {wd:'wide',nb:'no ball',b:'bye',lb:'leg bye'}[a] : ''}</h4>
+      <div class="otrow"><span>Runs run</span><div class="chips">${[0,1,2,3].map(n => `<button class="chip ${x.run===n?'on':''}" data-a="otRun" data-v="${n}">${n}</button>`).join('')}</div></div>
+      <div class="otrow"><span>Overthrow runs</span><div class="chips">${[1,2,3,4,5,6].map(n => `<button class="chip ${x.ot===n?'on':''}" data-a="otOt" data-v="${n}">${n}${n===4?' (to boundary)':''}</button>`).join('')}</div></div>
+      <button class="btn block" style="margin-top:12px" data-a="otGo">Add ${total} run${total===1?'':'s'} (${x.run} run + ${x.ot} overthrow${x.ot===1?'':'s'})</button>
+      <p class="muted" style="font-size:12.5px;margin:8px 0 0;line-height:1.5">${a ? 'Overthrows count as more ' + {wd:'wides',nb:'runs off the bat',b:'byes',lb:'leg byes'}[a] + '.' : 'Overthrows go to the batter and the bowler, but they never count as a four or six.'} For a run out with overthrows, use Wicket.</p>`;
+    const pen = `<h4>Penalty runs to the batting team</h4>
+      <div class="chips">${[5,1,2].map(n => `<button class="chip" data-a="penQuick" data-v="${n}">+${n}</button>`).join('')}<button class="chip" data-a="openPenalty">Other amount</button></div>`;
+    return {kicker: a ? 'On a ' + {wd:'wide',nb:'no ball',b:'bye',lb:'leg bye'}[a] : 'Scoring', title: x.mode === 'ot' ? 'Overthrows' : 'More Runs', html: x.mode === 'ot' ? otb + more + pen : more + otb + pen};
+  },
   penalty(m, x){
-    return {kicker:'Extras', title:'Penalty Runs', html:`<div class="chips">${[1,2,5].map(n=>`<button class="chip ${x.n===n?'on':''}" data-a="penPick" data-v="${n}">${n} run${n>1?'s':''}</button>`).join('')}</div>
+    return {kicker:'Extras', title:'Penalty Runs', html:`<p class="muted" style="font-size:13px;margin:0 0 10px">Added to the batting team's total as extras. No ball is bowled.</p><div class="chips">${[1,2,3,4,5,6,8,10].map(n=>`<button class="chip ${x.n===n?'on':''}" data-a="penPick" data-v="${n}">${n} run${n>1?'s':''}</button>`).join('')}</div>
+      <label class="f" style="margin-top:12px"><span>Or type any amount</span><input id="pen-n" type="number" inputmode="numeric" min="1" max="99" value="${[1,2,3,4,5,6,8,10].includes(x.n)?'':x.n}" data-a="penType"></label>
       <div class="stk"><button class="btn block" data-a="penGo">Award ${x.n} penalty run${x.n>1?'s':''}</button></div>`};
   },
   retire(m, x){
@@ -818,11 +874,13 @@ const SHEETS = {
   edit(m, x){
     const ev = cur(m).events.find(e => e.id === x.id) || m.inns[x.inn].events.find(e => e.id === x.id);
     if(!ev) return {title:'Edit delivery', html:'<div class="empty">Not found</div>'};
+    const rng = mx => Array.from({length:mx+1}, (_,n) => [n,n]);
     const sel = (id, opts, v) => `<select id="${id}">${opts.map(([a,b]) => `<option value="${a}" ${String(a)===String(v)?'selected':''}>${b}</option>`).join('')}</select>`;
     return {kicker:'Correction', title:'Edit Delivery', html:`
-      <div class="two"><label class="f"><span>Runs off the bat</span>${sel('ed-bat',[0,1,2,3,4,5,6,7].map(n=>[n,n]),ev.bat)}</label>
+      <div class="two"><label class="f"><span>Runs off the bat</span>${sel('ed-bat',rng(Math.max(12, ev.bat||0)),ev.bat)}</label>
       <label class="f"><span>Extra type</span>${sel('ed-ex',[['none','None'],['wd','Wide'],['nb','No ball'],['b','Bye'],['lb','Leg bye']],ev.ex)}</label></div>
-      <label class="f"><span>Extra runs (incl. the 1 for wide / no ball)</span>${sel('ed-xr',[0,1,2,3,4,5,6,7].map(n=>[n,n]),ev.xr)}</label>
+      <div class="two"><label class="f"><span>Extra runs (incl. the 1 for wide / no ball)</span>${sel('ed-xr',rng(Math.max(12, ev.xr||0)),ev.xr)}</label>
+      <label class="f"><span>Of which overthrows</span>${sel('ed-ot',rng(Math.max(6, ev.ot||0)),ev.ot||0)}</label></div>
       ${ev.w?'<div class="muted" style="font-size:12.5px;margin-bottom:12px">This ball has a wicket ('+esc(ev.w.kind)+'). The wicket details are kept.</div>':''}
       <div class="btns" style="justify-content:space-between"><button class="btn red" data-a="edDel">Delete ball</button><button class="btn" data-a="edSave">Save</button></div>`};
   },
@@ -858,7 +916,9 @@ function chip(b){
   else if(b.ex === 'nb'){ t = b.bat ? 'Nb+'+b.bat : 'Nb'; c = 'ex'; }
   else if(b.ex === 'b'){ t = b.xr + 'B'; c = 'ex'; }
   else if(b.ex === 'lb'){ t = b.xr + 'Lb'; c = 'ex'; }
+  else if(b.ot){ t = (b.bat - b.ot) + '+' + b.ot; c = 'ot'; }
   else if(b.bat === 6){ t = '6'; c = 'six'; } else if(b.bat === 4){ t = '4'; c = 'four'; }
+  else if(b.bat > 6){ t = String(b.bat); c = 'bonus'; }
   else if(b.bat === 0){ t = '•'; c = 'dot'; } else t = String(b.bat);
   return `<span class="ball ${c}">${t}</span>`;
 }
@@ -936,7 +996,7 @@ function scoreView(m){
       ${nowStrip}
       ${a ? `<div class="armedbar"><span><b>${lab[a]}.</b> ${hint[a]}</span><button data-a="disarm">Cancel</button></div>` : ''}
       ${!inn.bowlerId ? `<button class="btn block" style="margin-bottom:12px" data-a="openBowler">Select next bowler</button>` : ''}
-      <div class="keys">${[0,1,2,3,4,6].map(n => `<button class="k ${n===4?'four':n===6?'six':''} ${a?'armed':''}" data-a="run" data-n="${n}">${n}<small>${keySub(n)}</small></button>`).join('')}</div>
+      <div class="keys">${[0,1,2,3,4,6].map(n => `<button class="k ${n===4?'four':n===6?'six':''} ${a?'armed':''}" data-a="run" data-n="${n}">${n}<small>${keySub(n)}</small></button>`).join('')}<button class="k kx ${a?'armed':''}" data-a="runsMore" aria-label="More runs, like 5 or 8">5+<small>More runs</small></button><button class="k kx ${a?'armed':''}" data-a="runsOt" aria-label="Overthrow">OT<small>Overthrow</small></button></div>
       <div class="xs">${['wd','nb','b','lb'].map(x=>`<button class="x ${a===x?'armed':''}" data-a="arm" data-x="${x}">${{wd:'Wide',nb:'No ball',b:'Bye',lb:'Leg bye'}[x]}</button>`).join('')}</div>
       <div class="acts"><button class="a w" data-a="wicket">Wicket</button><button class="a s" data-a="swap">${IC.swap}Swap</button><button class="a s" data-a="undo">${IC.undo}Undo</button><button class="a s" data-a="more" style="pointer-events:auto;opacity:1">${IC.more}More</button></div>
     </div>`;
@@ -991,7 +1051,7 @@ function logView(m){
     rows = inn.events.slice().reverse().map(ev => {
       if(ev.k === 'ball'){ const r = ballRec[ev.id]; if(!r) return ''; const b = r.o.balls[r.j];
         const lbl = r.o.no + '.' + (r.o.balls.slice(0,r.j+1).filter(x=>x.legal).length || 0);
-        const desc = b.w ? b.w.kind + ' — ' + nameOf(b.w.out) : (b.ex === 'none' ? (b.bat === 0 ? 'Dot ball' : b.bat + ' run' + (b.bat>1?'s':'')) : ({wd:'Wide',nb:'No ball',b:'Bye',lb:'Leg bye'}[b.ex] + (b.xr>1 || b.bat ? ' · ' + (b.total) + ' runs' : '')));
+        const desc = (b.w ? b.w.kind + ' — ' + nameOf(b.w.out) + (b.total ? ', ' + plural(b.total,'run') : '') : (b.ex === 'none' ? (b.bat === 0 ? 'Dot ball' : b.bat + ' run' + (b.bat>1?'s':'')) : ({wd:'Wide',nb:'No ball',b:'Bye',lb:'Leg bye'}[b.ex] + (b.xr>1 || b.bat ? ' · ' + (b.total) + ' runs' : '')))) + (b.ot ? ' (' + plural(b.ot,'overthrow') + ')' : '');
         return `<div class="lg"><span class="at num">${lbl}</span>${chip(b)}<div class="tx"><b style="font-weight:600">${esc(b.bowlerName)}</b> to ${esc(b.strikerName)}<small>${esc(desc)}</small></div><button class="linkbtn" data-a="editBall" data-id="${ev.id}" data-inn="${i}">Edit</button></div>`; }
       const t = ev.k === 'pen' ? ['Penalty · '+ev.runs+' runs','Awarded to the batting side'] : ev.k === 'swap' ? ['Strike swapped','Manual correction'] : ['Retired · '+nameOf(ev.out), ev.kind];
       return `<div class="lg"><span class="at">—</span><span class="ball ex">${ev.k==='pen'?'P':ev.k==='swap'?'⇄':'R'}</span><div class="tx">${esc(t[0])}<small>${esc(t[1])}</small></div><button class="linkbtn ghost" data-a="delEvt" data-id="${ev.id}" data-inn="${i}">Delete</button></div>`;
@@ -1153,7 +1213,7 @@ function innStats(m, S, i){
   let dots = 0, fours = 0, sixes = 0, balls = 0;
   d.overs.forEach(o => o.balls.forEach(b => {
     if(b.legal){ balls++; if(b.total === 0) dots++; }
-    if(b.ex === 'none' || b.ex === 'nb'){ if(b.bat === 4) fours++; else if(b.bat === 6) sixes++; }
+    if((b.ex === 'none' || b.ex === 'nb') && !b.ot){ if(b.bat === 4) fours++; else if(b.bat === 6) sixes++; }
   }));
   const bound = fours*4 + sixes*6, batRuns = d.batters.reduce((a,b) => a + b.r, 0);
   return {d, started:!!m.inns[i].openers, dots, balls, fours, sixes, bound, running:Math.max(0, batRuns - bound), extras:d.ex.total};
@@ -1186,6 +1246,7 @@ function svgWorm(m, S, o){
   const show = [0,1].filter(i => m.inns[i].openers);
   const pts = show.map(i => { const d = S.d[i]; let c = 0; const p = [[0,0]], w = [];
     d.overs.forEach(x => { c += x.runs; const at = x.no + x.legal/BPO; p.push([at, c]); if(x.wk) w.push([at, c, x.wk]); });
+    if(c !== d.runs && p.length > 1) p[p.length-1][1] = d.runs;
     return {i, p, w}; });
   const n = Math.max(1, m.overs), mx = Math.max(10, ...pts.map(s => s.p[s.p.length-1][1])), step = niceStep(mx), top = Math.ceil(mx/step)*step;
   const pw = W-L-R, ph = H-T-B, X = v => L + v/n*pw, Y = v => T + ph - v/top*ph;
@@ -1543,12 +1604,21 @@ document.addEventListener('click', e => {
     case 'wkKind': sh.kind = v; if(v !== 'Run out'){ sh.out = sum(m).d[m.cur].s; sh.runs = 0; } refreshSheet(); break;
     case 'wkOut': sh.out = v; refreshSheet(); break;
     case 'wkRuns': sh.runs = Math.max(0, Math.min(6, sh.runs + (+v))); refreshSheet(); break;
+    case 'wkOt': sh.ot = Math.max(0, Math.min(6, (sh.ot||0) + (+v))); refreshSheet(); break;
+    case 'runsMore': openRuns('more'); break;
+    case 'runsOt': openRuns('ot'); break;
+    case 'rcPick': closeSheet(); runCustom(+v, 0); break;
+    case 'rcCustom': { const n = parseInt(($('#rc-n')||{}).value, 10); if(!(n >= 0 && n <= 99)){ toast('Type a number of runs','bad'); break; } closeSheet(); runCustom(n, 0); break; }
+    case 'otRun': sh.run = +v; refreshSheet(); break;
+    case 'otOt': sh.ot = +v; refreshSheet(); break;
+    case 'otGo': { const r = sh.run, t = sh.ot; closeSheet(); runCustom(r + t, t); break; }
+    case 'penQuick': { const n = +v; cur(m).events.push({k:'pen', id:uid(), runs:n}); closeSheet(); commit(); signal('+' + n, 'Penalty runs', 'gold'); speak(n + ' penalty runs.'); toast(n + ' penalty run' + (n>1?'s':'') + ' added'); break; }
     case 'wkNext': sh.next = v; refreshSheet(); break;
     case 'wkGo': {
       const d = sum(m).d[m.cur], av = availBatters(m, d);
       if(av.length && !sh.next){ toast('Select the incoming batter','bad'); break; }
-      const arm = ui.armed, w = {kind:sh.kind, out:sh.out || d.s, fielder:sh.fielder, next:av.length ? sh.next : null}, rn = sh.kind === 'Run out' ? sh.runs : 0;
-      closeSheet(); let o = {w};
+      const arm = ui.armed, w = {kind:sh.kind, out:sh.out || d.s, fielder:sh.fielder, next:av.length ? sh.next : null}, rn = sh.kind === 'Run out' ? sh.runs + (sh.ot||0) : 0;
+      closeSheet(); let o = {w, ot: sh.kind === 'Run out' ? (sh.ot||0) : 0};
       if(arm === 'wd'){ o.ex = 'wd'; o.xr = 1 + rn; } else if(arm === 'nb'){ o.ex = 'nb'; o.xr = 1; o.bat = rn; }
       else if(arm === 'b' || arm === 'lb'){ o.ex = arm; o.xr = rn; } else { o.ex = 'none'; o.bat = rn; }
       ball(o); break; }
@@ -1564,7 +1634,7 @@ document.addEventListener('click', e => {
       m.teams[t].players.push({id:uid(), name:nm}); sh.apn = ''; commit(); toast(nm + ' added to ' + m.teams[t].name,'ok'); break; }
     case 'openPenalty': openSheet('penalty', {n:5}); break;
     case 'penPick': sh.n = +v; refreshSheet(); break;
-    case 'penGo': { cur(m).events.push({k:'pen', id:uid(), runs:sh.n}); closeSheet(); commit(); toast(sh.n + ' penalty run' + (sh.n>1?'s':'') + ' awarded'); break; }
+    case 'penGo': { const ty = parseInt(($('#pen-n')||{}).value, 10); if(ty >= 1 && ty <= 99) sh.n = ty; cur(m).events.push({k:'pen', id:uid(), runs:sh.n}); closeSheet(); commit(); toast(sh.n + ' penalty run' + (sh.n>1?'s':'') + ' awarded'); break; }
     case 'openRetire': { const d = sum(m).d[m.cur], av = availBatters(m, d); openSheet('retire', {who:d.s, kind:'Retired hurt', next:av[0]?av[0].id:null}); break; }
     case 'rtWho': sh.who = v; refreshSheet(); break;
     case 'rtKind': sh.kind = v; refreshSheet(); break;
@@ -1603,6 +1673,8 @@ document.addEventListener('click', e => {
       ev.bat = +$('#ed-bat').value; ev.ex = $('#ed-ex').value; ev.xr = +$('#ed-xr').value;
       if(ev.ex === 'none') ev.xr = 0; if((ev.ex === 'wd' || ev.ex === 'nb') && ev.xr < 1) ev.xr = 1; if((ev.ex === 'b' || ev.ex === 'lb') && ev.xr < 1) ev.xr = 1;
       if(ev.ex === 'wd' || ev.ex === 'b' || ev.ex === 'lb') ev.bat = 0;
+      { const ot = +(($('#ed-ot')||{}).value || 0), room = ev.ex === 'none' || ev.ex === 'nb' ? ev.bat : ev.ex === 'wd' ? ev.xr - 1 : ev.xr;
+        if(ot > 0) ev.ot = Math.min(ot, Math.max(0, room)); else delete ev.ot; if(!ev.ot) delete ev.ot; }
       closeSheet(); commit(); toast('Delivery corrected · scorecard recalculated','ok'); break; }
     case 'edDel': { const id = sh.id, i = sh.inn, ev = m.inns[i].events.find(x => x.id === id);
       const go = () => { const inn = m.inns[i]; inn.events = inn.events.filter(x => x.id !== id); inn.closed = false; closeSheet(); commit(); toast('Delivery deleted'); };
