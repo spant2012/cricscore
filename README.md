@@ -14,7 +14,7 @@ ANKA (अङ्क, Nepali for "score") is an offline cricket scorer for your ph
 - Points table and tournament leaders
 - Saved squads and player of the match
 - Impact players, IPL style
-- Balmiki navy and orange theme
+- Balmiki blue and orange theme
 - Fifty and hundred alerts, plus spoken calls
 
 ## Use it on an Android phone
