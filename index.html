@@ -728,6 +728,16 @@ html[data-theme="dark"] body{background:radial-gradient(70% 45% at 0% 0%,rgba(15
 .board.fl-out .score{animation:scOut .6s ease-out}
 @keyframes scOut{0%{color:#FF8090;transform:scale(1.04)}100%{}}
 .sheet-in{animation:up .26s cubic-bezier(.2,.8,.2,1)}
+
+/* player names */
+.pen{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:6px;border-radius:50%;color:var(--mut);background:var(--s3);vertical-align:middle;flex:none}
+.pen:active{transform:scale(.92)}
+.pl .nm b .pen{width:26px;height:26px;margin-left:8px;vertical-align:-6px}
+.pkr{display:flex;align-items:stretch;gap:8px}.pkr+.pkr{margin-top:8px}.pkr .pick{flex:1;min-width:0}.pkr .pen{width:46px;height:auto;margin:0;border-radius:16px}
+.rnb{font:inherit;color:inherit;text-align:left;padding:0;border-bottom:1px dashed var(--line2)}
+.rnrow input{font-weight:600}
+.sql .sqr{margin-bottom:8px}.sql .sqr span:empty{display:none}.sql .sqr span{font-size:11.5px}
+[data-theme="dark"] .pen{background:rgba(255,255,255,.07);color:#9CBCFF;box-shadow:var(--edge)}
 </style>
 </head>
 <body>
@@ -1086,14 +1096,18 @@ function confirmBox(title, msg, okLabel, cb, danger){ ui.cb = cb; openSheet('con
 
 const SHEETS = {
   start(m, x){
-    const inn = cur(m), bat = m.teams[inn.bat], bowl = m.teams[inn.bowl];
+    const inn = cur(m), bat = m.teams[inn.bat], bowl = m.teams[inn.bowl], nmOf = (t, id) => (findPlayer(m, t, id) || {}).name || '';
     const opt = (arr, v) => arr.map(p => `<option value="${p.id}" ${p.id===v?'selected':''}>${esc(p.name)}</option>`).join('');
     return {kicker: (m.cur===0?'1st':'2nd') + ' innings', title:'Start Innings', html:`
       <h4>${esc(bat.name)} · Openers</h4>
       <div class="two"><label class="f"><span>Striker</span><select id="st-s" data-a="stChange">${opt(squadNow(m, inn.bat), x.s)}</select></label>
       <label class="f"><span>Non-striker</span><select id="st-n" data-a="stChange">${opt(squadNow(m, inn.bat), x.n)}</select></label></div>
+      <div class="two rnrow"><label class="f"><span>Striker's name</span><input id="st-sn" value="${esc(x.sn != null ? x.sn : nmOf(inn.bat, x.s))}" maxlength="40" autocomplete="off"></label>
+      <label class="f"><span>Non-striker's name</span><input id="st-nn" value="${esc(x.nn != null ? x.nn : nmOf(inn.bat, x.n))}" maxlength="40" autocomplete="off"></label></div>
       <h4>${esc(bowl.name)} · Opening bowler</h4>
-      <label class="f"><select id="st-b" data-a="stChange">${opt(squadNow(m, inn.bowl), x.b)}</select></label>
+      <div class="two"><label class="f"><select id="st-b" data-a="stChange">${opt(squadNow(m, inn.bowl), x.b)}</select></label>
+      <label class="f rnrow"><input id="st-bn" value="${esc(x.bn != null ? x.bn : nmOf(inn.bowl, x.b))}" maxlength="40" autocomplete="off" aria-label="Bowler's name"></label></div>
+      <p class="muted" style="font-size:12.5px;margin:-4px 0 0;line-height:1.5">Type the real names here if the team list says Player 1, Player 2 and so on. You can also change any name later with the pencil.</p>
       <div class="stk"><button class="btn block" data-a="startGo">Start scoring</button></div>`};
   },
   bowler(m){
@@ -1102,9 +1116,9 @@ const SHEETS = {
       const b = d.bowlers.find(x => x.id === p.id), balls = b ? b.balls : 0;
       const prev = d.overDone && d.lastBowler === p.id, full = balls >= max*BPO, now = inn.bowlerId === p.id;
       const figs = b ? `${oversText(b.balls)}-${b.m}-${b.r}-${b.w}` : '0.0-0-0-0';
-      return `<button class="pick ${now?'on':''} ${(prev||full)&&!now?'off':''}" data-a="pickBowler" data-id="${p.id}">
+      return `<div class="pkr"><button class="pick ${now?'on':''} ${(prev||full)&&!now?'off':''}" data-a="pickBowler" data-id="${p.id}">
         <span><b>${esc(p.name)}</b><small>${figs}</small></span>
-        ${prev?'<span class="tag">Bowled last over</span>':full?'<span class="tag">Quota full</span>':now?'<span class="tag g">Current</span>':''}</button>`; }).join('');
+        ${prev?'<span class="tag">Bowled last over</span>':full?'<span class="tag">Quota full</span>':now?'<span class="tag g">Current</span>':''}</button>${penBtn(inn.bowl, p.id, 'bowler')}</div>`; }).join('');
     return {kicker:`Over ${Math.floor(d.legal/BPO)+1} · max ${max} overs each`, title:'Select Bowler', html:rows};
   },
   wicket(m, w){
@@ -1124,7 +1138,8 @@ const SHEETS = {
       <h4>Fielder (optional)</h4>
       <label class="f"><select id="wk-f" data-a="wkField"><option value="">—</option>${bsq.map(p => `<option ${w.fielder===p.name?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
       <h4>Incoming batter</h4>
-      ${av.length ? `<div class="chips">${av.map(p => `<button class="chip ${w.next===p.id?'on':''}" data-a="wkNext" data-v="${p.id}">${esc(p.name)}</button>`).join('')}</div>`
+      ${av.length ? `<div class="chips">${av.map(p => `<button class="chip ${w.next===p.id?'on':''}" data-a="wkNext" data-v="${p.id}">${esc(p.name)}</button>`).join('')}</div>
+        ${w.next ? `<label class="f rnrow" style="margin-top:12px"><span>Incoming batter's name</span><input id="wk-nm" value="${esc(w.nm != null ? w.nm : nm(w.next))}" maxlength="40" autocomplete="off"></label>` : ''}`
         : '<div class="muted" style="font-size:13px">No batters left — the innings ends after this wicket.</div>'}
       <div class="stk"><button class="btn danger block" data-a="wkGo">Confirm wicket</button></div>`};
   },
@@ -1134,6 +1149,7 @@ const SHEETS = {
     return {kicker:'Match tools', title:'More', html:
       '<h4>During the match</h4>' +
       ((m.teams.A.subs || []).length || (m.teams.B.subs || []).length ? item('impactOpen', IC.swap, 'Impact player', ['A','B'].filter(t => (m.teams[t].subs||[]).length).map(t => m.teams[t].name + ' ' + impactUsed(m,t) + ' of ' + impactCfg(m).max + ' used').join(', '), !impactAvailable(m) || S.phase === 'done') : '') +
+      item('squadsOpen', IC.user, 'Player names', 'Change Player 1, Player 2 to real names, or add a player', false) +
       item('openPenalty', IC.plus, 'Penalty runs', 'Award 5 runs to the batting side', !live||!started) +
       item('openRetire', IC.user, 'Retire a batter', 'Retired hurt or retired out', !live||!started) +
       item('editStart', IC.user, 'Change openers / opening bowler', 'Only before the first ball', !(live && started && inn.events.length===0)) +
@@ -1257,6 +1273,7 @@ function stRead(){ return {s:$('#st-s').value, n:$('#st-n').value, b:$('#st-b').
 function startGo(){
   const m = M(), inn = cur(m), v = stRead();
   if(v.s === v.n){ toast('Striker and non-striker must be different','bad'); return; }
+  const nm = id => ($(id) || {}).value; renamePlayer(m, inn.bat, v.s, nm('#st-sn')); renamePlayer(m, inn.bat, v.n, nm('#st-nn')); renamePlayer(m, inn.bowl, v.b, nm('#st-bn'));
   inn.openers = [v.s, v.n]; inn.bowlerId = v.b; closeSheet(); commit();
 }
 
@@ -1313,7 +1330,7 @@ function scoreView(m){
   </div>`;
 
   const batRow = (id, on) => { if(!id) return `<div class="pl"><span class="dotm"></span><div class="nm"><b class="muted">—</b></div></div>`; const b = bn(id);
-    return `<div class="pl ${on?'on':''} ${!on&&ready?'tap':''}" ${!on&&ready?'data-a="swap"':''}><span class="dotm"></span><div class="nm"><b>${esc(b.name)}${on?'<em class="st">On strike</em>':(ready?'<em class="tp">Tap to give strike</em>':'')}</b><small>${plural(b.x4,"four")}, ${plural(b.x6,"six")}, SR ${sr(b.r,b.b)}</small></div>
+    return `<div class="pl ${on?'on':''} ${!on&&ready?'tap':''}" ${!on&&ready?'data-a="swap"':''} data-lp-t="${inn.bat}" data-lp-id="${id}"><span class="dotm"></span><div class="nm"><b>${esc(b.name)}${penBtn(inn.bat, id)}${on?'<em class="st">On strike</em>':(ready?'<em class="tp">Tap to give strike</em>':'')}</b><small>${plural(b.x4,"four")}, ${plural(b.x6,"six")}, SR ${sr(b.r,b.b)}</small></div>
     <div class="rn num"><b>${b.r}</b> <span>(${b.b})</span></div></div>`; };
   const crease = `<div class="card"><div class="row" style="margin-bottom:12px;flex-wrap:wrap"><h2 class="sec" style="margin:0">At the crease</h2>
     <span style="display:flex;gap:8px"><button class="linkbtn ${m.autoRotate===false?'ghost':'live'}" data-a="toggleRot">Auto strike ${m.autoRotate===false?'off':'on'}</button><button class="linkbtn" data-a="swap" ${ready?'':'disabled'}>Swap</button></span></div>
@@ -1323,7 +1340,7 @@ function scoreView(m){
 
   const bowlerCard = `<div class="card"><div class="row" style="margin-bottom:12px"><h2 class="sec" style="margin:0">Bowling <span>${esc(d.bowlName)}</span></h2>
     <button class="linkbtn" data-a="openBowler" ${live&&inn.openers?'':'disabled'}>Change</button></div>
-    <div class="pl bw"><div class="nm"><b>${esc(bowlerName||'Not selected')}</b><small>${bowler ? plural(bowler.dots,'dot ball')+', '+bowler.wd+' wd, '+bowler.nb+' nb' : 'Choose the next bowler'}</small></div>
+    <div class="pl bw" ${inn.bowlerId ? `data-lp-t="${inn.bowl}" data-lp-id="${inn.bowlerId}"` : ''}><div class="nm"><b>${esc(bowlerName||'Not selected')}${inn.bowlerId ? penBtn(inn.bowl, inn.bowlerId) : ''}</b><small>${bowler ? plural(bowler.dots,'dot ball')+', '+bowler.wd+' wd, '+bowler.nb+' nb' : 'Choose the next bowler'}</small></div>
     <div class="fig num"><div><small>O</small><b>${bowler?oversText(bowler.balls):'0.0'}</b></div><div><small>M</small><b>${bowler?bowler.m:0}</b></div><div><small>R</small><b>${bowler?bowler.r:0}</b></div><div><small>W</small><b class="w">${bowler?bowler.w:0}</b></div><div><small>Econ</small><b>${bowler?econ(bowler.r,bowler.balls):'0.00'}</b></div></div></div></div>`;
 
   let pad;
@@ -1367,8 +1384,8 @@ function inningsTable(m, d, i){
   const inn = m.inns[i], started = !!inn.openers;
   if(!started) return `<div class="card"><div class="empty">${esc(d.batName)} have not batted yet.</div></div>`;
   const rows = d.batters.map(b => { const at = b.id === d.s || b.id === d.n;
-    return `<tr class="${at?'live':''}"><td><b>${esc(b.name)}${at?' *':''}</b><span class="how">${at ? 'not out' : (b.how || 'not out')}</span></td><td class="r num">${b.r}</td><td class="num">${b.b}</td><td class="num">${b.x4}</td><td class="num">${b.x6}</td><td class="num">${sr(b.r,b.b)}</td></tr>`; }).join('');
-  const bow = d.bowlers.map(b => `<tr><td><b>${esc(b.name)}</b></td><td class="num">${oversText(b.balls)}</td><td class="num">${b.m}</td><td class="num">${b.r}</td><td class="num hl">${b.w}</td><td class="num">${econ(b.r,b.balls)}</td></tr>`).join('');
+    return `<tr class="${at?'live':''}"><td><b><button class="rnb" data-a="renameP" data-t="${inn.bat}" data-id="${b.id}">${esc(b.name)}</button>${at?' *':''}</b><span class="how">${at ? 'not out' : (b.how || 'not out')}</span></td><td class="r num">${b.r}</td><td class="num">${b.b}</td><td class="num">${b.x4}</td><td class="num">${b.x6}</td><td class="num">${sr(b.r,b.b)}</td></tr>`; }).join('');
+  const bow = d.bowlers.map(b => `<tr><td><b><button class="rnb" data-a="renameP" data-t="${inn.bowl}" data-id="${b.id}">${esc(b.name)}</button></b></td><td class="num">${oversText(b.balls)}</td><td class="num">${b.m}</td><td class="num">${b.r}</td><td class="num hl">${b.w}</td><td class="num">${econ(b.r,b.balls)}</td></tr>`).join('');
   const maxP = Math.max(1, ...d.parts.map(p => p.runs));
   return `
   <div class="card"><h2 class="sec">Batting <span>${esc(d.batName)}</span></h2>
@@ -2390,6 +2407,12 @@ const NE = {
   'Short buzz on each key, double pulse on 4 and 6, strong buzz on a wicket':'हरेक बटनमा हल्का कम्पन, 4 र 6 मा दोहोरो, विकेटमा बलियो कम्पन','Shot map: on':'सट मानचित्र: खुला','Shot map: off':'सट मानचित्र: बन्द',
   'Shot map on':'सट मानचित्र खुला','Shot map off':'सट मानचित्र बन्द','After each scoring shot, tap where it went or skip':'हरेक रन बनाउने सटपछि बल गएको ठाउँ थिच्नुहोस् वा छोड्नुहोस्',
   'Mark where each shot went for the charts, PDF and poster':'चार्ट, PDF र पोस्टरका लागि हरेक सट कता गयो चिन्ह लगाउनुहोस्','Team A initials':'टिम A को छोटो नाम','Team B initials':'टिम B को छोटो नाम','Auto':'आफैँ','Team colour':'टिमको रङ',
+  'Player name':'खेलाडीको नाम','Save name':'नाम सुरक्षित गर्नुहोस्','Runs, wickets and catches already recorded move to the new name.':'पहिले लेखिएका रन, विकेट र क्याच नयाँ नाममा सर्छन्।','Type a name':'नाम लेख्नुहोस्',
+  'Player names':'खेलाडीका नाम','Edit any time':'जुनसुकै बेला बदल्न सकिन्छ','Substitute':'सब्स्टिच्युट','Add a player':'खेलाडी थप्नुहोस्','New player\'s name':'नयाँ खेलाडीको नाम','Add':'थप्नुहोस्','Save names':'नाम सुरक्षित गर्नुहोस्',
+  'Change "Player 3" to the real name when they come out to bat or bowl. Everything already recorded follows the new name.':'खेलाडी ब्याटिङ वा बलिङमा आउँदा "Player 3" लाई वास्तविक नाममा बदल्नुहोस्। पहिले लेखिएका सबै कुरा नयाँ नाममा सर्छन्।',
+  'Change Player 1, Player 2 to real names, or add a player':'Player 1, Player 2 लाई वास्तविक नाममा बदल्नुहोस्, वा खेलाडी थप्नुहोस्','Striker\'s name':'स्ट्राइकरको नाम','Non-striker\'s name':'नन-स्ट्राइकरको नाम','Bowler\'s name':'बलरको नाम',
+  'Incoming batter\'s name':'भित्र आउने ब्याटरको नाम','Change name':'नाम बदल्नुहोस्','No names changed':'कुनै नाम बदलिएन','Type the new player\'s name':'नयाँ खेलाडीको नाम लेख्नुहोस्',
+  'Type the real names here if the team list says Player 1, Player 2 and so on. You can also change any name later with the pencil.':'टिम सूचीमा Player 1, Player 2 जस्ता नाम छन् भने यहीँ वास्तविक नाम लेख्नुहोस्। पछि कलमको चिन्ह थिचेर पनि जुनसुकै नाम बदल्न सकिन्छ।',
   'v':'बनाम','to':'लाई','from':'बाट','ball':'बल','balls':'बल','over':'ओभर','overs':'ओभर','runs':'रन','played':'खेलिएको','Name':'नाम','Match':'खेल','Need ':'चाहिने ','Undone':'फिर्ता गरियो','Penalty':'पेनाल्टी','Scoring':'स्कोरिङ'
 };
 const NE_RX = [
@@ -2402,6 +2425,7 @@ const NE_RX = [
   [/^Same teams again, (\d+) overs? a side$/, 'उही टिमबीच फेरि, प्रति टिम $1 ओभर'], [/^Next fixture: (.+?), (.+)$/, (_, a, b) => 'अर्को खेल: ' + tr(a) + ', ' + b],
   [/^(.+) v (.+), (\d+) overs? a side\. Tap the toss result to start\.$/, '$1 बनाम $2, प्रति टिम $3 ओभर। सुरु गर्न टसको नतिजा थिच्नुहोस्।'], [/^(\d+) runs? off the bat$/, 'ब्याटबाट $1 रन'],
   [/^(\d+) shots? marked$/, '$1 सट चिन्ह लगाइयो'], [/^(.+), (\d+) shots?$/, '$1, $2 सट'], [/^(.+), (Match \d+|Semi-final \d|Final)$/, (_, a, b) => a + ', ' + tr(b)],
+  [/^(\d+) names? updated$/, '$1 नाम बदलियो'], [/^(.+) is now (.+)$/, '$1 अब $2'], [/^(.+) added to (.+)$/, '$1 लाई $2 मा थपियो'],
   [/^(.+) won by (\d+) runs?$/, (_, t, n) => t + ' ' + n + ' रनले विजयी'],
   [/^(.+) won by (\d+) wickets?$/, (_, t, n) => t + ' ' + n + ' विकेटले विजयी'],
   [/^(\d+) balls? to spare$/, '$1 बल बाँकी छँदै'],
@@ -2619,6 +2643,55 @@ function afterRender(m, tab){
 }
 
 /* =============================================================
+   PLAYER NAMES: rename any player at any time. Players keep their
+   id, so every ball already recorded follows the new name.
+   ============================================================= */
+const IC_PEN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+function findPlayer(m, t, id){ return m.teams[t].players.find(p => p.id === id) || (m.teams[t].subs || []).find(p => p.id === id) || null; }
+function teamOfPlayer(m, id){ return ['A','B'].find(t => findPlayer(m, t, id)) || null; }
+function renamePlayer(m, t, id, name){
+  const p = findPlayer(m, t, id); name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 40); if(!p || !name || name === p.name) return false;
+  const old = p.name; p.name = name;
+  m.inns.forEach(inn => { if(inn.bowl !== t) return; inn.events.forEach(e => { if(e.w && e.w.fielder === old) e.w.fielder = name; }); });
+  return true;
+}
+const penBtn = (t, id, back) => `<button class="pen" data-a="renameP" data-t="${t}" data-id="${id}"${back ? ` data-back="${back}"` : ''} aria-label="Change name">${IC_PEN}</button>`;
+SHEETS.rename = (m, x) => { const p = findPlayer(m, x.t, x.id) || {name:''};
+  return {kicker:m.teams[x.t].name, title:'Player name', html:`
+    <label class="f"><span>Name</span><input id="rn-in" value="${esc(x.v != null ? x.v : p.name)}" maxlength="40" autocomplete="off" enterkeyhint="done"></label>
+    <p class="muted" style="font-size:13px;margin:-4px 0 0;line-height:1.5">Runs, wickets and catches already recorded move to the new name.</p>
+    <div class="stk"><button class="btn block" data-a="rnSave">Save name</button></div>`}; };
+function openRename(t, id, back){ openSheet('rename', {t, id, back:back || null}); setTimeout(() => { const i = $('#rn-in'); if(i){ i.focus(); try { i.select(); } catch(e){} } }, 60); }
+function rnSave(){
+  const m = M(), x = ui.sheet && ui.sheet.data; if(!m || !x) return; const v = ($('#rn-in') || {}).value || '';
+  if(!v.trim()){ toast('Type a name','bad'); return; }
+  const old = (findPlayer(m, x.t, x.id) || {}).name, ok = renamePlayer(m, x.t, x.id, v);
+  const back = x.back; closeSheet(); commit(); if(ok) toast(old + ' is now ' + (findPlayer(m, x.t, x.id) || {}).name, 'ok');
+  if(back === 'bowler') openBowler(); else if(back === 'squads') openSheet('squads', {t:x.t});
+}
+SHEETS.squads = (m, x) => { const t = x.t || 'A', tm = m.teams[t];
+  const row = (p, sub) => `<label class="f sqr"><span>${sub ? 'Substitute' : ''}</span><input data-sq="${p.id}" value="${esc(p.name)}" maxlength="40" autocomplete="off"></label>`;
+  return {kicker:'Edit any time', title:'Player names', html:`
+    <div class="seg" style="margin-bottom:14px">${['A','B'].map(k => `<button class="${k===t?'on':''}" data-a="sqTeam" data-v="${k}">${esc(m.teams[k].name)}</button>`).join('')}</div>
+    <div class="sql">${tm.players.map(p => row(p, false)).join('')}${(tm.subs || []).map(p => row(p, true)).join('')}</div>
+    <div class="two" style="margin-top:6px"><label class="f"><span>Add a player</span><input id="sq-new" placeholder="New player's name" maxlength="40" autocomplete="off"></label>
+    <div style="display:flex;align-items:flex-end;padding-bottom:14px"><button class="btn sec block" data-a="sqAdd">${IC.plus} Add</button></div></div>
+    <p class="muted" style="font-size:13px;margin:0;line-height:1.5">Change "Player 3" to the real name when they come out to bat or bowl. Everything already recorded follows the new name.</p>
+    <div class="stk"><button class="btn block" data-a="sqSave">Save names</button></div>`}; };
+function sqCollect(m, t){ let n = 0; document.querySelectorAll('#shb [data-sq]').forEach(i => { if(renamePlayer(m, t, i.dataset.sq, i.value)) n++; }); return n; }
+/* long press on a player row opens the rename sheet */
+let LP = null;
+document.addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest('[data-lp-id]'); if(!el || ui.sheet) return;
+  const sx = e.clientX, sy = e.clientY; clearTimeout(LP && LP.t);
+  LP = {sx, sy, t:setTimeout(() => { ui.swallow = Date.now(); vib(20); openRename(el.dataset.lpT, el.dataset.lpId); LP = null; }, 560)}; }, {passive:true});
+['pointerup','pointercancel','pointerleave'].forEach(k => document.addEventListener(k, () => { if(LP){ clearTimeout(LP.t); LP = null; } }, {passive:true}));
+document.addEventListener('pointermove', e => { if(LP && Math.hypot(e.clientX - LP.sx, e.clientY - LP.sy) > 12){ clearTimeout(LP.t); LP = null; } }, {passive:true});
+document.addEventListener('keydown', e => { if(e.key === 'Enter' && ui.sheet && ui.sheet.type === 'rename' && e.target.id === 'rn-in'){ e.preventDefault(); rnSave(); } });
+document.addEventListener('input', e => { const s = ui.sheet && ui.sheet.data; if(!s) return;
+  if(e.target.id === 'wk-nm') s.nm = e.target.value;
+  if(e.target.id === 'st-sn') s.sn = e.target.value; if(e.target.id === 'st-nn') s.nn = e.target.value; if(e.target.id === 'st-bn') s.bn = e.target.value; });
+
+/* =============================================================
    EVENT DELEGATION
    ============================================================= */
 document.addEventListener('click', e => {
@@ -2653,10 +2726,11 @@ document.addEventListener('click', e => {
     case 'otOt': sh.ot = +v; refreshSheet(); break;
     case 'otGo': { const r = sh.run, t = sh.ot; closeSheet(); runCustom(r + t, t); break; }
     case 'penQuick': { const n = +v; cur(m).events.push({k:'pen', id:uid(), runs:n}); closeSheet(); commit(); signal('+' + n, 'Penalty runs', 'gold'); speak(n + ' penalty runs.'); toast(n + ' penalty run' + (n>1?'s':'') + ' added'); break; }
-    case 'wkNext': sh.next = v; refreshSheet(); break;
+    case 'wkNext': sh.next = v; sh.nm = null; refreshSheet(); break;
     case 'wkGo': {
       const d = sum(m).d[m.cur], av = availBatters(m, d);
       if(av.length && !sh.next){ toast('Select the incoming batter','bad'); break; }
+      if(sh.next && sh.nm) renamePlayer(m, cur(m).bat, sh.next, sh.nm);
       const arm = ui.armed, w = {kind:sh.kind, out:sh.out || d.s, fielder:sh.fielder, next:av.length ? sh.next : null}, rn = sh.kind === 'Run out' ? sh.runs + (sh.ot||0) : 0;
       closeSheet(); let o = {w, ot: sh.kind === 'Run out' ? (sh.ot||0) : 0};
       if(arm === 'wd'){ o.ex = 'wd'; o.xr = 1 + rn; } else if(arm === 'nb'){ o.ex = 'nb'; o.xr = 1; o.bat = rn; }
@@ -2734,6 +2808,14 @@ document.addEventListener('click', e => {
     case 'qsGo': quickGo(el.dataset.w, el.dataset.d); break;
     case 'qsEdit': { const P = ui.sheet.data.P; closeSheet(); ui.prefill = P; ui.tab = 'setup'; render(); window.scrollTo(0,0); break; }
     case 'armX': ui.armed = el.dataset.x; closeSheet(); render(); break;
+    case 'renameP': openRename(el.dataset.t, el.dataset.id, el.dataset.back); break;
+    case 'rnSave': rnSave(); break;
+    case 'squadsOpen': openSheet('squads', {t: m && m.cur != null ? cur(m).bat : 'A'}); break;
+    case 'sqTeam': { const n = sqCollect(m, sh.t); if(n) save(); sh.t = v; refreshSheet(); break; }
+    case 'sqAdd': { const nm = (($('#sq-new') || {}).value || '').trim(); if(!nm){ toast('Type the new player\'s name','bad'); break; }
+      if(m.teams[sh.t].players.length >= 30){ toast('Squads can have up to 30 players','bad'); break; }
+      sqCollect(m, sh.t); m.teams[sh.t].players.push({id:uid(), name:nm.slice(0,40)}); commit(); refreshSheet(); toast(nm + ' added to ' + m.teams[sh.t].name, 'ok'); break; }
+    case 'sqSave': { const n = sqCollect(m, sh.t); closeSheet(); commit(); toast(n ? plural(n, 'name') + ' updated' : 'No names changed', n ? 'ok' : undefined); break; }
     case 'openMatch': db.active = el.dataset.id; ui.tab = 'score'; ui.cardInn = ui.logInn = null; ui.armed = null; commit(); break;
     case 'delMatch': { const id = el.dataset.id, x = db.matches[id];
       confirmBox('Delete this match?', '"' + x.title + '" will be permanently removed from this device.', 'Delete', () => {
@@ -2759,7 +2841,8 @@ document.addEventListener('change', e => {
   const el = e.target;
   if(el.id === 'wk-f' && ui.sheet) ui.sheet.data.fielder = el.value;
   if(el.dataset.k && ui.sheet && ui.sheet.type === 'settings') ui.sheet.data[el.dataset.k] = el.value;
-  if(el.dataset.a === 'stChange' && ui.sheet){ ui.sheet.data.s = $('#st-s').value; ui.sheet.data.n = $('#st-n').value; ui.sheet.data.b = $('#st-b').value; }
+  if(el.dataset.a === 'stChange' && ui.sheet){ const x = ui.sheet.data; if(x.s !== $('#st-s').value) x.sn = null; if(x.n !== $('#st-n').value) x.nn = null; if(x.b !== $('#st-b').value) x.bn = null;
+    x.s = $('#st-s').value; x.n = $('#st-n').value; x.b = $('#st-b').value; refreshSheet(); }
   if((el.id === 'ldA' || el.id === 'ldB') && el.value !== ''){ const f = $('#setup'), t = savedTeams()[+el.value]; if(f && t){ const k = el.id === 'ldA' ? 'a' : 'b', E = f.elements;
     E['n'+k].value = t.name; E['p'+k].value = t.players.join('\n'); { const L = teamLook(t.name); pickSwatch(k === 'a' ? 'A' : 'B', okCol(t.color) ? t.color : L.color); if(E['i'+k]) E['i'+k].value = t.ini || ''; } if(E['s'+k]) E['s'+k].value = (t.subs || []).join('\n'); E['p'+k].oninput(); E['n'+k].oninput(); toast(t.name + ' squad loaded, ' + plural(t.players.length,'player'), 'ok'); } }
   if(el.id === 'tsel' || el.id === 'fsel'){ ui.tour = el.value; render(); }

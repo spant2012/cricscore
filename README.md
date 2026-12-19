@@ -13,6 +13,7 @@ ANKA (अङ्क, Nepali for "score") is an offline cricket scorer for your ph
 - A4 PDF scorecard, result poster image and a text summary to share
 - Points table and tournament leaders
 - Saved squads and player of the match
+- Rename players any time, even mid-match (handy when squads start as "Player 1", "Player 2")
 - Impact players, IPL style
 - Fixtures maker with group tables, semis and final
 - Send a match, tournament or full backup to another phone as a file
