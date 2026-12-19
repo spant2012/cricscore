@@ -10,7 +10,7 @@ ANKA (अङ्क, Nepali for "score") is an offline cricket scorer for your ph
 - Fix anything: edit, insert or delete any ball, and add, edit or delete matches, tournaments, fixtures and teams, with undo
 - Overthrows (also on run outs), penalty runs, and a 5+ key for bonus or custom runs
 - Live scoreboard, full scorecard and ball-by-ball log
-- Charts tab, and a big-screen scoreboard view
+- Charts tab with partnerships, phases and batting and bowling breakdowns, and a big-screen scoreboard view
 - A4 PDF scorecard, result poster image and a text summary to share
 - Tall 9:16 poster for WhatsApp or Facebook status
 - Over-by-over updates to share
@@ -20,14 +20,16 @@ ANKA (अङ्क, Nepali for "score") is an offline cricket scorer for your ph
 - Rename players any time, even mid-match (handy when squads start as "Player 1", "Player 2")
 - Impact players, IPL style, always in More, with substitutes set up mid-match
 - Bench players, team manager and coach for each squad
-- Fixtures maker with group tables, semis and final
+- Fixtures maker with group tables, quarter-finals, semis and final, match times and venue
+- Import a tournament's fixture list from a CSV file (a blank template is in the app)
+- Ball-by-ball CSV export
 - Send a match, tournament or full backup to another phone as a file, or by QR code with no internet
 - Rain rule: shorten an innings and set a revised target by run rate (not DLS)
 - English and नेपाली (Nepali) switch
 - Vibration, sound effects and celebration effects (each can be turned off)
 - Smooth motion: the score counts up, and wickets, fours and sixes flash
 - Swipe left on the keypad to undo, swipe up for extras
-- Optional shot map showing where each run was scored
+- Optional shot map on an oval or a box-cricket ground, for the team or each batter
 - Team colours and initials badges
 - Quick start: a new match from fixtures or "Same teams again" in 3 taps
 - Dark glass look in Balmiki blue and orange, with a light theme switch for bright sun
