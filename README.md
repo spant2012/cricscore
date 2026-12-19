@@ -7,6 +7,7 @@ ANKA (अङ्क, Nepali for "score") is an offline cricket scorer for your ph
 ## Features
 
 - Big keypad for runs, extras, wickets and undo
+- Fix anything: edit, insert or delete any ball, and add, edit or delete matches, tournaments, fixtures and teams, with undo
 - Overthrows (also on run outs), penalty runs, and a 5+ key for bonus or custom runs
 - Live scoreboard, full scorecard and ball-by-ball log
 - Charts tab, and a big-screen scoreboard view

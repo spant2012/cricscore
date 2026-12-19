@@ -782,6 +782,23 @@ button.ld{width:100%;text-align:left;color:inherit;font:inherit}
 [data-theme="dark"] .pg div,[data-theme="dark"] .rnt{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 [data-theme="dark"] .wl.w{color:#5BE39A}[data-theme="dark"] .wl.l{color:#FF7A8A}
 
+
+/* full edit */
+.ebx{margin-top:14px}.ebx .btn{width:100%;justify-content:center}.btn.dang{color:var(--red)}[data-theme="dark"] .btn.dang{color:#FF7A8A}
+.t.undo{display:flex;align-items:center;gap:14px;pointer-events:auto;padding:8px 8px 8px 18px}
+.t.undo button{min-height:40px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.18);color:inherit;font-weight:800;font-size:14px}
+#toast{pointer-events:none}#toast .t.undo{pointer-events:auto}
+.mi.danger,.mi.danger svg{color:var(--red)}[data-theme="dark"] .mi.danger,[data-theme="dark"] .mi.danger svg{color:#FF7A8A}
+.ib{flex:none;width:44px;height:44px;border-radius:12px;background:var(--s3);color:var(--tx);font-size:16px;font-weight:800;display:grid;place-items:center}
+.ib:disabled{opacity:.3}.ib.del{color:var(--red)}[data-theme="dark"] .ib{background:rgba(255,255,255,.06)}[data-theme="dark"] .ib.del{color:#FF7A8A}
+.tmr{display:flex;align-items:center;gap:6px;margin-bottom:6px}.tmr>span{width:22px;flex:none;text-align:right;color:var(--dim);font-size:13px;font-weight:700}
+.tmr input,.tmadd input{flex:1;min-width:0;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--s1);color:var(--tx);font:inherit;font-size:15px}
+[data-theme="dark"] .tmr input,[data-theme="dark"] .tmadd input{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
+.tmadd{display:flex;gap:8px;margin:4px 0 14px}.tmadd .btn{flex:none}
+.tmcols{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:0 0 8px}.tmcols .swc{width:30px;height:30px;justify-self:center}
+.sqx{display:flex;align-items:flex-end;gap:6px}.sqx .f{flex:1;min-width:0}.sqx .ib{margin-bottom:14px}
+.chev{flex:none;color:var(--dim);font-size:22px;font-weight:700;padding:0 4px}
+
 /* polish pass */
 @media(max-height:880px){.k{height:66px}[data-theme="dark"] .k{height:72px;border-radius:22px}.x{height:46px}.a{height:52px}.stat{padding:8px 18px 10px}.now{margin-bottom:8px;padding-bottom:8px}.swhint{margin-top:8px}.board{padding-top:13px}}
 .ovchips button,.armedbar button,#big .bg-top button{min-height:44px}
@@ -942,7 +959,7 @@ function summarize(m){
   const d0 = derive(m,0), d1 = derive(m,1); let target = d0.runs + 1, rev = null;
   if(m.rev){ if(m.rev.by === 'own' && +m.rev.target > 0) rev = +m.rev.target; else if(m.rev.by === 'rate' && innOv(m,1) !== innOv(m,0)) rev = Math.floor(d0.runs * innOv(m,1) / innOv(m,0)) + 1; if(rev) target = rev; }
   const done = [doneState(m,0,d0,null), doneState(m,1,d1,target)];
-  const phase = m.cur === 0 ? (done[0] ? 'break' : 'live') : (done[1] ? 'done' : 'live');
+  let phase = m.cur === 0 ? (done[0] ? 'break' : 'live') : (done[1] ? 'done' : 'live');
   let result = null, winner = null;
   if(phase === 'done'){
     const T1 = m.teams[m.inns[0].bat].name, T2 = m.teams[m.inns[1].bat].name;
@@ -953,6 +970,8 @@ function summarize(m){
     else { result = T1 + ' won by ' + plural(target - 1 - d1.runs,'run'); winner = m.inns[0].bat; }
     if(rev) result += ' · revised target ' + rev;
   }
+  if(m.manual && m.manual.w){ const w = m.manual.w; phase = 'done'; winner = (w === 'A' || w === 'B') && m.teams[w] ? w : null;
+    result = m.manual.note || (w === 'nr' ? 'No result' : w === 'tie' ? 'Match tied' : winner ? m.teams[w].name + ' won' : 'Match over'); }
   return {d:[d0,d1], done, target, phase, result, winner, rev};
 }
 
@@ -1249,6 +1268,7 @@ const SHEETS = {
       item('shareImg', IC.img, 'Share scorecard image', 'PNG of the full scorecard', false) +
       item('copySummary', IC.copy, 'Share match summary', 'Short text with scores and top players', false) +
       '<h4>Settings and help</h4>' +
+      item('meOpen', IC.user, 'Match details', 'Teams, overs, venue, date, toss and result', false) +
       item('openSettings', IC.user, 'Match settings', 'Overs, balls per over, strike rotation, add players', false) +
       item('voiceToggle', IC.voice, 'Voice calls: ' + (prefs.voice ? 'on' : 'off'), 'Speaks fours, sixes, wickets and the score each over', false) +
       (installReady() ? item('installApp', IC.dl, 'Install ANKA on this phone', 'Opens full screen and works offline', false) : '') +
@@ -1520,27 +1540,29 @@ function logView(m){
         const desc = (b.w ? b.w.kind + ' — ' + nameOf(b.w.out) + (b.total ? ', ' + plural(b.total,'run') : '') : (b.ex === 'none' ? (b.bat === 0 ? 'Dot ball' : b.bat + ' run' + (b.bat>1?'s':'')) : ({wd:'Wide',nb:'No ball',b:'Bye',lb:'Leg bye'}[b.ex] + (b.xr>1 || b.bat ? ' · ' + (b.total) + ' runs' : '')))) + (b.ot ? ' (' + plural(b.ot,'overthrow') + ')' : '');
         return `<div class="lg"><span class="at num">${lbl}</span>${chip(b)}<div class="tx"><b style="font-weight:600">${esc(b.bowlerName)}</b> to ${esc(b.strikerName)}<small>${esc(desc)}</small></div><button class="linkbtn" data-a="editBall" data-id="${ev.id}" data-inn="${i}">Edit</button></div>`; }
       const t = ev.k === 'pen' ? ['Penalty · '+ev.runs+' runs','Awarded to the batting side'] : ev.k === 'swap' ? ['Strike swapped','Manual correction'] : ev.k === 'sub' ? ['Impact player · '+nameOf(ev.in)+' for '+nameOf(ev.out), m.teams[ev.team].name] : ['Retired · '+nameOf(ev.out), ev.kind];
-      return `<div class="lg"><span class="at">—</span><span class="ball ex">${ev.k==='pen'?'P':ev.k==='swap'?'⇄':ev.k==='sub'?'IP':'R'}</span><div class="tx">${esc(t[0])}<small>${esc(t[1])}</small></div><button class="linkbtn ghost" data-a="delEvt" data-id="${ev.id}" data-inn="${i}">Delete</button></div>`;
+      return `<div class="lg"><span class="at">—</span><span class="ball ex">${ev.k==='pen'?'P':ev.k==='swap'?'⇄':ev.k==='sub'?'IP':'R'}</span><div class="tx">${esc(t[0])}<small>${esc(t[1])}</small></div><button class="linkbtn ghost" data-a="evDel" data-id="${ev.id}" data-inn="${i}">Delete</button></div>`;
     }).join('');
   }
-  return `<div class="stack"><div class="seg">${seg}</div><div class="card"><h2 class="sec">Ball by ball</h2>${rows}</div></div>`;
+  return `<div class="stack"><div class="seg">${seg}</div><div class="card"><h2 class="sec">Ball by ball</h2>${rows}</div>${inn.events.length ? '<p class="muted" style="font-size:12.5px;margin:0 4px;line-height:1.5">Tap Edit on any ball to change it, delete it or add a missed ball before it. Every score is worked out again.</p>' : ''}</div>`;
 }
 
 function matchesView(m){
   const list = Object.values(db.matches).sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
   const card = x => { const s = summarize(x); const on = x.id === db.active;
-    return `<div class="mc ${on?'on':''}"><div class="row"><span class="eyebrow">${on?'Open now':new Date(x.updatedAt).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}${tourOf(x)?', '+esc(tourOf(x)):''}</span><span class="muted num" style="font-size:13px">${x.overs} overs</span></div>
+    return `<div class="mc ${on?'on':''}"><div class="row"><span class="eyebrow">${on?'Open now':matchDate(x).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}${tourOf(x)?', '+esc(tourOf(x)):''}</span><span class="muted num" style="font-size:13px">${x.overs} overs</span></div>
       <div class="tt">${esc(x.title)}</div>${x.venue?`<div class="muted" style="font-size:13px">${esc(x.venue)}</div>`:''}
       <div class="kv" style="margin-top:10px"><span>${esc(s.d[0].batName)}</span><span>${s.d[0].runs}/${s.d[0].wkts} (${oversText(s.d[0].legal)})</span></div>
       <div class="kv"><span>${esc(s.d[1].batName)}</span><span>${x.inns[1].openers ? s.d[1].runs+'/'+s.d[1].wkts+' ('+oversText(s.d[1].legal)+')' : 'Yet to bat'}</span></div>
       ${s.result ? `<div class="rs">${esc(s.result)}</div>` : ''}
-      <div class="row" style="margin-top:12px">${on ? '<span class="muted" style="font-size:13px">You are scoring this match</span>' : `<button class="linkbtn" data-a="openMatch" data-id="${x.id}">Open</button>`}<button class="linkbtn ghost" data-a="delMatch" data-id="${x.id}">Delete</button></div></div>`; };
+      <div class="row" style="margin-top:12px">${on ? '<span class="muted" style="font-size:13px">You are scoring this match</span>' : `<button class="linkbtn" data-a="openMatch" data-id="${x.id}">Open</button>`}<button class="linkbtn" data-a="mMenu" data-id="${x.id}">⋯ More</button></div></div>`; };
   const seg = `<div class="seg">${[['list','Matches'],['fix','Fixtures'],['table','Table'],['leaders','Stats']].map(([k,l]) => `<button class="${ui.mview===k?'on':''}" data-a="mview" data-v="${k}">${l}</button>`).join('')}</div>`;
   if(ui.mview === 'table') return `<div class="stack">${seg}${tableView()}</div>`;
   if(ui.mview === 'leaders') return `<div class="stack">${seg}${statsView()}</div>`;
   if(ui.mview === 'fix') return `<div class="stack">${seg}${fixturesView()}</div>`;
+  if(ui.mview === 'teams') return `<div class="stack">${seg}${teamsView()}</div>`;
   return `<div class="stack">${seg}${quickCard()}<div class="card cta"><h3>Start a new match</h3><p>Set up teams, overs and the toss.</p><button class="btn" data-a="newMatch">${IC.plus} New match</button></div>
     <div class="card"><h2 class="sec">Saved on this device</h2>${list.length ? list.map(card).join('') : '<div class="empty">No saved matches</div>'}</div>
+    <div class="card"><div class="row"><div><h2 class="sec" style="margin:0">Teams and squads</h2><p class="muted" style="font-size:13px;margin:4px 0 0">Add, rename, recolour or delete teams and edit their players</p></div><button class="linkbtn" data-a="mview" data-v="teams">Manage</button></div></div>
     <div class="card"><h2 class="sec">Send, back up and import</h2><div class="tools">
       <button class="btn sec" data-a="sendMatch" ${m?'':'disabled'}>${IC.dl} Send this match</button>
       <button class="btn sec" data-a="sendTour" ${(m && tourOf(m)) || fixTours().length ?'':'disabled'}>${IC.dl} Send tournament</button>
@@ -1644,7 +1666,7 @@ function drawCard(ctx, m, S, W, dry, o){
   else {
   y = 100; T('ANKA', W/2, y, '800 24px '+SANS, gold, 'center');
   y += 62; T(cut(m.title,34), W/2, y, '700 48px '+SERIF, INK, 'center');
-  y += 40; T(cut((m.venue ? m.venue + ',  ' : '') + m.overs + ' overs,  ' + new Date(m.updatedAt).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}), 60), W/2, y, '500 22px '+SANS, MUT, 'center');
+  y += 40; T(cut((m.venue ? m.venue + ',  ' : '') + m.overs + ' overs,  ' + matchDate(m).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}), 60), W/2, y, '500 22px '+SANS, MUT, 'center');
   y += 34;
   if(S.result){ if(!dry){ ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(pad, y, W-pad*2, 76, 20); ctx.fill(); ctx.fillStyle = '#FFC26B'; ctx.fillRect(W/2-18, y+12, 36, 3); }
     T(cut(S.result,48), W/2, y+52, '700 28px '+SERIF, '#F6F8FC', 'center'); y += 76;
@@ -1858,7 +1880,7 @@ async function makePoster(story){
   x.strokeStyle = 'rgba(255,255,255,.10)'; x.lineWidth = 2; x.beginPath(); x.roundRect(36, 36 - OFF, W-72, H-72, 40); x.stroke();
   x.fillStyle = COL.brassL; x.fillRect(P, 92, 64, 5);
   T('ANKA', P, 150, '800 30px ' + F, COL.brassL); x.font = '800 30px ' + F; T('अङ्क', P + x.measureText('ANKA').width + 14, 150, '600 26px "Noto Sans Devanagari",sans-serif', 'rgba(255,194,107,.75)');
-  T(new Date(m.updatedAt).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'}), W-P, 150, '500 26px ' + F, 'rgba(246,248,252,.6)', 'right');
+  T(matchDate(m).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'}), W-P, 150, '500 26px ' + F, 'rgba(246,248,252,.6)', 'right');
   const wgImg = hasShots(m) ? await loadSvg(svgWagon(m, [0,1], {size:340, dark:true, byInn:true})) : null;
   if(wgImg){ x.drawImage(wgImg, W - P - 170, 168, 170, 170); T('Shot map', W - P - 85, 356, '500 18px ' + F, 'rgba(246,248,252,.5)', 'center'); }
   T(cut(m.title, wgImg ? 24 : 34), P, 222, '700 46px ' + F, COL.chalk);
@@ -2011,6 +2033,8 @@ const tourMatches = name => Object.values(db.matches).filter(x => tkey(tourOf(x)
 function savedTeams(){
   const t = {}; Object.values(db.matches).sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0)).forEach(x => ['A','B'].forEach(k => {
     const tm = x.teams[k], key = tkey(tm.name); if(key && !t[key] && tm.players.length) t[key] = {name:tm.name, players:tm.players.map(p => p.name), subs:(tm.subs || []).map(p => p.name), bench:(tm.bench || []).map(p => p.name), manager:(tm.staff || {}).manager || '', coach:(tm.staff || {}).coach || '', color:tm.color, ini:tm.ini}; }));
+  Object.keys(db.teams || {}).forEach(k => { const v = db.teams[k]; if(!v) return; if(v.deleted){ const src = Object.values(db.matches).filter(x => ['A','B'].some(z => tkey(x.teams[z].name) === k)).reduce((a, x) => Math.max(a, x.updatedAt || 0), 0); if(src <= (v.updatedAt || 0)) delete t[k]; return; }
+    t[k] = {name:v.name, players:(v.players || []).slice(), subs:(v.subs || []).slice(), bench:(v.bench || []).slice(), manager:v.manager || '', coach:v.coach || '', color:v.color, ini:v.ini}; });
   return Object.values(t).sort((a,b) => a.name.localeCompare(b.name));
 }
 
@@ -2069,7 +2093,7 @@ function tableView(){
   const names = tournamentNames();
   if(!names.length) return `<div class="card cta"><h3>No tournament yet</h3><p>Plan one in Fixtures, or type a tournament name when you set up a match. Finished matches with the same name build the table.</p><div class="btns"><button class="btn" data-a="mview" data-v="fix">${IC.plus} Plan a tournament</button></div></div>`;
   const t = currentTour(names), G = tourGroups(t), pts = G.map(g => pointsTable(t, g)), pending = pointsTable(t).pending, any = pts.some(p => p.list.length);
-  return `<div class="card">${tourHeader(names, t)}</div>
+  return `<div class="card">${tourHeader(names, t)}<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="linkbtn" data-a="teOpen" data-v="${esc(t)}">Edit tournament</button></div></div>
     <div class="card"><h2 class="sec">Points table</h2>${any ? G.map((g, k) => `<div class="ptg">${g ? `<h3>Group ${g}</h3>` : ''}<div class="tw"><table class="sc pt">${ptHead(!pts[k].list.some(r => r.t))}<tbody>${ptRows(pts[k].list, !pts[k].list.some(r => r.t))}</tbody></table></div></div>`).join('')
       : '<div class="empty">No finished matches in this tournament yet.</div>'}
       <p class="muted" style="font-size:12.5px;margin:12px 0 0;line-height:1.5">Win 2 points, tie 1. Net run rate counts the full overs for a side that was all out. Semi-finals and finals are not counted.${pending ? ' ' + plural(pending,'match') + ' still in progress ' + (pending === 1 ? 'is' : 'are') + ' not counted.' : ''}</p></div>
@@ -2307,7 +2331,7 @@ function fixturesView(){
     return `<div class="fx ${st.st}"><div class="row"><span class="eyebrow">${esc(fixName(f))}${f.group ? ', Group ' + f.group : ''}</span>${tag}</div>
       <div class="fxt"><b class="${known ? '' : 'tbd'}">${known ? badgeName(a) : ''}${esc(a)}</b><i>v</i><b class="${known ? '' : 'tbd'}">${known ? badgeName(b) : ''}${esc(b)}</b></div>${sc}
       ${st.st === 'done' && st.s.result ? `<div class="rs">${esc(st.s.result)}</div>` : ''}
-      <div class="row" style="margin-top:10px">${btn}</div></div>`; };
+      <div class="row" style="margin-top:10px">${btn}<button class="linkbtn ghost" data-a="fxEdit" data-id="${f.id}">Edit</button></div></div>`; };
   const nextUp = t.fixtures.find(f => fixState(f).st !== 'done');
   return `<div class="card">${head}<p class="muted" style="font-size:13px;margin:8px 0 0">${esc(info)}</p>
       ${nextUp ? `<div class="btns" style="margin-top:12px"><button class="btn" data-a="${fixState(nextUp).st === 'live' ? 'openMatch' : 'fixStart'}" data-id="${fixState(nextUp).x ? fixState(nextUp).x.id : nextUp.id}">${IC.plus} ${fixState(nextUp).st === 'live' ? 'Continue ' : 'Start '}${esc(fixName(nextUp))}</button></div>` : '<p class="rs" style="margin:10px 0 0">Every fixture has been played.</p>'}</div>
@@ -2315,6 +2339,8 @@ function fixturesView(){
     <div class="card"><h2 class="sec">Share and manage</h2><div class="tools">
       <button class="btn sec" data-a="fixShare">${IC.copy} Share fixture list</button>
       <button class="btn sec" data-a="sendTour">${IC.dl} Send tournament file</button>
+      <button class="btn sec" data-a="teOpen" data-v="${esc(t.name)}">Edit tournament</button>
+      <button class="btn sec" data-a="fxAdd">${IC.plus} Add a fixture</button>
       <button class="btn sec" data-a="fixNew">${IC.plus} New tournament</button>
       <button class="btn red" data-a="fixDel">Delete fixtures</button></div>
       <p class="muted" style="font-size:12px;margin:12px 0 0;line-height:1.5">Deleting the fixtures keeps every match that was played. The tournament file carries the fixtures and every match, so another phone can carry on or see the table.</p></div>`;
@@ -2363,7 +2389,7 @@ function tourBundle(name){
 }
 function sendMatch(){ const m = M(); if(m) sendFile(m, m.title, m.title); }
 function sendTour(name){ name = name || fixTourName() || (M() && tourOf(M())); if(!name){ toast('This match is not part of a tournament','bad'); return; } sendFile(tourBundle(name), name, name); }
-function sendAll(){ sendFile({kind:'anka-backup', v:1, at:Date.now(), matches:db.matches, tours:db.tours || {}}, 'backup_' + new Date().toISOString().slice(0,10), 'ANKA backup'); }
+function sendAll(){ sendFile({kind:'anka-backup', v:1, at:Date.now(), matches:db.matches, tours:db.tours || {}, teams:db.teams || {}}, 'backup_' + new Date().toISOString().slice(0,10), 'ANKA backup'); }
 
 const isMatch = x => x && x.v === 2 && x.inns && x.teams && typeof x.teams === 'object';
 function mergeMatch(x, c){
@@ -2385,7 +2411,8 @@ function importData(x){
   const c = {added:0, updated:0, same:0, tours:0, last:null};
   if(isMatch(x)){ mergeMatch(x, c); }
   else if(x && x.kind === 'anka-tournament'){ (x.matches || []).forEach(m => mergeMatch(m, c)); mergeTour(x.tour, c); if(x.name) ui.tour = x.name; }
-  else if(x && (x.kind === 'anka-backup' || (x.matches && typeof x.matches === 'object'))){ Object.values(x.matches || {}).forEach(m => mergeMatch(m, c)); Object.values(x.tours || {}).forEach(t => mergeTour(t, c)); }
+  else if(x && (x.kind === 'anka-backup' || (x.matches && typeof x.matches === 'object'))){ Object.values(x.matches || {}).forEach(m => mergeMatch(m, c)); Object.values(x.tours || {}).forEach(t => mergeTour(t, c));
+    Object.keys(x.teams || {}).forEach(k => { const v = x.teams[k]; if(v && (!db.teams[k] || (v.updatedAt || 0) > (db.teams[k].updatedAt || 0))) db.teams[k] = v; }); }
   else throw new Error('not anka');
   if(!c.added && !c.updated && !c.same && !c.tours) throw new Error('empty');
   if(isMatch(x)){ db.active = c.last; ui.tab = 'score'; }
@@ -2650,6 +2677,7 @@ function hashCol(name){ let h = 0; for(const ch of String(name || '')) h = (h * 
 function teamLook(name){
   const k = tkey(name); let best = null;
   Object.values(db.matches).forEach(x => ['A','B'].forEach(t => { const tm = x.teams[t]; if(tkey(tm.name) === k && (tm.color || tm.ini) && (!best || (x.updatedAt||0) > best.at)) best = {at:x.updatedAt||0, color:tm.color, ini:tm.ini}; }));
+  const sv = db.teams && db.teams[k]; if(sv && !sv.deleted && (sv.color || sv.ini) && (!best || (sv.updatedAt || 0) > best.at)) best = {at:sv.updatedAt || 0, color:sv.color, ini:sv.ini};
   return {color: best && okCol(best.color) ? best.color : hashCol(name), ini: best && best.ini ? best.ini : teamIni(name)};
 }
 function teamOf(m, t){ const tm = m.teams[t], L = teamLook(tm.name); return {color: okCol(tm.color) ? tm.color : L.color, ini: tm.ini || L.ini}; }
@@ -2784,10 +2812,10 @@ function rnSave(){
   if(back === 'bowler') openBowler(); else if(back === 'squads') openSheet('squads', {t:x.t});
 }
 SHEETS.squads = (m, x) => { const t = x.t || 'A', tm = m.teams[t];
-  const row = (p, sub) => `<label class="f sqr"><span>${sub ? 'Substitute' : ''}</span><input data-sq="${p.id}" value="${esc(p.name)}" maxlength="40" autocomplete="off"></label>`;
+  const row = (p, sub, i) => `<div class="sqx"><label class="f sqr"><span>${sub ? 'Substitute' : ''}</span><input data-sq="${p.id}" value="${esc(p.name)}" maxlength="40" autocomplete="off"></label>${sub ? '' : `<button class="ib" data-a="sqUp" data-id="${p.id}" aria-label="Move up" ${i ? '' : 'disabled'}>↑</button><button class="ib del" data-a="sqDel" data-id="${p.id}" aria-label="Remove">✕</button>`}</div>`;
   return {kicker:'Edit any time', title:'Player names', html:`
     <div class="seg" style="margin-bottom:14px">${['A','B'].map(k => `<button class="${k===t?'on':''}" data-a="sqTeam" data-v="${k}">${esc(m.teams[k].name)}</button>`).join('')}</div>
-    <div class="sql">${tm.players.map(p => row(p, false)).join('')}${(tm.subs || []).map(p => row(p, true)).join('')}</div>
+    <div class="sql">${tm.players.map((p, i) => row(p, false, i)).join('')}${(tm.subs || []).map(p => row(p, true)).join('')}</div>
     <div class="two" style="margin-top:6px"><label class="f"><span>Add a player</span><input id="sq-new" placeholder="New player's name" maxlength="40" autocomplete="off"></label>
     <div style="display:flex;align-items:flex-end;padding-bottom:14px"><button class="btn sec block" data-a="sqAdd">${IC.plus} Add</button></div></div>
     <p class="muted" style="font-size:13px;margin:0;line-height:1.5">Change "Player 3" to the real name when they come out to bat or bowl. Everything already recorded follows the new name.</p>
@@ -3494,6 +3522,302 @@ XACT.fxToggle = () => { prefs.fx = prefs.fx === false; savePrefs(); refreshSheet
   ]; NE_RX.splice(NE_RX.length - 1, 0, ...rx); }
 
 /* =============================================================
+   FEATURES 8: full add, edit and delete
+   Balls (edit every part, insert a missed ball, delete), matches
+   (details, result set by hand, duplicate, delete with Undo),
+   tournaments and fixtures, saved teams (optional db.teams).
+   Every score is still worked out again from the event list.
+   ============================================================= */
+if(!db.teams || typeof db.teams !== 'object') db.teams = {};
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ---------- Undo after a delete ---------- */
+const TRASH = {fn:null, t:null};
+function undoToast(msg, restore){
+  TRASH.fn = restore; clearTimeout(TRASH.t);
+  const el = document.createElement('div'); el.className = 't gold undo'; el.innerHTML = '<span>' + esc(tr(msg)) + '</span><button data-a="trashUndo">' + esc(tr('Undo')) + '</button>';
+  $('#toast').innerHTML = ''; $('#toast').appendChild(el);
+  TRASH.t = setTimeout(() => { el.remove(); TRASH.fn = null; }, 7000);
+}
+XACT.trashUndo = () => { const f = TRASH.fn; TRASH.fn = null; clearTimeout(TRASH.t); $('#toast').innerHTML = ''; if(f){ f(); saveDb(); render(); } };
+
+/* ---------- edit any scored ball ---------- */
+function stateBefore(m, i, idx){ const c = Object.assign({}, m, {inns: m.inns.map((x, k) => k === i ? Object.assign({}, x, {events: x.events.slice(0, idx)}) : x)}); return derive(c, i); }
+const WK = ['Bowled','Caught','LBW','Run out','Stumped','Hit wicket'];
+SHEETS.ballEd = (m, x) => {
+  const inn = m.inns[x.inn], evs = inn.events, at = x.mode === 'insert' ? evs.findIndex(e => e.id === x.before) : evs.findIndex(e => e.id === x.id);
+  if(at < 0) return {title:'Edit ball', html:'<div class="empty">This ball is no longer there.</div>'};
+  const pre = stateBefore(m, x.inn, at), D = x.d, nm = id => pname(m, id);
+  const chip = (a, v, on, label) => `<button class="chip ${on ? 'on' : ''}" data-a="${a}" data-v="${v}">${label}</button>`;
+  const bowlers = squadNow(m, inn.bowl), fielders = everyone(m, inn.bowl);
+  const nextOpts = availBatters(m, pre).filter(p => p.id !== D.next0);
+  const extra = D.ex !== 'none', wk = D.wk;
+  const ovLbl = Math.floor(pre.legal / BPO) + '.' + (pre.legal % BPO + 1);
+  return {kicker:(x.mode === 'insert' ? 'Missed ball, before ' : 'Ball ') + ovLbl + ', ' + esc(pre.batName), title:x.mode === 'insert' ? 'Insert a ball' : 'Edit ball', html:`
+    <h4>Who faced</h4><div class="chips">${pre.s ? chip('ebFace', 's', D.face !== 'n', esc(nm(pre.s))) : ''}${pre.n ? chip('ebFace', 'n', D.face === 'n', esc(nm(pre.n))) : ''}</div>
+    <label class="f" style="margin-top:10px"><span>Bowler</span><select id="eb-bw">${bowlers.map(p => `<option value="${p.id}" ${p.id === D.bw ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+    <h4>Extra</h4><div class="chips">${[['none','None'],['wd','Wide'],['nb','No ball'],['b','Bye'],['lb','Leg bye']].map(([k, l]) => chip('ebEx', k, D.ex === k, l)).join('')}</div>
+    <div class="two" style="margin-top:10px">
+      <label class="f"><span>${D.ex === 'none' || D.ex === 'nb' ? 'Runs off the bat' : 'Runs off the bat (none)'}</span><input id="eb-bat" type="number" inputmode="numeric" min="0" max="99" value="${D.bat}" ${D.ex === 'wd' || D.ex === 'b' || D.ex === 'lb' ? 'disabled' : ''}></label>
+      <label class="f"><span>${D.ex === 'wd' || D.ex === 'nb' ? 'Extra runs, with the 1' : D.ex === 'none' ? 'Extra runs (none)' : 'Byes run'}</span><input id="eb-xr" type="number" inputmode="numeric" min="0" max="99" value="${D.xr}" ${extra ? '' : 'disabled'}></label></div>
+    <label class="f"><span>Of which overthrows</span><input id="eb-ot" type="number" inputmode="numeric" min="0" max="99" value="${D.ot || 0}"></label>
+    <h4>Wicket</h4><div class="chips">${chip('ebWk', '', !wk, 'No wicket')}${WK.map(k => chip('ebWk', k, wk === k, k)).join('')}</div>
+    ${wk ? `<div class="two" style="margin-top:10px">
+      ${wk === 'Run out' ? `<label class="f"><span>Who was out</span><select id="eb-out">${[pre.s, pre.n].filter(Boolean).map(id => `<option value="${id}" ${id === D.out ? 'selected' : ''}>${esc(nm(id))}</option>`).join('')}</select></label>` : ''}
+      ${['Caught','Run out','Stumped'].includes(wk) ? `<label class="f"><span>Fielder</span><select id="eb-f"><option value="">${wk === 'Caught' ? 'The bowler' : 'Not given'}</option>${fielders.map(p => `<option ${p.name === D.f ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>` : ''}
+      <label class="f"><span>Next batter</span><select id="eb-next"><option value="">Nobody (last wicket)</option>${(D.next0 ? [{id:D.next0, name:nm(D.next0)}] : []).concat(nextOpts).map(p => `<option value="${p.id}" ${p.id === D.next ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label></div>
+      ${x.mode !== 'insert' && at < evs.length - 1 ? '<p class="muted" style="font-size:12.5px;line-height:1.5;margin:0 0 6px">Changing a wicket on an older ball can change who batted later. Check the scorecard after saving.</p>' : ''}` : ''}
+    ${x.mode === 'insert' ? '' : `<div class="two ebx"><button class="btn sec" data-a="ebInsert">${IC.plus} Missed ball before</button><button class="btn sec dang" data-a="ebDel">Delete ball</button></div>`}
+    <p class="muted" style="font-size:12px;line-height:1.5;margin:10px 0 0">Scores, overs, strike, the scorecard, charts and stats are all worked out again from the balls after you save.</p>
+    <div class="stk"><button class="btn block" data-a="ebSave">${x.mode === 'insert' ? 'Insert this ball' : 'Save changes'}</button></div>`};
+};
+function ebDraft(m, i, ev, beforeId){
+  const inn = m.inns[i], at = beforeId ? inn.events.findIndex(e => e.id === beforeId) : inn.events.findIndex(e => e.id === ev.id), pre = stateBefore(m, i, at);
+  const prevBall = inn.events.slice(0, at).reverse().find(e => e.k === 'ball'), nextBall = inn.events.slice(at).find(e => e.k === 'ball');
+  if(!ev) return {face:'s', bw:(nextBall || prevBall || {}).bw || inn.bowlerId || squadNow(m, inn.bowl)[0].id, bat:0, ex:'none', xr:0, ot:0, wk:'', out:pre.s, f:'', next:'', next0:''};
+  const w = ev.w || null;
+  return {face:'s', bw:ev.bw, bat:ev.bat || 0, ex:ev.ex || 'none', xr:ev.xr || 0, ot:ev.ot || 0, wk:w ? w.kind : '', out:w ? (w.out || pre.s) : pre.s, f:w ? (w.fielder || '') : '', next:w ? (w.next || '') : '', next0:w ? (w.next || '') : ''};
+}
+function ebRead(){ const D = ui.sheet.data.d, v = id => { const e = $('#' + id); return e ? e.value : null; };
+  if(v('eb-bw') != null) D.bw = v('eb-bw'); if(v('eb-bat') != null) D.bat = Math.max(0, parseInt(v('eb-bat'), 10) || 0); if(v('eb-xr') != null) D.xr = Math.max(0, parseInt(v('eb-xr'), 10) || 0);
+  if(v('eb-ot') != null) D.ot = Math.max(0, parseInt(v('eb-ot'), 10) || 0); if(v('eb-out') != null) D.out = v('eb-out'); if(v('eb-f') != null) D.f = v('eb-f'); if(v('eb-next') != null) D.next = v('eb-next'); }
+function openBallEd(i, id){ const m = M(), ev = m.inns[i].events.find(e => e.id === id); if(!ev) return; openSheet('ballEd', {inn:i, id, mode:'edit', d:ebDraft(m, i, ev)}); }
+XACT.ebFace = (el, v) => { ebRead(); ui.sheet.data.d.face = v; refreshSheet(); };
+XACT.ebEx = (el, v) => { ebRead(); const D = ui.sheet.data.d; D.ex = v;
+  if(v === 'none'){ D.xr = 0; } else if((v === 'wd' || v === 'nb') && D.xr < 1) D.xr = 1; else if((v === 'b' || v === 'lb') && D.xr < 1) D.xr = 1;
+  if(v === 'wd' || v === 'b' || v === 'lb') D.bat = 0; refreshSheet(); };
+XACT.ebWk = (el, v) => { ebRead(); const D = ui.sheet.data.d; D.wk = v; if(v && !D.next){ const m = M(), x = ui.sheet.data, at = x.mode === 'insert' ? m.inns[x.inn].events.findIndex(e => e.id === x.before) : m.inns[x.inn].events.findIndex(e => e.id === x.id), pre = stateBefore(m, x.inn, at); const nx = availBatters(m, pre)[0]; D.next = nx ? nx.id : ''; } refreshSheet(); };
+function ebApply(ev, D){
+  ev.bw = D.bw; ev.ex = D.ex; ev.bat = D.ex === 'wd' || D.ex === 'b' || D.ex === 'lb' ? 0 : D.bat; ev.xr = D.ex === 'none' ? 0 : Math.max(1, D.xr);
+  const room = ev.ex === 'none' || ev.ex === 'nb' ? ev.bat : ev.ex === 'wd' ? ev.xr - 1 : ev.xr; if(D.ot > 0 && room > 0) ev.ot = Math.min(D.ot, room); else delete ev.ot;
+  if(D.wk){ const w = {kind:D.wk}; if(D.wk === 'Run out' && D.out) w.out = D.out; if(['Caught','Run out','Stumped'].includes(D.wk) && D.f) w.fielder = D.f; if(D.next) w.next = D.next; ev.w = w; } else delete ev.w;
+}
+function afterEdit(m, i){ const S = sum(m); if(i < m.cur && !S.done[i]) m.inns[i].closed = true; }
+XACT.ebSave = () => {
+  ebRead(); const m = M(), x = ui.sheet.data, inn = m.inns[x.inn], D = x.d, keep = clone(inn.events);
+  if(x.mode === 'insert'){ const at = inn.events.findIndex(e => e.id === x.before); if(at < 0) return;
+    const ev = {k:'ball', id:uid(), bw:D.bw, bat:0, ex:'none', xr:0, ar:m.autoRotate !== false}; ebApply(ev, D);
+    const add = D.face === 'n' ? [{k:'swap', id:uid()}, ev] : [ev]; inn.events.splice(at, 0, ...add); }
+  else { const ev = inn.events.find(e => e.id === x.id); if(!ev) return; ebApply(ev, D);
+    if(D.face === 'n'){ const at = inn.events.indexOf(ev); inn.events.splice(at, 0, {k:'swap', id:uid()}); } }
+  afterEdit(m, x.inn); closeSheet(); commit();
+  undoToast(x.mode === 'insert' ? 'Ball inserted, scores worked out again' : 'Ball changed, scores worked out again', () => { const mm = db.matches[m.id]; if(mm) mm.inns[x.inn].events = keep; });
+};
+XACT.ebInsert = () => { const m = M(), x = ui.sheet.data; openSheet('ballEd', {inn:x.inn, before:x.id, mode:'insert', d:ebDraft(m, x.inn, null, x.id)}); };
+XACT.ebDel = () => { const m = M(), x = ui.sheet.data, inn = m.inns[x.inn], keep = clone(inn.events), kc = inn.closed;
+  inn.events = inn.events.filter(e => e.id !== x.id); inn.closed = false; afterEdit(m, x.inn); closeSheet(); commit();
+  undoToast('Ball deleted', () => { const mm = db.matches[m.id]; if(mm){ mm.inns[x.inn].events = keep; mm.inns[x.inn].closed = kc; } }); };
+XACT.evDel = (el) => { const m = M(), i = +el.dataset.inn, inn = m.inns[i], keep = clone(inn.events); inn.events = inn.events.filter(e => e.id !== el.dataset.id); afterEdit(m, i); commit();
+  undoToast('Entry deleted', () => { const mm = db.matches[m.id]; if(mm) mm.inns[i].events = keep; }); };
+XACT.logInsertEnd = () => { const m = M(), i = ui.logInn == null ? m.cur : ui.logInn, evs = m.inns[i].events; const lastBall = evs.slice().reverse().find(e => e.k === 'ball'); if(!lastBall) return; openBallEd(i, lastBall.id); };
+
+/* ---------- match details, set result, duplicate, delete ---------- */
+const matchDate = x => x.date ? new Date(x.date + 'T12:00:00') : new Date(x.updatedAt || x.createdAt || Date.now());
+const isoDay = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+SHEETS.matchEd = (m0, x) => {
+  const m = db.matches[x.id]; if(!m) return {title:'Match', html:'<div class="empty">Not found</div>'};
+  const v = (k, d) => x[k] != null ? x[k] : d, started = m.inns.some(n => n.events.length), man = m.manual || {};
+  const opt = (val, cur, l) => `<option value="${val}" ${String(val) === String(cur) ? 'selected' : ''}>${l}</option>`;
+  return {kicker:'Edit match', title:'Match details', html:`
+    <label class="f"><span>Match title</span><input data-me="title" value="${esc(v('title', m.title))}" maxlength="60"></label>
+    <div class="two"><label class="f"><span>Venue</span><input data-me="venue" value="${esc(v('venue', m.venue || ''))}" maxlength="60" placeholder="Ground or school"></label>
+    <label class="f"><span>Date</span><input data-me="date" type="date" value="${esc(v('date', isoDay(matchDate(m))))}"></label></div>
+    <label class="f"><span>Tournament</span><input data-me="tour" list="tlist2" value="${esc(v('tour', m.tournament || ''))}" placeholder="Not part of a tournament"></label><datalist id="tlist2">${tournamentNames().map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>
+    <div class="two"><label class="f"><span>Team A name</span><input data-me="na" value="${esc(v('na', m.teams.A.name))}" maxlength="40"></label><label class="f"><span>Team B name</span><input data-me="nb" value="${esc(v('nb', m.teams.B.name))}" maxlength="40"></label></div>
+    <div class="three"><label class="f"><span>Overs</span><input data-me="ov" type="number" inputmode="numeric" min="1" max="100" value="${esc(v('ov', m.overs))}"></label>
+    <label class="f"><span>Max / bowler</span><input data-me="mb" type="number" inputmode="numeric" min="1" max="100" value="${esc(v('mb', m.maxBowl))}"></label>
+    <label class="f"><span>Balls / over</span><input data-me="bpo" type="number" inputmode="numeric" min="1" max="12" value="${esc(v('bpo', m.bpo || 6))}" ${started ? 'disabled' : ''}></label></div>
+    <div class="two"><label class="f"><span>Toss won by</span><select data-me="tw" ${started ? 'disabled' : ''}>${opt('A', v('tw', m.toss.winner), esc(m.teams.A.name))}${opt('B', v('tw', m.toss.winner), esc(m.teams.B.name))}</select></label>
+    <label class="f"><span>Chose to</span><select data-me="td" ${started ? 'disabled' : ''}>${opt('bat', v('td', m.toss.decision), 'Bat first')}${opt('bowl', v('td', m.toss.decision), 'Bowl first')}</select></label></div>
+    ${started ? '<p class="muted" style="font-size:12.5px;margin:-4px 0 10px">Balls per over and the toss are locked once scoring has started.</p>' : ''}
+    <h4>Result</h4>
+    <label class="f"><span>How the result is decided</span><select data-me="rw">${opt('', v('rw', man.w || ''), 'From the scores')}${opt('A', v('rw', man.w || ''), esc(m.teams.A.name) + ' won')}${opt('B', v('rw', man.w || ''), esc(m.teams.B.name) + ' won')}${opt('tie', v('rw', man.w || ''), 'Tie')}${opt('nr', v('rw', man.w || ''), 'No result (abandoned)')}</select></label>
+    <label class="f"><span>Result wording (optional)</span><input data-me="rn" value="${esc(v('rn', man.note || ''))}" maxlength="80" placeholder="For example: won by forfeit"></label>
+    <p class="muted" style="font-size:12.5px;margin:-4px 0 12px;line-height:1.5">Set the result by hand only for a walkover, forfeit or rain-off. A result set here ends the match and counts in the points table.</p>
+    <div class="stk"><button class="btn block" data-a="meSave">Save match details</button></div>`};
+};
+document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.me; if(k && ui.sheet && ui.sheet.type === 'matchEd') ui.sheet.data[k] = e.target.value; });
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.me; if(k && ui.sheet && ui.sheet.type === 'matchEd') ui.sheet.data[k] = e.target.value; });
+XACT.meOpen = (el) => { const id = (el && el.dataset.id) || db.active; if(db.matches[id]) openSheet('matchEd', {id}); };
+XACT.meSave = () => {
+  const x = ui.sheet.data, m = db.matches[x.id]; if(!m) return; const started = m.inns.some(n => n.events.length);
+  const ov = parseInt(x.ov != null ? x.ov : m.overs, 10), mb = parseInt(x.mb != null ? x.mb : m.maxBowl, 10), bp = parseInt(x.bpo != null ? x.bpo : m.bpo || 6, 10);
+  if(!(ov >= 1 && ov <= 100)){ toast('Overs must be 1 to 100', 'bad'); return; }
+  const na = String(x.na != null ? x.na : m.teams.A.name).trim(), nb = String(x.nb != null ? x.nb : m.teams.B.name).trim();
+  if(!na || !nb || tkey(na) === tkey(nb)){ toast('The two teams need different names', 'bad'); return; }
+  if(x.title != null) m.title = String(x.title).trim() || m.title; if(x.venue != null) m.venue = String(x.venue).trim();
+  if(x.date){ if(x.date === isoDay(new Date(m.updatedAt || Date.now())) && !m.date){} else m.date = x.date; }
+  if(x.tour != null) m.tournament = String(x.tour).trim();
+  m.teams.A.name = na; m.teams.B.name = nb; m.overs = ov; if(mb >= 1) m.maxBowl = mb; if(!started && bp >= 1 && bp <= 12) m.bpo = bp;
+  if(!started && (x.tw || x.td)){ const tw = x.tw || m.toss.winner, td = x.td || m.toss.decision; m.toss = {winner:tw, decision:td};
+    const bat1 = td === 'bat' ? tw : (tw === 'A' ? 'B' : 'A'), bowl1 = bat1 === 'A' ? 'B' : 'A'; m.inns[0].bat = bat1; m.inns[0].bowl = bowl1; m.inns[1].bat = bowl1; m.inns[1].bowl = bat1; m.inns.forEach(n => { n.openers = null; n.bowlerId = null; }); }
+  const rw = x.rw != null ? x.rw : (m.manual || {}).w || '', rn = String(x.rn != null ? x.rn : (m.manual || {}).note || '').trim();
+  if(rw) m.manual = Object.assign({w:rw}, rn ? {note:rn} : {}); else delete m.manual;
+  closeSheet(); m.updatedAt = Date.now(); saveDb(); render();
+};
+function duplicateMatch(id){
+  const src = db.matches[id]; if(!src) return; const m = clone(src);
+  m.id = uid(); m.createdAt = m.updatedAt = Date.now(); m.title = src.title + ' (copy)'; m.cur = 0; delete m.date;
+  ['potm','rev','manual','stage','group'].forEach(k => delete m[k]);
+  const used = {}; [0,1].forEach(i => src.inns[i].events.forEach(e => { if(e.k === 'sub'){ used[e.in] = 1; } }));
+  ['A','B'].forEach(t => { const tm = m.teams[t]; if(tm.subs) tm.subs = tm.subs.map(p => ({id:p.id, name:p.name})); });
+  m.inns = [{bat:src.inns[0].bat, bowl:src.inns[0].bowl, openers:null, bowlerId:null, closed:false, events:[]}, {bat:src.inns[1].bat, bowl:src.inns[1].bowl, openers:null, bowlerId:null, closed:false, events:[]}];
+  db.matches[m.id] = m; db.active = m.id; ui.tab = 'score'; ui.cardInn = ui.logInn = null; closeSheet(); save(); render(); openStart();
+}
+function deleteMatch(id){
+  const x = db.matches[id]; if(!x) return; const keep = clone(x), wasActive = db.active === id, links = [];
+  Object.values(db.tours || {}).forEach(t => t.fixtures.forEach(f => { if(f.matchId === id) links.push([t.name, f.id]); }));
+  delete db.matches[id]; if(wasActive){ const rest = Object.values(db.matches).sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0)); db.active = rest[0] ? rest[0].id : null; }
+  closeSheet(); ui.tab = 'matches'; saveDb(); render();
+  undoToast('Match deleted', () => { db.matches[keep.id] = keep; if(wasActive) db.active = keep.id; links.forEach(([tn, fid]) => { const t = tourDef(tn), f = t && t.fixtures.find(z => z.id === fid); if(f) f.matchId = keep.id; }); });
+}
+SHEETS.matchMenu = (m0, x) => { const m = db.matches[x.id]; if(!m) return {title:'Match', html:''};
+  const item = (a, ic, t, s, cls) => `<button class="mi ${cls || ''}" data-a="${a}" data-id="${m.id}"><span>${t}<small>${s}</small></span>${ic}</button>`;
+  return {kicker:esc(tourOf(m) || 'Match'), title:esc(m.title), html:
+    item('mmOpen', IC.score, 'Open', 'Score, scorecard and charts', '') + item('meOpen', IC.user, 'Edit match details', 'Teams, overs, venue, date, toss, result', '') +
+    item('dupMatch', IC.plus, 'Duplicate', 'Same teams and settings, a fresh scorecard', '') + item('sendThis', IC.dl, 'Send match file', 'To another phone, or keep as a backup', '') +
+    item('delMatch2', IC.flag, 'Delete match', 'You can undo straight after', 'danger')}; };
+XACT.mMenu = (el) => openSheet('matchMenu', {id:el.dataset.id});
+XACT.mmOpen = (el) => { closeSheet(); db.active = el.dataset.id; ui.tab = 'score'; ui.cardInn = ui.logInn = null; ui.armed = null; commit(); window.scrollTo(0,0); };
+XACT.dupMatch = (el) => duplicateMatch(el.dataset.id);
+XACT.sendThis = (el) => { const x = db.matches[el.dataset.id]; if(x) sendFile(x, x.title, x.title); };
+XACT.delMatch2 = (el) => { const id = el.dataset.id, x = db.matches[id]; if(!x) return;
+  confirmBox('Delete this match?', '"' + x.title + '" and every ball in it will be removed from this phone. You can undo straight after.', 'Delete match', () => deleteMatch(id), true); };
+
+/* ---------- tournaments and fixtures ---------- */
+SHEETS.tourEd = (m, x) => {
+  const def = tourDef(x.name), n = tourMatches(x.name).length;
+  return {kicker:'Edit tournament', title:esc(x.name), html:`
+    <label class="f"><span>Tournament name</span><input id="te-n" value="${esc(x.nn != null ? x.nn : x.name)}" maxlength="60"></label>
+    ${def ? `<label class="f"><span>Overs a side for matches not yet started</span><input id="te-o" type="number" inputmode="numeric" min="1" max="100" value="${esc(x.no != null ? x.no : def.overs)}"></label>` : ''}
+    <button class="btn block" style="margin:4px 0 6px" data-a="teSave">Save tournament</button>
+    <h4>Delete</h4>
+    ${def ? `<button class="mi" data-a="teDelFix"><span>Delete fixtures only<small>Keeps all ${plural(n, 'match')}; the table still works from them</small></span>${IC.flag}</button>` : ''}
+    <button class="mi danger" data-a="teDelAll"><span>Delete the tournament and its ${plural(n, 'match')}<small>You can undo straight after</small></span>${IC.flag}</button>`};
+};
+XACT.teOpen = (el, v) => { const name = v || (ui.mview === 'fix' ? fixTourName() : currentTour(tournamentNames())); if(name) openSheet('tourEd', {name}); };
+XACT.teSave = () => {
+  const x = ui.sheet.data, old = x.name, nn = ($('#te-n').value || '').trim(), def = tourDef(old), ov = parseInt(($('#te-o') || {}).value, 10);
+  if(!nn){ toast('Give the tournament a name', 'bad'); return; }
+  if(tkey(nn) !== tkey(old) && (tourDef(nn) || tournamentNames().some(t => tkey(t) === tkey(nn)))){ toast('Another tournament already has that name', 'bad'); return; }
+  tourMatches(old).forEach(mm => { mm.tournament = nn; if(mm.title.indexOf(old) === 0) mm.title = nn + mm.title.slice(old.length); });
+  if(def){ delete db.tours[tkey(old)]; def.name = nn; if(ov >= 1 && ov <= 100) def.overs = ov; def.updatedAt = Date.now(); db.tours[tkey(nn)] = def; }
+  if(ui.tour && tkey(ui.tour) === tkey(old)) ui.tour = nn; if(ui.stour && tkey(ui.stour) === tkey(old)) ui.stour = nn;
+  closeSheet(); saveDb(); render();
+};
+XACT.teDelFix = () => { const name = ui.sheet.data.name, k = tkey(name), keep = clone(db.tours[k]);
+  confirmBox('Delete the fixtures?', 'The fixture list for "' + name + '" goes. Every match played stays.', 'Delete fixtures', () => { delete db.tours[k]; closeSheet(); saveDb(); render(); undoToast('Fixtures deleted', () => { db.tours[k] = keep; }); }, true); };
+XACT.teDelAll = () => { const name = ui.sheet.data.name, k = tkey(name), def = db.tours[k] ? clone(db.tours[k]) : null, ms = tourMatches(name).map(clone);
+  confirmBox('Delete the whole tournament?', '"' + name + '", its fixtures and ' + plural(ms.length, 'match') + ' will be removed from this phone. You can undo straight after.', 'Delete tournament', () => {
+    delete db.tours[k]; ms.forEach(mm => delete db.matches[mm.id]); if(db.active && !db.matches[db.active]){ const r = Object.values(db.matches).sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0))[0]; db.active = r ? r.id : null; }
+    closeSheet(); saveDb(); render(); undoToast('Tournament deleted', () => { if(def) db.tours[k] = def; ms.forEach(mm => db.matches[mm.id] = mm); }); }, true); };
+SHEETS.fixEd = (m, x) => {
+  const t = tourDef(x.tour); if(!t) return {title:'Fixture', html:''}; const f = x.id ? t.fixtures.find(z => z.id === x.id) : null, st = f ? fixState(f) : {st:'todo'};
+  const league = !f || f.stage === 'league', names = t.teams.map(z => z.name), a = x.a != null ? x.a : f ? f.a : names[0], b = x.b != null ? x.b : f ? f.b : names[1];
+  const sel = (id, v) => `<select id="${id}">${names.map(n => `<option ${tkey(n) === tkey(v) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+  return {kicker:esc(t.name), title:f ? esc(fixName(f)) : 'Add a fixture', html:`
+    ${league ? `<div class="two"><label class="f"><span>Team</span>${sel('fe-a', a)}</label><label class="f"><span>Plays</span>${sel('fe-b', b)}</label></div>
+      ${st.st !== 'todo' ? '<p class="muted" style="font-size:12.5px;margin:-4px 0 10px">This fixture already has a match. Changing the teams here does not change that match.</p>' : ''}
+      <button class="btn block" style="margin:4px 0 10px" data-a="feSave">${f ? 'Save fixture' : 'Add fixture'}</button>` : '<p class="muted" style="line-height:1.5">Semi-final and final teams come from the table and earlier results, so they can only be removed here.</p>'}
+    ${f ? `<button class="mi danger" data-a="feDel"><span>Remove this fixture<small>${st.st === 'todo' ? 'You can undo straight after' : 'The match itself stays in Matches'}</small></span>${IC.flag}</button>` : ''}`};
+};
+XACT.fxEdit = (el) => openSheet('fixEd', {tour:fixTourName(), id:el.dataset.id});
+XACT.fxAdd = () => openSheet('fixEd', {tour:fixTourName(), id:null});
+XACT.feSave = () => {
+  const x = ui.sheet.data, t = tourDef(x.tour), a = $('#fe-a').value, b = $('#fe-b').value; if(!t) return;
+  if(tkey(a) === tkey(b)){ toast('Pick two different teams', 'bad'); return; }
+  const ga = (t.teams.find(z => tkey(z.name) === tkey(a)) || {}).group || '';
+  if(x.id){ const f = t.fixtures.find(z => z.id === x.id); if(f){ f.a = a; f.b = b; if(t.groups > 1) f.group = ga; } }
+  else { const lg = t.fixtures.filter(f => f.stage === 'league'), lastR = lg.length ? Math.max(...lg.map(f => f.round || 1)) : 1, at = t.fixtures.findIndex(f => f.stage !== 'league');
+    const nf = {id:uid(), no:0, stage:'league', round:lastR, group:t.groups > 1 ? ga : '', a, b}; if(at < 0) t.fixtures.push(nf); else t.fixtures.splice(at, 0, nf); }
+  t.fixtures.forEach((f, i) => f.no = i + 1); t.updatedAt = Date.now(); closeSheet(); saveDb(); render();
+};
+XACT.feDel = () => { const x = ui.sheet.data, t = tourDef(x.tour); if(!t) return; const keep = clone(t.fixtures);
+  t.fixtures = t.fixtures.filter(f => f.id !== x.id); t.fixtures.forEach((f, i) => f.no = i + 1); t.updatedAt = Date.now(); closeSheet(); saveDb(); render();
+  undoToast('Fixture removed', () => { const tt = tourDef(x.tour); if(tt) tt.fixtures = keep; }); };
+
+/* ---------- saved teams and squads (optional db.teams, keyed by lower-case name) ---------- */
+function teamsList(){ return savedTeams(); }
+function teamsView(){
+  const L = teamsList();
+  return `<div class="card"><div class="row" style="gap:10px"><button class="linkbtn" data-a="mview" data-v="list">‹ Matches</button><button class="btn" data-a="tmNew">${IC.plus} New team</button></div></div>
+    <div class="card"><h2 class="sec">Teams and squads <span>${L.length}</span></h2>${L.length ? L.map(t => `<button class="ld tap" data-a="tmEdit" data-v="${esc(tkey(t.name))}">${badgeH({color:okCol(t.color) ? t.color : teamLook(t.name).color, ini:t.ini || teamLook(t.name).ini})}<span class="nm"><b>${esc(t.name)}</b><small>${plural(t.players.length, 'player')}${(t.subs || []).length ? ', ' + plural(t.subs.length, 'substitute') : ''}${(t.bench || []).length ? ', ' + (t.bench.length) + ' on the bench' : ''}${t.manager ? ', manager ' + esc(t.manager) : ''}</small></span><span class="chev">›</span></button>`).join('') : '<div class="empty">No teams yet. Teams from your matches show here, or make one with New team.</div>'}
+    <p class="muted" style="font-size:12.5px;margin:12px 0 0;line-height:1.5">These squads fill in the team lists when you start a new match. Editing a squad here does not change matches already played.</p></div>`;
+}
+SHEETS.teamEd = (m, x) => {
+  const D = x.d, row = (n, i) => `<div class="tmr"><span class="num">${i + 1}</span><input data-tp="${i}" value="${esc(n)}" maxlength="40" autocomplete="off" aria-label="Player ${i + 1}"><button class="ib" data-a="tpUp" data-v="${i}" aria-label="Move up" ${i ? '' : 'disabled'}>↑</button><button class="ib" data-a="tpDown" data-v="${i}" aria-label="Move down" ${i < D.players.length - 1 ? '' : 'disabled'}>↓</button><button class="ib del" data-a="tpDel" data-v="${i}" aria-label="Remove">✕</button></div>`;
+  return {kicker:x.key ? 'Edit team' : 'New team', title:x.key ? esc(D.name || 'Team') : 'New team', html:`
+    <div class="two"><label class="f"><span>Team name</span><input id="tm-n" value="${esc(D.name)}" maxlength="40"></label><label class="f"><span>Initials</span><input id="tm-i" value="${esc(D.ini || '')}" maxlength="3" placeholder="Auto"></label></div>
+    <div class="tmcols">${TEAM_COLS.map(c => `<button class="swc ${c === D.color ? 'on' : ''}" style="--tc:${c}" data-a="tmCol" data-v="${c}" aria-label="Colour"></button>`).join('')}</div>
+    <h4>Players, in batting order <span class="muted">${D.players.length}</span></h4>
+    <div class="tml">${D.players.map(row).join('') || '<div class="muted" style="font-size:13px">No players yet.</div>'}</div>
+    <div class="tmadd"><input id="tm-new" placeholder="Add a player" maxlength="40" autocomplete="off"><button class="btn sec" data-a="tpAdd">${IC.plus} Add</button></div>
+    <label class="f"><span>Impact substitutes</span><textarea id="tm-s" placeholder="One name per line" style="min-height:70px">${esc(D.subs.join('\n'))}</textarea></label>
+    <label class="f"><span>Bench players</span><textarea id="tm-b" placeholder="One name per line" style="min-height:70px">${esc(D.bench.join('\n'))}</textarea></label>
+    <div class="two"><label class="f"><span>Team manager</span><input id="tm-m" value="${esc(D.manager || '')}" maxlength="40"></label><label class="f"><span>Coach</span><input id="tm-c" value="${esc(D.coach || '')}" maxlength="40"></label></div>
+    <div class="stk"><button class="btn block" data-a="tmSave">Save team</button>${x.key ? '<button class="btn red block" data-a="tmDel">Delete team</button>' : ''}</div>`};
+};
+function tmRead(){ const D = ui.sheet.data.d, g = id => ($('#' + id) || {}).value; if(g('tm-n') != null) D.name = g('tm-n'); if(g('tm-i') != null) D.ini = g('tm-i').toUpperCase(); if(g('tm-s') != null) D.subs = g('tm-s').split('\n').map(s => s.trim()).filter(Boolean);
+  if(g('tm-b') != null) D.bench = g('tm-b').split('\n').map(s => s.trim()).filter(Boolean); if(g('tm-m') != null) D.manager = g('tm-m'); if(g('tm-c') != null) D.coach = g('tm-c');
+  document.querySelectorAll('#shb [data-tp]').forEach(i => { D.players[+i.dataset.tp] = i.value; }); }
+XACT.tmNew = () => openSheet('teamEd', {key:null, d:{name:'', ini:'', color:TEAM_COLS[Object.keys(db.teams).length % TEAM_COLS.length], players:[], subs:[], bench:[], manager:'', coach:''}});
+XACT.tmEdit = (el, v) => { const t = teamsList().find(z => tkey(z.name) === v); if(!t) return; const lk = teamLook(t.name);
+  openSheet('teamEd', {key:v, d:{name:t.name, ini:t.ini || '', color:okCol(t.color) ? t.color : lk.color, players:t.players.slice(), subs:(t.subs || []).slice(), bench:(t.bench || []).slice(), manager:t.manager || '', coach:t.coach || ''}}); };
+XACT.tmCol = (el, v) => { tmRead(); ui.sheet.data.d.color = v; refreshSheet(); };
+XACT.tpUp = (el, v) => { tmRead(); const P = ui.sheet.data.d.players, i = +v; if(i > 0) [P[i-1], P[i]] = [P[i], P[i-1]]; refreshSheet(); };
+XACT.tpDown = (el, v) => { tmRead(); const P = ui.sheet.data.d.players, i = +v; if(i < P.length - 1) [P[i+1], P[i]] = [P[i], P[i+1]]; refreshSheet(); };
+XACT.tpDel = (el, v) => { tmRead(); ui.sheet.data.d.players.splice(+v, 1); refreshSheet(); };
+XACT.tpAdd = () => { tmRead(); const i = $('#tm-new'), n = (i && i.value || '').trim(); if(!n) return; if(ui.sheet.data.d.players.length >= 30){ toast('Squads can have up to 30 players', 'bad'); return; } ui.sheet.data.d.players.push(n.slice(0, 40)); refreshSheet(); const ni = $('#tm-new'); if(ni) ni.focus(); };
+XACT.tmSave = () => {
+  tmRead(); const x = ui.sheet.data, D = x.d, name = String(D.name || '').trim(), k = tkey(name), players = D.players.map(s => String(s || '').trim()).filter(Boolean);
+  if(!name){ toast('Give the team a name', 'bad'); return; } if(players.length < 2){ toast('A team needs at least 2 players', 'bad'); return; }
+  if(k !== x.key && teamsList().some(t => tkey(t.name) === k)){ toast('Another team already has that name', 'bad'); return; }
+  if(x.key && x.key !== k) db.teams[x.key] = {deleted:true, updatedAt:Date.now()};
+  db.teams[k] = {name, players, subs:D.subs, bench:D.bench, manager:String(D.manager || '').trim(), coach:String(D.coach || '').trim(), color:okCol(D.color) ? D.color : undefined, ini:String(D.ini || '').trim().slice(0, 3) || undefined, updatedAt:Date.now()};
+  closeSheet(); saveDb(); render();
+};
+XACT.tmDel = () => { const x = ui.sheet.data, k = x.key, keep = db.teams[k] ? clone(db.teams[k]) : null;
+  confirmBox('Delete this team?', '"' + x.d.name + '" leaves your saved squads. Matches already played keep their teams.', 'Delete team', () => {
+    db.teams[k] = {deleted:true, updatedAt:Date.now()}; closeSheet(); saveDb(); render(); undoToast('Team deleted', () => { if(keep) db.teams[k] = keep; else delete db.teams[k]; }); }, true); };
+document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.id === 'tm-new'){ e.preventDefault(); XACT.tpAdd(); } });
+
+/* match squads: remove or reorder players who have not played */
+XACT.sqUp = (el) => { const m = M(), t = ui.sheet.data.t || 'A'; sqCollect(m, t); const P = m.teams[t].players, i = P.findIndex(p => p.id === el.dataset.id); if(i > 0){ [P[i-1], P[i]] = [P[i], P[i-1]]; commit(); refreshSheet(); } };
+XACT.sqDel = (el) => { const m = M(), t = ui.sheet.data.t || 'A'; sqCollect(m, t); const id = el.dataset.id;
+  if(playerUsed(m, t, id)){ toast('This player has already played, so they stay in the scorecard', 'bad'); return; }
+  if(m.teams[t].players.length <= 2){ toast('A team needs at least 2 players', 'bad'); return; }
+  const P = m.teams[t].players, i = P.findIndex(p => p.id === id), p = P[i]; P.splice(i, 1); commit(); refreshSheet();
+  undoToast(p.name + ' removed', () => { const mm = db.matches[m.id]; if(mm) mm.teams[t].players.splice(i, 0, p); }); };
+
+{ const add = {
+  'Undo':'फिर्ता','Edit ball':'बल सम्पादन','Insert a ball':'बल थप्नुहोस्','Who faced':'कसले खेले','Bowler':'बलर','Extra':'अतिरिक्त','None':'छैन','Runs off the bat':'ब्याटबाट रन','Runs off the bat (none)':'ब्याटबाट रन (छैन)',
+  'Extra runs, with the 1':'अतिरिक्त रन, 1 सहित','Extra runs (none)':'अतिरिक्त रन (छैन)','Byes run':'बाई रन','Of which overthrows':'जसमध्ये ओभरथ्रो','Wicket':'विकेट','No wicket':'विकेट छैन','Who was out':'को आउट भए','Fielder':'फिल्डर',
+  'The bowler':'बलर आफैँ','Not given':'उल्लेख छैन','Next batter':'अर्को ब्याटर','Nobody (last wicket)':'कोही छैन (अन्तिम विकेट)','Insert this ball':'यो बल थप्नुहोस्','Save changes':'परिवर्तन राख्नुहोस्','Missed ball before':'अघि छुटेको बल','Delete ball':'बल हटाउनुहोस्',
+  'Changing a wicket on an older ball can change who batted later. Check the scorecard after saving.':'पुरानो बलको विकेट बदल्दा पछि को ब्याटिङ गरे भन्ने बदलिन सक्छ। राखेपछि स्कोरकार्ड हेर्नुहोस्।',
+  'Scores, overs, strike, the scorecard, charts and stats are all worked out again from the balls after you save.':'राखेपछि स्कोर, ओभर, स्ट्राइक, स्कोरकार्ड, चार्ट र तथ्याङ्क सबै बलबाट फेरि निकालिन्छ।',
+  'Ball changed, scores worked out again':'बल बदलियो, स्कोर फेरि निकालियो','Ball inserted, scores worked out again':'बल थपियो, स्कोर फेरि निकालियो','Ball deleted':'बल हटाइयो','Entry deleted':'प्रविष्टि हटाइयो',
+  'Tap Edit on any ball to change it, delete it or add a missed ball before it.':'कुनै पनि बल बदल्न, हटाउन वा त्यसअघि छुटेको बल थप्न सम्पादन थिच्नुहोस्।','Every score is worked out again.':'हरेक स्कोर फेरि निकालिन्छ।',
+  'Edit match':'खेल सम्पादन','Match details':'खेल विवरण','Match title':'खेलको नाम','Venue':'स्थान','Date':'मिति','Tournament':'प्रतियोगिता','Team A name':'टिम A को नाम','Team B name':'टिम B को नाम','Toss won by':'टस जित्ने','Chose to':'रोजाइ',
+  'Balls per over and the toss are locked once scoring has started.':'स्कोर सुरु भएपछि प्रति ओभर बल र टस बदल्न मिल्दैन।','Result':'नतिजा','How the result is decided':'नतिजा कसरी तय हुन्छ','From the scores':'स्कोरबाट','Tie':'बराबरी','No result (abandoned)':'नतिजा छैन (स्थगित)',
+  'Result wording (optional)':'नतिजाको शब्द (ऐच्छिक)','Save match details':'खेल विवरण राख्नुहोस्','No result':'नतिजा छैन','Teams, overs, venue, date, toss and result':'टिम, ओभर, स्थान, मिति, टस र नतिजा',
+  'Set the result by hand only for a walkover, forfeit or rain-off. A result set here ends the match and counts in the points table.':'वाकओभर, फोर्फिट वा वर्षाले रोकिएमा मात्र नतिजा आफैँ राख्नुहोस्। यहाँ राखेको नतिजाले खेल सक्छ र अङ्क तालिकामा गनिन्छ।',
+  'Open':'खोल्नुहोस्','Score, scorecard and charts':'स्कोर, स्कोरकार्ड र चार्ट','Edit match details':'खेल विवरण सम्पादन','Teams, overs, venue, date, toss, result':'टिम, ओभर, स्थान, मिति, टस, नतिजा','Duplicate':'प्रतिलिपि',
+  'Same teams and settings, a fresh scorecard':'उही टिम र सेटिङ, नयाँ स्कोरकार्ड','Send match file':'खेल फाइल पठाउनुहोस्','To another phone, or keep as a backup':'अर्को फोनमा, वा ब्याकअपका लागि','Delete match':'खेल हटाउनुहोस्','You can undo straight after':'तुरुन्तै फिर्ता गर्न सकिन्छ',
+  'Match deleted':'खेल हटाइयो','Delete this match?':'यो खेल हटाउने?','⋯ More':'⋯ थप','Edit tournament':'प्रतियोगिता सम्पादन','Tournament name':'प्रतियोगिताको नाम','Overs a side for matches not yet started':'सुरु नभएका खेलका लागि प्रति टिम ओभर','Save tournament':'प्रतियोगिता राख्नुहोस्',
+  'Delete':'हटाउनुहोस्','Delete fixtures only':'खेल तालिका मात्र हटाउनुहोस्','Delete the fixtures?':'खेल तालिका हटाउने?','Delete fixtures':'खेल तालिका हटाउनुहोस्','Fixtures deleted':'खेल तालिका हटाइयो','Delete the whole tournament?':'पूरा प्रतियोगिता हटाउने?','Delete tournament':'प्रतियोगिता हटाउनुहोस्','Tournament deleted':'प्रतियोगिता हटाइयो',
+  'Add a fixture':'खेल थप्नुहोस्','Team':'टिम','Plays':'विरुद्ध','Save fixture':'खेल राख्नुहोस्','Add fixture':'खेल थप्नुहोस्','Remove this fixture':'यो खेल हटाउनुहोस्','Fixture removed':'खेल हटाइयो','The match itself stays in Matches':'खेल आफैँ खेलहरूमा रहन्छ','Edit':'सम्पादन',
+  'Pick two different teams':'दुई फरक टिम छान्नुहोस्','Teams and squads':'टिम र टोली','Manage':'व्यवस्थापन','Add, rename, recolour or delete teams and edit their players':'टिम थप्नुहोस्, नाम वा रङ बदल्नुहोस्, हटाउनुहोस् र खेलाडी सम्पादन गर्नुहोस्','‹ Matches':'‹ खेलहरू','New team':'नयाँ टिम',
+  'These squads fill in the team lists when you start a new match.':'नयाँ खेल सुरु गर्दा यी टोलीले टिम सूची भर्छन्।','Editing a squad here does not change matches already played.':'यहाँ टोली बदल्दा खेलिसकेका खेल बदलिँदैनन्।','Edit team':'टिम सम्पादन','Team name':'टिमको नाम','Initials':'छोटो नाम',
+  'Players, in batting order':'खेलाडी, ब्याटिङ क्रममा','No players yet.':'अहिलेसम्म खेलाडी छैनन्।','Add':'थप्नुहोस्','Save team':'टिम राख्नुहोस्','Delete team':'टिम हटाउनुहोस्','Delete this team?':'यो टिम हटाउने?','Team deleted':'टिम हटाइयो','Give the team a name':'टिमको नाम दिनुहोस्',
+  'A team needs at least 2 players':'एउटा टिममा कम्तीमा 2 खेलाडी चाहिन्छ','Another team already has that name':'त्यो नाम अर्को टिमको छ','Another tournament already has that name':'त्यो नाम अर्को प्रतियोगिताको छ','The two teams need different names':'दुई टिमको नाम फरक हुनुपर्छ',
+  'This player has already played, so they stay in the scorecard':'यी खेलाडीले खेलिसकेकाले स्कोरकार्डमा रहन्छन्','This ball is no longer there.':'यो बल अब छैन।','Overs must be 1 to 100':'ओभर 1 देखि 100 हुनुपर्छ'
+  }; Object.keys(add).forEach(k => { if(!(k in NE)) NE[k] = add[k]; });
+  NE_RX.splice(NE_RX.length - 1, 0,
+    [/^(Ball|Missed ball, before) ([\d.]+), (.+)$/, (_, a, b, c) => (a === 'Ball' ? 'बल ' + b : b + ' अघि छुटेको बल') + ', ' + c],
+    [/^(.+) won$/, '$1 विजयी'], [/^(.+) removed$/, '$1 हटाइयो'], [/^(\d+) on the bench$/, 'बेन्चमा $1'], [/^manager (.+)$/, 'म्यानेजर $1'],
+    [/^Keeps all (\d+) (?:match|matches); the table still works from them$/, 'सबै $1 खेल रहन्छन्; तालिका तिनैबाट बन्छ'], [/^Delete the tournament and its (\d+) (?:match|matches)$/, 'प्रतियोगिता र यसका $1 खेल हटाउनुहोस्']); }
+
+/* =============================================================
    EVENT DELEGATION
    ============================================================= */
 document.addEventListener('click', e => {
@@ -3619,13 +3943,13 @@ document.addEventListener('click', e => {
       sqCollect(m, sh.t); m.teams[sh.t].players.push({id:uid(), name:nm.slice(0,40)}); commit(); refreshSheet(); toast(nm + ' added to ' + m.teams[sh.t].name, 'ok'); break; }
     case 'sqSave': { const n = sqCollect(m, sh.t); closeSheet(); commit(); toast(n ? plural(n, 'name') + ' updated' : 'No names changed', n ? 'ok' : undefined); break; }
     case 'openMatch': db.active = el.dataset.id; ui.tab = 'score'; ui.cardInn = ui.logInn = null; ui.armed = null; commit(); break;
-    case 'delMatch': { const id = el.dataset.id, x = db.matches[id];
+    case 'delMatch': { XACT.delMatch2(el); break; } case 'delMatchOld': { const id = el.dataset.id, x = db.matches[id];
       confirmBox('Delete this match?', '"' + x.title + '" will be permanently removed from this device.', 'Delete', () => {
         delete db.matches[id]; if(db.active === id){ const rest = Object.values(db.matches).sort((a,b)=>b.updatedAt-a.updatedAt); db.active = rest[0] ? rest[0].id : null; }
         closeSheet(); ui.tab = 'matches'; commit(); toast('Match deleted'); }, true); break; }
     case 'cardInn': ui.cardInn = +v; render(); break;
     case 'logInn': ui.logInn = +v; render(); break;
-    case 'editBall': openSheet('edit', {id:el.dataset.id, inn:+el.dataset.inn}); break;
+    case 'editBall': openBallEd(+el.dataset.inn, el.dataset.id); break;
     case 'edSave': { const ev = m.inns[sh.inn].events.find(x => x.id === sh.id); if(!ev) break;
       ev.bat = +$('#ed-bat').value; ev.ex = $('#ed-ex').value; ev.xr = +$('#ed-xr').value;
       if(ev.ex === 'none') ev.xr = 0; if((ev.ex === 'wd' || ev.ex === 'nb') && ev.xr < 1) ev.xr = 1; if((ev.ex === 'b' || ev.ex === 'lb') && ev.xr < 1) ev.xr = 1;
