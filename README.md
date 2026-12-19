@@ -1,0 +1,28 @@
+# CricScore
+
+CricScore is an offline cricket scorer for your phone. The umpire or scorer taps runs, extras and wickets on a large keypad, and the app keeps the live scoreboard, full scorecard and ball-by-ball log. It works without internet once opened, and your matches are saved on the phone.
+
+**Open it:** https://spant2012.github.io/cricscore/
+
+## Features
+
+- Big keypad for runs, extras, wickets and undo
+- Live scoreboard, full scorecard and ball-by-ball log
+- Charts tab, and a big-screen scoreboard view
+- A4 PDF scorecard, result poster image and a text summary to share
+- Points table and tournament leaders
+- Saved squads and player of the match
+- Fifty and hundred alerts, plus spoken calls
+
+## Use it on an Android phone
+
+1. Open https://spant2012.github.io/cricscore/ in Chrome.
+2. Tap the **⋮** menu, then **Add to Home screen** (or **Install app**).
+3. Open CricScore from the home screen icon. After the first visit it works offline.
+
+You can also download `index.html` and open it straight from the phone's files.
+
+## Files
+
+- `index.html` — the whole app in one file
+- `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png` — let the app install and work offline
