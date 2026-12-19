@@ -11,14 +11,19 @@ ANKA (अङ्क, Nepali for "score") is an offline cricket scorer for your ph
 - Live scoreboard, full scorecard and ball-by-ball log
 - Charts tab, and a big-screen scoreboard view
 - A4 PDF scorecard, result poster image and a text summary to share
-- Points table and tournament leaders
+- Tall 9:16 poster for WhatsApp or Facebook status
+- Over-by-over updates to share
+- Points table, plus a Stats tab with career stats and player profiles across all matches or one tournament
+- Tournament awards and a champion poster
 - Saved squads and player of the match
 - Rename players any time, even mid-match (handy when squads start as "Player 1", "Player 2")
-- Impact players, IPL style
+- Impact players, IPL style, always in More, with substitutes set up mid-match
+- Bench players, team manager and coach for each squad
 - Fixtures maker with group tables, semis and final
-- Send a match, tournament or full backup to another phone as a file
+- Send a match, tournament or full backup to another phone as a file, or by QR code with no internet
+- Rain rule: shorten an innings and set a revised target by run rate (not DLS)
 - English and नेपाली (Nepali) switch
-- Vibration on every tap (can be turned off)
+- Vibration, sound effects and celebration effects (each can be turned off)
 - Smooth motion: the score counts up, and wickets, fours and sixes flash
 - Swipe left on the keypad to undo, swipe up for extras
 - Optional shot map showing where each run was scored
