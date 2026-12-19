@@ -13,6 +13,8 @@ CricScore is an offline cricket scorer for your phone. The umpire or scorer taps
 - A4 PDF scorecard, result poster image and a text summary to share
 - Points table and tournament leaders
 - Saved squads and player of the match
+- Impact players, IPL style
+- Balmiki navy and orange theme
 - Fifty and hundred alerts, plus spoken calls
 
 ## Use it on an Android phone
