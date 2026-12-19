@@ -1,25 +1,18 @@
 {
   "name": "ANKA - Cricket Scorer App",
   "short_name": "ANKA",
-  "description": "ANKA (अङ्क): offline cricket match scorer for your phone.",
+  "description": "ANKA (अङ्क, Nepali for score): offline cricket and box cricket scorer for your phone.",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#F0F2F6",
-  "theme_color": "#F0F2F6",
+  "theme_color": "#15306F",
+  "categories": ["sports", "utilities"],
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

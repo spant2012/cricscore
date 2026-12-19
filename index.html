@@ -454,6 +454,16 @@ table.pt{font-size:13.5px}
 .credit{margin:26px 0 4px;text-align:center;font-size:12.5px;line-height:1.6;color:var(--dim)}
 .credit b{color:var(--pav);font-weight:800;letter-spacing:.02em}
 .credit span{color:var(--brass);font-weight:600}
+.guide{margin:4px 0 0;padding-left:20px;font-size:15px;line-height:1.55}
+.guide li{margin:0 0 10px;padding-left:4px}
+.guide b{color:var(--pav)}
+#inst{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:35;max-width:496px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;
+  padding:14px;border-radius:18px;background:var(--s1);border:1px solid var(--line2);box-shadow:0 24px 50px -20px rgba(13,31,76,.55);animation:up .3s cubic-bezier(.2,.8,.2,1)}
+#inst .im{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--plate)}
+#inst .it b{display:block;font-size:16px;font-weight:700;color:var(--pav)}
+#inst .it span{display:block;font-size:13px;color:var(--mut);line-height:1.4;margin-top:2px}
+#inst .ib{grid-column:1/-1;display:flex;gap:8px}
+#inst .ib .btn{flex:1;min-height:46px}
 </style>
 </head>
 <body>
@@ -733,7 +743,7 @@ function undo(){
   const ev = inn.events.pop();
   if(ev.k === 'ball') inn.bowlerId = ev.bw;
   inn.closed = false; ui.armed = null;
-  commit(); toast('Last entry undone');
+  commit(); toast('Undone: ' + evText(ev));
 }
 
 function run(n){
@@ -760,6 +770,19 @@ function openRuns(mode){
   const m = M(), S = sum(m); if(S.phase !== 'live') return; const inn = cur(m);
   if(!inn.openers){ openStart(); return; } if(!inn.bowlerId){ openBowler(); return; }
   openSheet('runs', {mode:mode||'more', run:1, ot:4, n:''});
+}
+function evText(ev){
+  if(ev.k === 'pen') return plural(ev.runs, 'penalty run');
+  if(ev.k === 'swap') return 'strike swap';
+  if(ev.k === 'retire') return 'retirement';
+  if(ev.k === 'sub') return 'impact player change';
+  const ot = ev.ot ? ' with ' + plural(ev.ot, 'overthrow') : '';
+  if(ev.w) return 'wicket (' + String(ev.w.kind).toLowerCase() + ')';
+  if(ev.ex === 'wd') return plural(ev.xr, 'wide') + ot;
+  if(ev.ex === 'nb') return 'no ball' + (ev.bat ? ' + ' + plural(ev.bat, 'run') : '') + ot;
+  if(ev.ex === 'b') return plural(ev.xr, 'bye') + ot;
+  if(ev.ex === 'lb') return plural(ev.xr, 'leg bye') + ot;
+  return (ev.bat ? plural(ev.bat, 'run') : 'dot ball') + ot;
 }
 function swapStrike(){ const m = M(); cur(m).events.push({k:'swap', id:uid()}); commit(); toast('Strike rotated'); }
 
@@ -840,18 +863,23 @@ const SHEETS = {
     const S = sum(m), live = S.phase === 'live', inn = cur(m), started = inn.openers;
     const item = (a, ic, t, s, off) => `<button class="mi ${off?'off':''}" data-a="${a}"><span>${t}<small>${s}</small></span>${ic}</button>`;
     return {kicker:'Match tools', title:'More', html:
-      item('openSettings', IC.user, 'Match settings', 'Overs, balls per over, strike rotation, add players', false) +
+      '<h4>During the match</h4>' +
       ((m.teams.A.subs || []).length || (m.teams.B.subs || []).length ? item('impactOpen', IC.swap, 'Impact player', ['A','B'].filter(t => (m.teams[t].subs||[]).length).map(t => m.teams[t].name + ' ' + impactUsed(m,t) + ' of ' + impactCfg(m).max + ' used').join(', '), !impactAvailable(m) || S.phase === 'done') : '') +
       item('openPenalty', IC.plus, 'Penalty runs', 'Award 5 runs to the batting side', !live||!started) +
       item('openRetire', IC.user, 'Retire a batter', 'Retired hurt or retired out', !live||!started) +
       item('editStart', IC.user, 'Change openers / opening bowler', 'Only before the first ball', !(live && started && inn.events.length===0)) +
       item('endInnings', IC.flag, m.cur===0 ? 'End 1st innings' : 'End match', 'Declare or close the innings now', !live||!started) +
-      item('voiceToggle', IC.voice, 'Voice calls: ' + (prefs.voice ? 'on' : 'off'), 'Speaks fours, sixes, wickets and the score each over', false) +
+      '<h4>Share and show</h4>' +
       item('bigOpen', IC.screen, 'Big screen scoreboard', 'Large live score for spectators or a stream', false) +
-      item('pdfExport', IC.pdf, 'Download PDF scorecard', 'A4 pages with full scorecard and charts', false) +
       item('posterShare', IC.img, 'Share result poster', 'Portrait graphic for WhatsApp or Facebook', false) +
+      item('pdfExport', IC.pdf, 'Download PDF scorecard', 'A4 pages with full scorecard and charts', false) +
       item('shareImg', IC.img, 'Share scorecard image', 'PNG of the full scorecard', false) +
       item('copySummary', IC.copy, 'Share match summary', 'Short text with scores and top players', false) +
+      '<h4>Settings and help</h4>' +
+      item('openSettings', IC.user, 'Match settings', 'Overs, balls per over, strike rotation, add players', false) +
+      item('voiceToggle', IC.voice, 'Voice calls: ' + (prefs.voice ? 'on' : 'off'), 'Speaks fours, sixes, wickets and the score each over', false) +
+      (installReady() ? item('installApp', IC.dl, 'Install ANKA on this phone', 'Opens full screen and works offline', false) : '') +
+      item('helpOpen', IC.log, 'How to score', 'A one-minute guide for a new scorer', false) +
       item('exportJson', IC.dl, 'Export match backup', 'Download as a JSON file', false)};
   },
   settings(m, x){
@@ -927,6 +955,17 @@ const SHEETS = {
       <p class="muted" style="font-size:13px;margin:8px 0 0">Press and hold the text to select and copy it.</p>`};
   },
   impact(m, x){ return impactSheet(m, x); },
+  help(){
+    return {kicker:'Quick guide', title:'How to Score', html:`<ol class="guide">
+      <li><b>Runs:</b> tap the runs taken off each ball, 0 to 6. Use <b>5+</b> for 5, 8 or any other number and <b>OT</b> for overthrows.</li>
+      <li><b>Extras:</b> tap Wide, No ball, Bye or Leg bye first, then the runs.</li>
+      <li><b>Wicket:</b> tap Wicket, pick how they were out and who comes in next.</li>
+      <li><b>Strike:</b> it changes by itself on odd runs and at the end of each over. Tap the other batter's name to give them strike.</li>
+      <li><b>New over:</b> the app asks you for the next bowler.</li>
+      <li><b>Mistakes:</b> tap Undo for the last ball, or fix any ball in Ball log.</li>
+      <li><b>Saving:</b> everything is saved on this phone as you go, even without internet.</li></ol>
+      <div class="stk"><button class="btn block" data-a="closeSheet">Got it</button></div>`};
+  },
   potm(m){
     const S = sum(m), list = potmCandidates(m, S), pm = potm(m, S);
     return {kicker: m.potm ? 'Chosen by you' : 'Suggested from runs and wickets', title:'Player of the Match', html:
@@ -1024,7 +1063,7 @@ function scoreView(m){
       ${pm ? `<div class="card potm"><div><small>Player of the match</small><b>${esc(pm.name)}</b><span>${esc(m.teams[pm.team].name)}${potmLine(pm) ? ', ' + esc(potmLine(pm)) : ''}</span></div><button class="linkbtn" data-a="potmOpen">Change</button></div>` : ''}
       <div class="card cta" style="margin-top:12px"><div class="btns"><button class="btn" data-a="posterShare">${IC.img} Share result poster</button><button class="btn sec" data-a="pdfExport">${IC.pdf} PDF</button><button class="btn sec" data-a="tab" data-v="card">Scorecard</button><button class="btn sec" data-a="undo">${IC.undo} Undo last</button></div></div>`;
   } else if(!inn.openers){
-    pad = `<div class="card cta"><div class="eyebrow">${idx===0?'First':'Second'} innings</div><h3>Ready to begin</h3><p>Choose the openers and opening bowler.</p><button class="btn" data-a="openStart">Select players</button></div>`;
+    pad = `<div class="card cta"><div class="eyebrow">${idx===0?'First':'Second'} innings</div><h3>Ready to begin</h3><p>Choose the openers and opening bowler.</p><div class="btns"><button class="btn" data-a="openStart">Select players</button><button class="btn sec" data-a="helpOpen">How to score</button></div></div>`;
   } else {
     const a = ui.armed, lab = {wd:'Wide',nb:'No ball',b:'Bye',lb:'Leg bye'};
     const hint = {wd:'Runs taken? Tap 0 for the wide alone',nb:'Runs off the bat? Tap 0 for the no ball alone',b:'How many byes?',lb:'How many leg byes?'};
@@ -1209,7 +1248,7 @@ function drawCard(ctx, m, S, W, dry, o){
   });
   if(!o.compact && impactLines(m).length){ y += 40; if(!dry){ ctx.fillStyle = 'rgba(20,40,90,.16)'; ctx.fillRect(pad, y-26, W-pad*2, 1); }
     y += 14; T('Impact players', pad, y, '600 19px '+SANS, gold); impactLines(m).forEach(l => { y += 38; T(cut(l.team,22), pad, y, '700 21px '+SANS, TXT); T(cut(l.text + ', ' + l.when, 44), W-pad, y, '500 20px '+SANS, MUT, 'right'); }); }
-  y += 70; T('Scored with ANKA, developed by Er. Surendra Pant', W/2, y, '500 17px '+SANS, DIM, 'center');
+  y += 70; T('Scored with ANKA', W/2, y, '500 17px '+SANS, DIM, 'center');
   return y + 56;
 }
 async function giveFile(blob, name){
@@ -1356,7 +1395,7 @@ function summaryText(m){
   const pmT = potm(m, S); if(pmT) out.push(`Player of the match: ${pmT.name}${potmLine(pmT) ? ' (' + potmLine(pmT) + ')' : ''}`);
   if(tourOf(m)) out.splice(1, 0, tourOf(m));
   impactLines(m).forEach(l => out.push(`Impact player (${l.team}): ${l.text}`));
-  out.push('Scored with ANKA, developed by Er. Surendra Pant');
+  out.push('Scored with ANKA');
   return out.join('\n');
 }
 async function shareSummary(){
@@ -1415,7 +1454,7 @@ function makePoster(){
   cols.forEach(([lab, v], k) => { const cx = P + k*(W-2*P)/2;
     T(lab, cx, y, '500 26px ' + F, 'rgba(244,246,251,.6)');
     if(v){ T(cut(v[0], 18), cx, y + 46, '700 36px ' + F, COL.chalk); T(v[1], cx, y + 92, '700 40px ' + F, COL.brassL, 'left', 'condensed'); } });
-  T('Scored with ANKA, developed by Er. Surendra Pant', W/2, H - 60, '500 22px ' + F, 'rgba(244,246,251,.5)', 'center');
+  T('Scored with ANKA', W/2, H - 60, '500 22px ' + F, 'rgba(244,246,251,.5)', 'center');
   return c;
 }
 async function sharePoster(){
@@ -1436,7 +1475,7 @@ function buildPdf(pages, title){
   const n = pages.length, size = 4 + n*3;
   obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
   obj(2, [`<< /Type /Pages /Kids [${pages.map((_,k) => (4 + k*3) + ' 0 R').join(' ')}] /Count ${n} >>`]);
-  obj(3, [`<< /Title (${String(title||'Scorecard').replace(/[^\x20-\x7E]/g,'').replace(/[\\()]/g,'\\$&')}) /Producer (ANKA by Er. Surendra Pant) /Author (Er. Surendra Pant) >>`]);
+  obj(3, [`<< /Title (${String(title||'Scorecard').replace(/[^\x20-\x7E]/g,'').replace(/[\\()]/g,'\\$&')}) /Producer (ANKA) >>`]);
   pages.forEach((p, k) => { const id = 4 + k*3;
     let w = PW - 2*MG, h = p.h * w / p.w; if(h > PH - 2*MG){ h = PH - 2*MG; w = p.w * h / p.h; }
     const cs = `q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${((PW-w)/2).toFixed(2)} ${(PH-MG-h).toFixed(2)} cm /Im0 Do Q`;
@@ -1593,7 +1632,7 @@ function leadersView(){
 }
 function tableText(){
   const names = tournamentNames(); if(!names.length) return ''; const t = currentTour(names), pt = pointsTable(t);
-  return [t + ' points table', ...pt.list.map((r,i) => `${i+1}. ${r.team}  P${r.p} W${r.w} L${r.l}${r.t ? ' T'+r.t : ''}  ${r.pts} pts  NRR ${nrrText(r.nrr).replace('−','-')}`), 'Scored with ANKA, developed by Er. Surendra Pant'].join('\n');
+  return [t + ' points table', ...pt.list.map((r,i) => `${i+1}. ${r.team}  P${r.p} W${r.w} L${r.l}${r.t ? ' T'+r.t : ''}  ${r.pts} pts  NRR ${nrrText(r.nrr).replace('−','-')}`), 'Scored with ANKA'].join('\n');
 }
 async function shareText(t, okMsg){
   closeSheet();
@@ -1759,6 +1798,9 @@ document.addEventListener('click', e => {
     case 'shareImg': shareImage(); break;
     case 'exportJson': exportJson(); break;
     case 'pdfExport': exportPdf(); break;
+    case 'helpOpen': openSheet('help'); break;
+    case 'installApp': closeSheet(); doInstall(); break;
+    case 'installLater': hideInstall(true); break;
     case 'impactOpen': closeSheet(); openImpact(); break;
     case 'impTeam': sh.team = v; sh.in = null; sh.out = null; refreshSheet(); break;
     case 'impIn': sh.in = v; refreshSheet(); break;
@@ -1829,6 +1871,29 @@ if(M()) keepAwake();
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && M()) keepAwake(); });
 document.addEventListener('click', () => { if(M()) keepAwake(); }, {passive:true});
 if(M()){ const m = M(), S = sum(m); if(S.phase === 'live'){ const inn = cur(m); if(!inn.openers) openStart(); else if(!inn.bowlerId) openBowler(); } }
+/* ---------- install pop-up ---------- */
+let installEvt = null;
+const isStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch(e){ return false; } };
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent || '') && !window.MSStream;
+function installReady(){ return !!installEvt && !isStandalone(); }
+function installSnoozed(){ return prefs.installLater && Date.now() - prefs.installLater < 3*24*3600*1000; }
+function showInstall(mode){
+  if(isStandalone() || installSnoozed() || document.getElementById('inst')) return;
+  const el = document.createElement('div'); el.id = 'inst'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Install ANKA');
+  el.innerHTML = `<div class="im">${IC.stumps}</div><div class="it"><b>Install ANKA</b><span>${mode === 'ios' ? 'Tap the Share button, then Add to Home Screen. It then opens full screen and works offline.' : 'Add it to your home screen. It opens full screen and works with no internet.'}</span></div>
+    <div class="ib">${mode === 'ios' ? '' : '<button class="btn" data-a="installApp">Install</button>'}<button class="btn sec" data-a="installLater">Not now</button></div>`;
+  document.body.appendChild(el);
+}
+function hideInstall(snooze){ const el = document.getElementById('inst'); if(el) el.remove(); if(snooze){ prefs.installLater = Date.now(); savePrefs(); } }
+async function doInstall(){
+  if(!installEvt){ if(isIOS()) toast('Tap Share, then Add to Home Screen'); else toast('Use your browser menu, then Install app or Add to Home screen'); return; }
+  const e = installEvt; installEvt = null; hideInstall(false);
+  try { e.prompt(); const r = await e.userChoice; if(r && r.outcome === 'dismissed'){ prefs.installLater = Date.now(); savePrefs(); } } catch(err){}
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; setTimeout(() => showInstall('android'), 1500); });
+window.addEventListener('appinstalled', () => { installEvt = null; hideInstall(false); toast('ANKA is installed. Open it from your home screen.', 'ok'); });
+if(isIOS() && !isStandalone() && /safari/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent)) setTimeout(() => showInstall('ios'), 2500);
+
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }

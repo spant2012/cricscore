@@ -21,7 +21,8 @@ ANKA (अङ्क, Nepali for "score") is an offline cricket scorer for your ph
 
 1. Open https://spant2012.github.io/cricscore/ in Chrome.
 2. Tap the **⋮** menu, then **Add to Home screen** (or **Install app**).
-3. Open ANKA from the home screen icon. After the first visit it works offline.
+   ANKA also offers an install pop-up on its own after a moment.
+3. Open ANKA from the home screen icon. After the first visit it works fully offline, even with no signal at the ground.
 
 You can also download `index.html` and open it straight from the phone's files.
 
