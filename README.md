@@ -36,4 +36,4 @@ You can also download `index.html` and open it straight from the phone's files.
 
 ---
 
-Developed by Er. Surendra Pant
+Developed by [Rabbit Solutions](https://rabbitsolutions.com.np)
