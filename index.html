@@ -7,7 +7,8 @@
 <meta name="claude:search" content="ANKA, an offline cricket and box cricket match scorer for a phone. The umpire taps runs, extras and wickets on a large keypad and the app keeps a live scoreboard, scorecard, charts and ball-by-ball log, with PDF export, a result poster, a big-screen scoreboard and a tournament points table with leaders. Light design in navy blue and orange. Similar to a cricket scoring app or digital scorebook.">
 <meta name="author" content="Er. Surendra Pant">
 <meta name="description" content="ANKA (अङ्क, Nepali for score) by Er. Surendra Pant: offline cricket match scorer with live scorecard, ball-by-ball log and shareable scorecard image.">
-<meta name="theme-color" content="#F5F3EF">
+<meta name="theme-color" content="#05060A">
+<script>try{var p=JSON.parse(localStorage.getItem('cricscore.prefs')||'{}');document.documentElement.dataset.theme=p.theme==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -529,7 +530,148 @@ details.adv{border-radius:18px;border-color:var(--line)}
 .lang{min-height:36px;padding:0 13px;border-radius:99px;background:var(--s1);box-shadow:var(--soft);font-size:13px;font-weight:700;color:var(--pav);font-family:'Noto Sans Devanagari','Mukta',var(--f)}
 .brand small{max-width:40vw}
 html[lang="ne"] body{font-family:var(--f),'Noto Sans Devanagari','Mukta',sans-serif}
-@media(max-width:380px){.sync{padding:7px 9px}.sync{font-size:0;gap:0}.sync i{width:8px;height:8px}}
+@media(max-width:430px){.sync{padding:0;width:36px;height:36px;justify-content:center;font-size:0;gap:0}.sync i{width:9px;height:9px;box-shadow:0 0 8px var(--ok)}}
+
+/* =========================================================
+   DARK GLASS THEME (default). Light theme = everything above.
+   Glows use the logo blue #0F4BA1 and orange #F3931E.
+   ========================================================= */
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#05060A;--s1:rgba(255,255,255,.055);--s2:rgba(255,255,255,.035);--s3:rgba(255,255,255,.07);--s4:rgba(255,255,255,.16);
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);
+  --tx:#F2F4FA;--mut:rgba(226,232,248,.66);--dim:rgba(226,232,248,.44);
+  --pav:#6E9DFF;--pav2:#0A3778;--pav3:#2563C0;--chalk:#F6F8FC;--chalk2:rgba(246,248,252,.62);
+  --brass:#F3931E;--brass2:#FFB55A;--brassL:#FFC26B;--brassbg:rgba(243,147,30,.12);
+  --red:#F0465A;--red2:#B32437;--redbg:rgba(240,70,90,.14);--slate:#3FD3C4;--slatebg:rgba(63,211,196,.11);--ok:#3DDC84;
+  --glass:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.028));
+  --edge:inset 0 1px 0 rgba(255,255,255,.13),inset 0 0 0 1px rgba(255,255,255,.055);
+  --soft:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.05),0 18px 36px -24px rgba(0,0,0,.95);
+  --blue:linear-gradient(180deg,#5B92FF 0%,#2563C0 45%,#0F4BA1 100%);
+  --plate:radial-gradient(120% 95% at 0% 0%,rgba(63,123,232,.55),rgba(63,123,232,0) 62%),radial-gradient(90% 80% at 100% 100%,rgba(243,147,30,.24),rgba(243,147,30,0) 60%),linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))}
+html[data-theme="dark"],html[data-theme="dark"] body{background:#05060A}
+html[data-theme="dark"] body{background:radial-gradient(70% 45% at 0% 0%,rgba(15,75,161,.34),rgba(15,75,161,0) 70%),radial-gradient(60% 40% at 100% 38%,rgba(243,147,30,.10),rgba(243,147,30,0) 70%),radial-gradient(70% 40% at 50% 100%,rgba(37,99,192,.16),rgba(37,99,192,0) 70%),#05060A;background-attachment:fixed}
+[data-theme="dark"] .card{background:var(--glass);border:1px solid rgba(255,255,255,.075);box-shadow:var(--soft)}
+[data-theme="dark"] .brand b{color:#fff}
+[data-theme="dark"] .mark{background:var(--blue);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 22px -4px rgba(63,123,232,.8)}
+[data-theme="dark"] .sync,[data-theme="dark"] .lang{background:rgba(255,255,255,.06);box-shadow:var(--edge)}
+[data-theme="dark"] .lang{color:#9CBCFF}
+.thm{width:38px;padding:0!important;display:grid;place-items:center}
+.thm svg{width:18px;height:18px}
+
+/* scoreboard: glass plate with blue and orange light */
+[data-theme="dark"] .board,[data-theme="dark"] .result{background:var(--plate),#0A0D16;border:1px solid rgba(255,255,255,.10);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 1px rgba(63,123,232,.12),0 30px 60px -30px rgba(15,75,161,.9)}
+[data-theme="dark"] .board .score{color:#fff;text-shadow:0 0 34px rgba(110,157,255,.35)}
+[data-theme="dark"] .board .score span{color:var(--brassL);text-shadow:0 0 24px rgba(243,147,30,.45)}
+.bar{height:10px;border-radius:99px;margin-top:16px;overflow:visible;position:relative}
+.bar i{position:relative;border-radius:99px}
+[data-theme="dark"] .bar{background:rgba(255,255,255,.07);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+[data-theme="dark"] .bar i{background:linear-gradient(90deg,#2563C0,#7FA8FF 55%,#F7A94A);box-shadow:0 0 16px rgba(110,157,255,.6)}
+.bar i::after{content:"";position:absolute;right:-7px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18),0 0 14px rgba(255,255,255,.75)}
+.bar i[style*="width:0%"]::after{right:-9px}
+[data-theme="dark"] .stats,[data-theme="dark"] .stat+.stat{border-color:rgba(255,255,255,.08)}
+[data-theme="dark"] .need{background:var(--warm);color:var(--onwarm)}
+
+/* balls in the over */
+[data-theme="dark"] .ball{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);color:var(--tx)}
+[data-theme="dark"] .ball.dot{background:transparent;color:var(--dim)}
+[data-theme="dark"] .ball.four{background:var(--warm);color:var(--onwarm);border-color:transparent;box-shadow:0 0 16px -4px rgba(243,147,30,.8)}
+[data-theme="dark"] .ball.six{background:var(--blue);color:#fff;border-color:transparent;box-shadow:0 0 16px -4px rgba(63,123,232,.9)}
+[data-theme="dark"] .ball.wk{background:linear-gradient(180deg,#FF6476,#C8283E);border-color:transparent;color:#fff;box-shadow:0 0 16px -4px rgba(240,70,90,.9)}
+[data-theme="dark"] .ball.ex{border-color:rgba(63,211,196,.35)}
+[data-theme="dark"] .ball.empty{border-color:rgba(255,255,255,.16);background:transparent}
+
+/* keypad: tall glass tiles; 4 and 6 are lit fills like dimmer bars */
+[data-theme="dark"] .keys{gap:10px}
+[data-theme="dark"] .k{position:relative;overflow:hidden;height:88px;border-radius:24px;background:var(--glass);border:1px solid rgba(255,255,255,.09);color:#fff;
+  box-shadow:var(--soft);transition:transform .14s cubic-bezier(.2,.9,.3,1.3),box-shadow .2s,background .2s,filter .2s}
+[data-theme="dark"] .k small{color:var(--dim)}
+[data-theme="dark"] .k:active{transform:scale(.94);background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 0 30px -6px rgba(110,157,255,.7)}
+[data-theme="dark"] .k.four,[data-theme="dark"] .k.six{justify-content:flex-end;padding-bottom:8px;font-size:35px;isolation:isolate}
+[data-theme="dark"] .k.four::before,[data-theme="dark"] .k.six::before{content:"";position:absolute;left:3px;right:3px;bottom:3px;height:68%;border-radius:16px 16px 21px 21px;z-index:-1;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45);transition:height .25s cubic-bezier(.2,.9,.3,1.2)}
+[data-theme="dark"] .k.four{color:var(--onwarm);box-shadow:var(--edge),0 18px 34px -16px rgba(243,147,30,.85)}
+[data-theme="dark"] .k.four::before{background:linear-gradient(180deg,#F8B15A,#F3931E 50%,#E0563F)}
+[data-theme="dark"] .k.six{color:#fff;box-shadow:var(--edge),0 18px 34px -16px rgba(63,123,232,.95)}
+[data-theme="dark"] .k.six::before{background:linear-gradient(180deg,#86ADFF,#2F6BD0 50%,#0F4BA1)}
+[data-theme="dark"] .k.four small{color:rgba(30,22,38,.72)}
+[data-theme="dark"] .k.six small{color:rgba(255,255,255,.8)}
+[data-theme="dark"] .k.four::after,[data-theme="dark"] .k.six::after{content:"";position:absolute;left:50%;top:calc(32% - 8px);width:26%;height:3px;margin-left:-13%;border-radius:3px;background:rgba(255,255,255,.95);box-shadow:0 0 10px rgba(255,255,255,.9);z-index:-1;transition:top .25s cubic-bezier(.2,.9,.3,1.2)}
+[data-theme="dark"] .k.four:active::before,[data-theme="dark"] .k.six:active::before{height:80%}
+[data-theme="dark"] .k.four:active::after,[data-theme="dark"] .k.six:active::after{top:calc(20% - 8px)}
+[data-theme="dark"] .k.four:active,[data-theme="dark"] .k.six:active{filter:brightness(1.15)}
+[data-theme="dark"] .k.kx{color:var(--brassL);background:var(--glass)}
+[data-theme="dark"] .k.armed{border-color:rgba(63,211,196,.45);box-shadow:var(--edge),0 0 22px -8px rgba(63,211,196,.8)}
+[data-theme="dark"] .x{border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(63,211,196,.28);color:var(--slate);box-shadow:var(--edge);transition:transform .14s,box-shadow .2s}
+[data-theme="dark"] .x:active{transform:scale(.95)}
+[data-theme="dark"] .x.armed{background:linear-gradient(180deg,#5BE3D5,#1FA597);color:#03211E;border-color:transparent;box-shadow:0 0 22px -4px rgba(63,211,196,.85)}
+[data-theme="dark"] .a{border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:var(--tx);box-shadow:var(--edge);transition:transform .14s,box-shadow .2s}
+[data-theme="dark"] .a:active{transform:scale(.95)}
+[data-theme="dark"] .a.s svg{color:var(--tx)}
+[data-theme="dark"] .a.w{background:linear-gradient(180deg,#FF6476,#C8283E);border-color:transparent;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 14px 30px -12px rgba(240,70,90,.9)}
+[data-theme="dark"] .armedbar{background:rgba(63,211,196,.09);border-color:rgba(63,211,196,.3)}
+[data-theme="dark"] .armedbar button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12)}
+
+/* buttons, chips, fields */
+[data-theme="dark"] .btn:not(.sec):not(.red):not(.danger){background:linear-gradient(180deg,#4D86F0,#0F4BA1);color:#fff;border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 14px 32px -14px rgba(63,123,232,.95)}
+[data-theme="dark"] .btn.sec{background:rgba(255,255,255,.06);color:var(--tx);border:1px solid rgba(255,255,255,.09);box-shadow:var(--edge)}
+[data-theme="dark"] .btn.red{background:var(--redbg);color:#FF8A98;border-color:rgba(240,70,90,.3)}
+[data-theme="dark"] .btn.danger{background:linear-gradient(180deg,#FF6476,#C8283E);border-color:transparent}
+[data-theme="dark"] .btn,[data-theme="dark"] .chip,[data-theme="dark"] .linkbtn,[data-theme="dark"] .pick,[data-theme="dark"] .mi{transition:transform .14s,box-shadow .2s,background .2s}
+[data-theme="dark"] .btn:active,[data-theme="dark"] .chip:active,[data-theme="dark"] .linkbtn:active{transform:scale(.97)}
+[data-theme="dark"] .chip,[data-theme="dark"] .ovchips button,[data-theme="dark"] .step button,[data-theme="dark"] .linkbtn{background:rgba(255,255,255,.06);color:var(--tx);border:1px solid rgba(255,255,255,.09);box-shadow:var(--edge)}
+[data-theme="dark"] .linkbtn.live{color:#9CBCFF;border-color:rgba(110,157,255,.45);box-shadow:var(--edge),0 0 16px -6px rgba(110,157,255,.7)}
+[data-theme="dark"] .linkbtn.ghost{color:var(--mut)}
+[data-theme="dark"] .chip.on,[data-theme="dark"] .ovchips button.on{background:var(--warm);color:var(--onwarm);border-color:transparent;box-shadow:0 0 22px -6px rgba(243,147,30,.9)}
+[data-theme="dark"] .seg{background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+[data-theme="dark"] .seg button.on{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 18px -6px rgba(110,157,255,.6)}
+[data-theme="dark"] input,[data-theme="dark"] select,[data-theme="dark"] textarea{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:var(--tx)}
+[data-theme="dark"] input:focus,[data-theme="dark"] select:focus,[data-theme="dark"] textarea:focus{border-color:#6E9DFF;box-shadow:0 0 0 3px rgba(110,157,255,.18)}
+[data-theme="dark"] option{background:#12151D;color:#F2F4FA}
+[data-theme="dark"] details.adv{border-color:rgba(255,255,255,.1)}
+[data-theme="dark"] details.adv[open]{background:rgba(255,255,255,.03)}
+
+/* rows and lists */
+[data-theme="dark"] .pl{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.05)}
+[data-theme="dark"] .pl.on{background:linear-gradient(90deg,rgba(243,147,30,.18),rgba(243,147,30,.04));border-color:rgba(243,147,30,.35)}
+[data-theme="dark"] .pl .nm b,[data-theme="dark"] .pl .rn b{color:#fff}
+[data-theme="dark"] .pick{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+[data-theme="dark"] .pick.on{background:rgba(110,157,255,.12);box-shadow:inset 0 0 0 1.5px #6E9DFF,0 0 20px -8px rgba(110,157,255,.8)}
+[data-theme="dark"] .mc,[data-theme="dark"] .fx{background:rgba(255,255,255,.045);box-shadow:var(--edge)}
+[data-theme="dark"] .mc.on,[data-theme="dark"] .fx.live,[data-theme="dark"] .potm{background:linear-gradient(135deg,rgba(243,147,30,.16),rgba(243,147,30,.04));border-color:rgba(243,147,30,.3)}
+[data-theme="dark"] .fx.done{background:rgba(255,255,255,.025)}
+[data-theme="dark"] .minis div{background:rgba(255,255,255,.05)}
+[data-theme="dark"] .form i.fW{background:#2563C0}
+[data-theme="dark"] .tag{background:rgba(240,70,90,.16)}
+[data-theme="dark"] .tag.g{background:rgba(243,147,30,.16)}
+[data-theme="dark"] .credit b{color:#9CBCFF}
+[data-theme="dark"] h2.sec,[data-theme="dark"] .cta h3,[data-theme="dark"] .team{color:#fff}
+
+/* bottom bar, sheets, toasts, signals */
+[data-theme="dark"] .tabs{background:rgba(10,12,18,.72);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+[data-theme="dark"] .tabs button{color:var(--dim);transition:color .2s}
+[data-theme="dark"] .tabs button.on{color:#fff}
+[data-theme="dark"] .tabs button.on svg{color:#FFB55A;filter:drop-shadow(0 0 6px rgba(243,147,30,.8))}
+[data-theme="dark"] .tabs button.on::before{box-shadow:0 0 12px rgba(243,147,30,.9)}
+[data-theme="dark"] .bd{background:rgba(0,0,0,.62)}
+[data-theme="dark"] .sh{background:rgba(16,19,28,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 -30px 60px -20px rgba(0,0,0,.8)}
+[data-theme="dark"] .shh h3{color:#fff}
+[data-theme="dark"] .x2{background:rgba(255,255,255,.08);color:var(--tx)}
+[data-theme="dark"] .gr{background:rgba(255,255,255,.2)}
+[data-theme="dark"] .stk{background:linear-gradient(180deg,rgba(16,19,28,0),rgba(16,19,28,.98) 28%)}
+[data-theme="dark"] .mi svg{color:#9CBCFF}
+[data-theme="dark"] .t{background:rgba(22,26,38,.92);color:#fff;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 0 24px -6px rgba(110,157,255,.6)}
+[data-theme="dark"] .t.ok{box-shadow:inset 0 0 0 1px rgba(61,220,132,.4),0 0 24px -6px rgba(61,220,132,.6)}
+[data-theme="dark"] .t.bad{background:rgba(60,14,22,.92);box-shadow:inset 0 0 0 1px rgba(240,70,90,.5),0 0 24px -6px rgba(240,70,90,.7)}
+[data-theme="dark"] .sig{background:radial-gradient(100% 120% at 0% 0%,rgba(63,123,232,.6),rgba(63,123,232,0) 70%),rgba(14,17,26,.92);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 0 60px -10px rgba(63,123,232,.8)}
+[data-theme="dark"] .sig.four{background:var(--warm);color:var(--onwarm);box-shadow:0 0 70px -10px rgba(243,147,30,.95)}
+[data-theme="dark"] .sig.out{background:linear-gradient(180deg,#FF6476,#C8283E);box-shadow:0 0 70px -10px rgba(240,70,90,.95)}
+[data-theme="dark"] .sig.ex{background:linear-gradient(180deg,#5BE3D5,#1FA597);color:#03211E;box-shadow:0 0 70px -10px rgba(63,211,196,.9)}
+[data-theme="dark"] #big{background:radial-gradient(70% 60% at 0% 0%,rgba(15,75,161,.55),rgba(15,75,161,0) 70%),radial-gradient(60% 50% at 100% 100%,rgba(243,147,30,.2),rgba(243,147,30,0) 70%),#05060A}
+[data-theme="dark"] #inst{background:rgba(16,19,28,.94);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 24px 50px -20px #000}
+[data-theme="dark"] #inst .it b{color:#fff}
+@media(prefers-reduced-motion:reduce){[data-theme="dark"] .k:active,[data-theme="dark"] .a:active,[data-theme="dark"] .x:active{transform:none}}
 </style>
 </head>
 <body>
@@ -947,6 +1089,7 @@ const SHEETS = {
       item('openSettings', IC.user, 'Match settings', 'Overs, balls per over, strike rotation, add players', false) +
       item('voiceToggle', IC.voice, 'Voice calls: ' + (prefs.voice ? 'on' : 'off'), 'Speaks fours, sixes, wickets and the score each over', false) +
       (installReady() ? item('installApp', IC.dl, 'Install ANKA on this phone', 'Opens full screen and works offline', false) : '') +
+      item('theme', IC.screen, isDark() ? 'Dark mode: on' : 'Dark mode: off', isDark() ? 'Switch to light for bright sunlight' : 'Glass look with soft glows, easy on the eyes', false) +
       item('lang', IC.voice, isNe() ? 'Language: नेपाली' : 'Language: English', isNe() ? 'Tap to switch to English' : 'Switch screens, PDF, poster and shared text to Nepali', false) +
       item('helpOpen', IC.log, 'How to score', 'A one-minute guide for a new scorer', false) +
       item('sendMatch', IC.dl, 'Send match file', 'To another phone, or keep it as a backup', false) +
@@ -1073,7 +1216,7 @@ function chip(b){
 
 function topBar(m){
   return `<header class="top"><div class="brand"><div class="mark">${IC.stumps}</div><div><b>ANKA<span class="dv" lang="ne">अङ्क</span></b><small>${m ? esc(m.title) + (m.venue ? ', ' + esc(m.venue) : '') : 'Cricket scorer app'}</small></div></div>
-  <div class="tr"><button class="lang" data-a="lang" data-keep aria-label="Language">${isNe() ? 'English' : 'नेपाली'}</button><div class="sync"><i></i>${m ? 'Saved' : 'Offline ready'}</div></div></header>`;
+  <div class="tr"><button class="lang thm" data-a="theme" aria-label="${isDark() ? 'Switch to light mode' : 'Switch to dark mode'}">${isDark() ? IC_SUN : IC_MOON}</button><button class="lang" data-a="lang" data-keep aria-label="Language">${isNe() ? 'English' : 'नेपाली'}</button><div class="sync"><i></i>${m ? 'Saved' : 'Offline ready'}</div></div></header>`;
 }
 
 function scoreView(m){
@@ -1109,7 +1252,7 @@ function scoreView(m){
   </div>`;
 
   const batRow = (id, on) => { if(!id) return `<div class="pl"><span class="dotm"></span><div class="nm"><b class="muted">—</b></div></div>`; const b = bn(id);
-    return `<div class="pl ${on?'on':''} ${!on&&ready?'tap':''}" ${!on&&ready?'data-a="swap"':''}><span class="dotm"></span><div class="nm"><b>${esc(b.name)}${on?'<em class="st">On strike</em>':(ready?'<em class="tp">Tap to give strike</em>':'')}</b><small>${b.x4} fours, ${b.x6} sixes, SR ${sr(b.r,b.b)}</small></div>
+    return `<div class="pl ${on?'on':''} ${!on&&ready?'tap':''}" ${!on&&ready?'data-a="swap"':''}><span class="dotm"></span><div class="nm"><b>${esc(b.name)}${on?'<em class="st">On strike</em>':(ready?'<em class="tp">Tap to give strike</em>':'')}</b><small>${plural(b.x4,"four")}, ${plural(b.x6,"six")}, SR ${sr(b.r,b.b)}</small></div>
     <div class="rn num"><b>${b.r}</b> <span>(${b.b})</span></div></div>`; };
   const crease = `<div class="card"><div class="row" style="margin-bottom:12px;flex-wrap:wrap"><h2 class="sec" style="margin:0">At the crease</h2>
     <span style="display:flex;gap:8px"><button class="linkbtn ${m.autoRotate===false?'ghost':'live'}" data-a="toggleRot">Auto strike ${m.autoRotate===false?'off':'on'}</button><button class="linkbtn" data-a="swap" ${ready?'':'disabled'}>Swap</button></span></div>
@@ -1453,8 +1596,8 @@ function chartsView(m){
   const perf = `<div class="perf"><div><h4>Top batters</h4>${tp.bats.map(b => `<p><span>${esc(b.name)}<small>${esc(b.team)}</small></span><b class="num">${b.r}${b.no?'*':''}<small> (${b.b})</small></b></p>`).join('') || '<p class="muted">None yet</p>'}</div>
     <div><h4>Best bowling</h4>${tp.bowls.map(b => `<p><span>${esc(b.name)}<small>${esc(b.team)}</small></span><b class="num">${b.w}/${b.r}<small> (${oversText(b.balls)})</small></b></p>`).join('') || '<p class="muted">None yet</p>'}</div></div>`;
   return `<div class="stack">
-    <div class="card"><h2 class="sec">Runs per over</h2>${key}<div class="chart">${svgManhattan(m, S)}</div></div>
-    <div class="card"><h2 class="sec">Run race</h2>${key}<div class="chart">${svgWorm(m, S)}</div></div>
+    <div class="card"><h2 class="sec">Runs per over</h2>${key}<div class="chart">${darkSvg(svgManhattan(m, S))}</div></div>
+    <div class="card"><h2 class="sec">Run race</h2>${key}<div class="chart">${darkSvg(svgWorm(m, S))}</div></div>
     <div class="card"><h2 class="sec">How the runs came</h2>${split}</div>
     <div class="card"><h2 class="sec">Top performers</h2>${perf}</div>
     <div class="card"><h2 class="sec">Share and present</h2><div class="tools">
@@ -1505,9 +1648,13 @@ function makePoster(){
   const x = c.getContext('2d'), F = '"CSArchivo",Roboto,Arial,sans-serif', P = 84;
   const cut = (t,n) => t.length > n ? t.slice(0,n-1) + '…' : t;
   const T = (t, tx, ty, font, col, al, stretch) => { x.font = font; x.fillStyle = col; x.textAlign = al || 'left'; try { x.fontStretch = stretch || 'normal'; } catch(e){} x.fillText(t, tx, ty); };
-  { const bg = x.createLinearGradient(0, 0, W*.35, H); bg.addColorStop(0, '#2563C0'); bg.addColorStop(.5, '#0F4BA1'); bg.addColorStop(1, '#082C63'); x.fillStyle = bg; x.fillRect(0, 0, W, H); }
-  for(let i = 0; i < W; i += 120){ x.fillStyle = (i/120) % 2 ? 'rgba(255,255,255,.022)' : 'rgba(0,0,0,.035)'; x.fillRect(i, 0, 120, H); }
-  x.strokeStyle = 'rgba(255,194,107,.4)'; x.lineWidth = 2; x.beginPath(); x.roundRect(36, 36, W-72, H-72, 28); x.stroke();
+  { x.fillStyle = '#05060A'; x.fillRect(0, 0, W, H);
+    const glow = (cx, cy, r, c) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); };
+    glow(0, 0, 900, 'rgba(15,75,161,.75)'); glow(W, H*.62, 700, 'rgba(243,147,30,.22)'); glow(W*.5, H, 700, 'rgba(37,99,192,.28)'); }
+  { const glass = (gy, gh) => { x.save(); const g = x.createLinearGradient(0, gy, 0, gy + gh); g.addColorStop(0, 'rgba(255,255,255,.09)'); g.addColorStop(1, 'rgba(255,255,255,.025)');
+      x.fillStyle = g; x.beginPath(); x.roundRect(P - 28, gy, W - 2*P + 56, gh, 40); x.fill(); x.strokeStyle = 'rgba(255,255,255,.12)'; x.lineWidth = 2; x.stroke(); x.restore(); };
+    glass(362, 266); glass(662, 266); }
+  x.strokeStyle = 'rgba(255,255,255,.10)'; x.lineWidth = 2; x.beginPath(); x.roundRect(36, 36, W-72, H-72, 40); x.stroke();
   x.fillStyle = COL.brassL; x.fillRect(P, 92, 64, 5);
   T('ANKA', P, 150, '800 30px ' + F, COL.brassL); x.font = '800 30px ' + F; T('अङ्क', P + x.measureText('ANKA').width + 14, 150, '600 26px "Noto Sans Devanagari",sans-serif', 'rgba(255,194,107,.75)');
   T(new Date(m.updatedAt).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'}), W-P, 150, '500 26px ' + F, 'rgba(246,248,252,.6)', 'right');
@@ -1515,7 +1662,6 @@ function makePoster(){
   if(m.venue) T(cut(m.venue, 48), P, 268, '500 28px ' + F, 'rgba(246,248,252,.6)');
   let y = 350;
   [0,1].forEach(i => { const d = S.d[i], played = !!m.inns[i].openers;
-    x.fillStyle = 'rgba(246,248,252,.14)'; x.fillRect(P, y, W-2*P, 2);
     const won = S.winner && m.inns[i].bat === S.winner;
     T(cut(d.batName, 22), P, y + 66, '700 44px ' + F, COL.chalk);
     if(won){ const g = x.createLinearGradient(W-P-126, y + 34, W-P, y + 76); g.addColorStop(0, '#F7A94A'); g.addColorStop(1, '#E0563F'); x.fillStyle = g; x.beginPath(); x.roundRect(W-P-126, y + 34, 126, 42, 21); x.fill(); T('Winner', W-P-63, y + 64, '700 24px ' + F, '#1E1626', 'center'); }
@@ -1915,8 +2061,8 @@ function planForm(){
     <label class="f"><span>Tournament name</span><input name="name" value="${esc(P.name || '')}" placeholder="e.g. Super Six Cup" required></label>
     <label class="f"><span>Teams, one per line</span><textarea name="teams" style="min-height:150px" placeholder="Kailali Kings&#10;Dhangadhi Riders&#10;Seti Strikers&#10;Mahakali Warriors">${esc(P.teams || '')}</textarea></label>
     <p class="muted" style="font-size:12.5px;margin:-4px 0 12px;line-height:1.5">To place a team in a group yourself, start the line with the group letter, like <b>A: Kailali Kings</b>. Otherwise teams are shared out in the order you type them.</p>
-    <div class="two"><label class="f"><span>Groups</span><select name="groups">${[1,2,3,4].map(n => `<option value="${n}" ${String(P.groups||1)===String(n)?'selected':''}>${n === 1 ? 'One group, everyone plays everyone' : n + ' groups'}</option>`).join('')}</select></label>
-    <label class="f"><span>League games</span><select name="legs"><option value="1">Play each team once</option><option value="2" ${P.legs==='2'?'selected':''}>Play each team twice</option></select></label></div>
+    <div class="two"><label class="f"><span>Groups</span><select name="groups">${[1,2,3,4].map(n => `<option value="${n}" ${String(P.groups||1)===String(n)?'selected':''}>${n === 1 ? '1 group' : n + ' groups'}</option>`).join('')}</select></label>
+    <label class="f"><span>Each pair plays</span><select name="legs"><option value="1">Once</option><option value="2" ${P.legs==='2'?'selected':''}>Twice</option></select></label></div>
     <div class="two"><label class="f"><span>After the league</span><select name="playoff"><option value="final" ${!P.playoff||P.playoff==='final'?'selected':''}>Final (top two)</option><option value="semis" ${P.playoff==='semis'?'selected':''}>Semi-finals and final</option><option value="none" ${P.playoff==='none'?'selected':''}>No playoffs</option></select></label>
     <div class="two"><label class="f"><span>Overs</span><input name="overs" type="number" inputmode="numeric" min="1" max="100" value="${esc(P.overs || 6)}"></label><label class="f"><span>Balls / over</span><input name="bpo" type="number" inputmode="numeric" min="1" max="12" value="${esc(P.bpo || 6)}"></label></div></div>
     <div class="btns" style="justify-content:space-between;margin-top:4px">${fixTours().length ? '<button type="button" class="btn sec" data-a="fixCancel">Cancel</button>' : ''}<button class="btn" style="flex:1" type="submit">${IC.plus} Make fixtures</button></div>
@@ -2061,7 +2207,7 @@ const NE = {
   'This over':'यो ओभर','Previous overs':'अघिल्ला ओभर','Waiting for the first delivery':'पहिलो बलको प्रतीक्षा','Yet to bat':'ब्याटिङ बाँकी','not out':'नटआउट','Innings break':'इनिङ्स ब्रेक',
   'Innings complete':'इनिङ्स सकियो','Over complete':'ओभर सकियो','Start 2nd innings':'दोस्रो इनिङ्स सुरु गर्नुहोस्','Start Innings':'इनिङ्स सुरु गर्नुहोस्','Start scoring':'स्कोर सुरु गर्नुहोस्',
   'Ready to begin':'सुरु गर्न तयार','Select openers to begin':'सुरु गर्न ओपनर छान्नुहोस्','Choose the openers and opening bowler.':'ओपनर र पहिलो बलर छान्नुहोस्।','Go to scoring':'स्कोरमा जानुहोस्',
-  'Wide':'वाइड','No ball':'नो बल','Bye':'बाई','Leg bye':'लेग बाई','Wicket':'विकेट','Undo':'फिर्ता','Undo last':'अन्तिम फिर्ता','Swap':'स्ट्राइक फेर','⇄ Swap':'⇄ स्ट्राइक फेर','OT':'ओभरथ्रो','5+':'5+',
+  'Wide':'वाइड','No ball':'नो बल','Bye':'बाई','Leg bye':'लेग बाई','Wicket':'विकेट','Undo':'फिर्ता','Undo last':'अन्तिम फिर्ता','Swap':'स्ट्राइक फेर','⇄ Swap':'⇄ स्ट्राइक फेर','5+':'5+',
   'Four':'चौका','Six':'छक्का','Dot':'डट','Dot ball':'डट बल','Dot balls':'डट बल','Boundary':'बाउन्ड्री','Boundaries':'बाउन्ड्री','Fours':'चौका','Sixes':'छक्का','Extras':'अतिरिक्त','Extras:':'अतिरिक्त:','Total':'जम्मा',
   'FOUR':'चौका','SIX':'छक्का','OUT!':'आउट!','WIDE':'वाइड','NO BALL':'नो बल','BYE':'बाई','LEG BYE':'लेग बाई','OVER':'ओभर','MAIDEN':'मेडन','FIFTY':'अर्धशतक','HUNDRED':'शतक','HAT-TRICK':'ह्याट्रिक','FIVE WICKETS':'पाँच विकेट','IMPACT':'इम्प्याक्ट','OVERTHROW':'ओभरथ्रो','PENALTY':'पेनाल्टी','BONUS':'बोनस',
   'TAP FOR STRIKE':'स्ट्राइकका लागि थिच्नुहोस्','Tap to give strike':'स्ट्राइक दिन थिच्नुहोस्','● STRIKE':'● स्ट्राइक','Strike rotated':'स्ट्राइक फेरियो','Strike swapped':'स्ट्राइक फेरियो',
@@ -2125,7 +2271,7 @@ const NE = {
   // fixtures
   'Teams, one per line':'टिमहरू, एक लाइनमा एउटा','To place a team in a group yourself, start the line with the group letter, like':'टिमलाई आफैँ समूहमा राख्न लाइनको सुरुमा समूहको अक्षर लेख्नुहोस्, जस्तै',
   '. Otherwise teams are shared out in the order you type them.':'। नत्र टाइप गरेकै क्रममा टिमहरू बाँडिन्छन्।','Groups':'समूह','One group, everyone plays everyone':'एउटै समूह, सबैले सबैसँग खेल्ने','League games':'लिग खेल','Play each team once':'हरेक टिमसँग एक पटक','Play each team twice':'हरेक टिमसँग दुई पटक',
-  'After the league':'लिगपछि','Final (top two)':'फाइनल (माथिका दुई)','Semi-finals and final':'सेमिफाइनल र फाइनल','No playoffs':'प्लेअफ छैन','Make fixtures':'खेल तालिका बनाउनुहोस्','Final':'फाइनल','Semi-finals':'सेमिफाइनल',
+  'After the league':'लिगपछि','1 group':'1 समूह','Each pair plays':'हरेक जोडी खेल्ने','Once':'एक पटक','Twice':'दुई पटक','Final (top two)':'फाइनल (माथिका दुई)','Semi-finals and final':'सेमिफाइनल र फाइनल','No playoffs':'प्लेअफ छैन','Make fixtures':'खेल तालिका बनाउनुहोस्','Final':'फाइनल','Semi-finals':'सेमिफाइनल',
   'Played':'खेलिसकिएको','Live':'जारी','Start match':'खेल सुरु गर्नुहोस्','Continue':'जारी राख्नुहोस्','Every fixture has been played.':'सबै खेल सकिए।','Share and manage':'सेयर र व्यवस्थापन','Share fixture list':'खेल तालिका सेयर गर्नुहोस्',
   'New tournament':'नयाँ प्रतियोगिता','Delete fixtures':'खेल तालिका मेटाउनुहोस्','Delete these fixtures?':'यो खेल तालिका मेटाउने?','Fixtures deleted':'खेल तालिका मेटाइयो','Replace these fixtures?':'यो खेल तालिका बदल्ने?','Replace':'बदल्नुहोस्',
   'Deleting the fixtures keeps every match that was played. The tournament file carries the fixtures and every match, so another phone can carry on or see the table.':'खेल तालिका मेटाए पनि खेलिसकिएका खेल रहन्छन्। प्रतियोगिताको फाइलमा खेल तालिका र सबै खेल हुन्छन्, त्यसैले अर्को फोनले पनि खेल जारी राख्न वा तालिका हेर्न सक्छ।',
@@ -2139,7 +2285,8 @@ const NE = {
   'Runs:':'रन:','Wicket:':'विकेट:','Strike:':'स्ट्राइक:','Mistakes:':'गल्ती:','Saving:':'सुरक्षित:','New over:':'नयाँ ओभर:','Extras first:':'पहिले अतिरिक्त:',
   'Under the IPL rule a substitute comes in at the start of an innings, at the end of an over or when a wicket falls. You can change this in Match settings.':'IPL नियमअनुसार सब्स्टिच्युट इनिङ्स सुरु हुँदा, ओभर सकिँदा वा विकेट खस्दा भित्र आउँछ। खेल सेटिङमा बदल्न सकिन्छ।',
   'Impact players can only come in at the start of an innings, at the end of an over or when a wicket falls.':'इम्प्याक्ट खेलाडी इनिङ्स सुरु हुँदा, ओभर सकिँदा वा विकेट खस्दा मात्र भित्र आउन सक्छन्।',
-  'Not selected':'छानिएको छैन','Match analysis':'खेल विश्लेषण','Running':'दौडेर','Umpire call':'अम्पायरको निर्णय','Retire Batter':'ब्याटर रिटायर','Type':'प्रकार','Retired out (wicket)':'रिटायर्ड आउट (विकेट)','Replacement':'सट्टामा आउने','Confirm':'पक्का गर्नुहोस्','Current':'हाल',
+  'Not selected':'छानिएको छैन','Dark mode':'डार्क मोड','Light mode, easier to read in bright sun':'लाइट मोड, घाममा पढ्न सजिलो','Dark mode: on':'डार्क मोड: खुला','Dark mode: off':'डार्क मोड: बन्द',
+  'Switch to light for bright sunlight':'चर्को घाममा लाइट मोड प्रयोग गर्नुहोस्','Glass look with soft glows, easy on the eyes':'नरम उज्यालोसहितको गिलास जस्तो रूप, आँखालाई सजिलो','Switch to light mode':'लाइट मोडमा बदल्नुहोस्','Switch to dark mode':'डार्क मोडमा बदल्नुहोस्','Match analysis':'खेल विश्लेषण','Running':'दौडेर','Umpire call':'अम्पायरको निर्णय','Retire Batter':'ब्याटर रिटायर','Type':'प्रकार','Retired out (wicket)':'रिटायर्ड आउट (विकेट)','Replacement':'सट्टामा आउने','Confirm':'पक्का गर्नुहोस्','Current':'हाल',
   'Please confirm':'कृपया पक्का गर्नुहोस्','Nobody yet.':'अहिलेसम्म कोही छैन।','No overs bowled':'कुनै ओभर हालिएको छैन','No deliveries recorded yet.':'अहिलेसम्म कुनै बल लेखिएको छैन।','No batters left.':'ब्याटर बाँकी छैनन्।','Not found':'भेटिएन',
   'Free hit · only run out':'फ्री हिट · रन आउट मात्र','Edit delivery':'बल सच्याउनुहोस्','Bye.':'बाई।','Leg bye.':'लेग बाई।','No ball.':'नो बल।','Wide.':'वाइड।','Match summary copied':'खेलको सारांश कपी भयो',
   'The player going out takes no further part, but keeps any runs or wickets already made. Batters at the crease can\'t be replaced.':'बाहिरिने खेलाडीले पछि खेल्दैन, तर बनाइसकेका रन र विकेट रहन्छन्। क्रिजमा रहेका ब्याटर बदल्न मिल्दैन।',
@@ -2237,6 +2384,14 @@ function langApply(){
     if(st) P.strokeText = function(t, ...a){ return st.call(this, tr(t), ...a); };
   } catch(e){}
 })();
+const isDark = () => prefs.theme !== 'light';
+const IC_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
+const IC_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+function themeApply(){ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';
+  const tc = document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute('content', isDark() ? '#05060A' : '#F5F3EF'); }
+function setTheme(t){ prefs.theme = t === 'light' ? 'light' : 'dark'; savePrefs(); themeApply(); render(); toast(isDark() ? 'Dark mode' : 'Light mode, easier to read in bright sun'); }
+function darkSvg(svg){ if(!isDark()) return svg;
+  return svg.split(COL.grid).join('rgba(255,255,255,.08)').split(COL.dim).join('rgba(226,232,248,.5)').split('fill="' + COL.pav + '"').join('fill="#4C86F0"').split('stroke="' + COL.pav + '"').join('stroke="#6E9DFF"').split('stroke="#fff"').join('stroke="#05060A"'); }
 function setLang(l){ prefs.lang = l === 'ne' ? 'ne' : 'en'; savePrefs(); langApply(); render(); toast(prefs.lang === 'ne' ? 'भाषा: नेपाली' : 'Language: English'); }
 
 /* =============================================================
@@ -2343,6 +2498,7 @@ document.addEventListener('click', e => {
     case 'sendTour': sendTour(ui.mview === 'fix' ? fixTourName() : (m && tourOf(m)) || fixTourName()); break;
     case 'sendAll': sendAll(); break;
     case 'lang': setLang(isNe() ? 'en' : 'ne'); break;
+    case 'theme': setTheme(isDark() ? 'light' : 'dark'); break;
     case 'openMatch': db.active = el.dataset.id; ui.tab = 'score'; ui.cardInn = ui.logInn = null; ui.armed = null; commit(); break;
     case 'delMatch': { const id = el.dataset.id, x = db.matches[id];
       confirmBox('Delete this match?', '"' + x.title + '" will be permanently removed from this device.', 'Delete', () => {
@@ -2390,6 +2546,7 @@ try { window.matchMedia('(min-width:900px)').addEventListener('change', () => re
    BOOT + PWA
    ============================================================= */
 if(!M()) db.active = null;
+themeApply();
 langApply();
 render();
 if(M()) keepAwake();
