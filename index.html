@@ -510,6 +510,26 @@ details.adv{border-radius:18px;border-color:var(--line)}
 .x2{background:var(--s3)}
 #inst{border-color:transparent}
 .mark{border-radius:14px}
+
+/* fixtures */
+.fx{padding:14px;border-radius:18px;background:var(--s2)}
+.fx+.fx{margin-top:8px}
+.fx.done{background:var(--s1);box-shadow:inset 0 0 0 1px var(--line)}
+.fx.live{background:var(--brassbg)}
+.fxt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:17px;letter-spacing:-.01em}
+.fxt b{font-weight:700}.fxt b.tbd{font-weight:600;color:var(--mut);font-size:15px}
+.fxt i{font-style:normal;color:var(--dim);font-size:13px;font-weight:600}
+.fxs{display:flex;gap:16px;margin-top:4px;font-family:var(--fc);font-stretch:80%;font-size:18px;font-weight:800;color:var(--pav)}
+.fx .rs{margin-top:6px;color:var(--brass2);font-size:13.5px;font-weight:700}
+.ptg+.ptg{margin-top:18px}
+.ptg h3{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--mut)}
+
+/* language */
+.top .tr{display:flex;align-items:center;gap:8px;flex:none}
+.lang{min-height:36px;padding:0 13px;border-radius:99px;background:var(--s1);box-shadow:var(--soft);font-size:13px;font-weight:700;color:var(--pav);font-family:'Noto Sans Devanagari','Mukta',var(--f)}
+.brand small{max-width:40vw}
+html[lang="ne"] body{font-family:var(--f),'Noto Sans Devanagari','Mukta',sans-serif}
+@media(max-width:380px){.sync{padding:7px 9px}.sync{font-size:0;gap:0}.sync i{width:8px;height:8px}}
 </style>
 </head>
 <body>
@@ -519,7 +539,7 @@ details.adv{border-radius:18px;border-color:var(--line)}
 <div id="toast"></div>
 <div id="big" role="dialog" aria-label="Big screen scoreboard"></div>
 <div id="signal"></div>
-<input type="file" id="imp" accept="application/json,.json" class="hide">
+<input type="file" id="imp" accept="application/json,.json,text/plain,.txt" class="hide">
 
 <script>
 /*ENGINE_START*/
@@ -532,7 +552,7 @@ const CREDIT = ['Bowled','Caught','LBW','Stumped','Hit wicket'];
 let BPO = 6;
 const oversText = b => Math.floor(b/BPO) + '.' + (b%BPO);
 const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4);
-const plural = (n,w) => n + ' ' + w + (n===1?'':'s');
+const plural = (n,w) => n + ' ' + w + (n===1?'':/(s|x|ch|sh)$/.test(w)?'es':'s');
 
 function derive(m, idx){
   BPO = Math.max(1, parseInt(m.bpo,10) || 6);
@@ -714,6 +734,7 @@ const IC = {
    ACTIONS
    ============================================================= */
 function commit(){ save(); render(); }
+function saveDb(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){ toast('Storage is full — send a backup file','bad'); } }
 
 function createMatch(f){
   const lines = t => t.split('\n').map(s => s.trim()).filter(Boolean);
@@ -734,6 +755,7 @@ function createMatch(f){
   const SA = lines(f.sa || ''), SB = lines(f.sb || '');
   if(SA.length) m.teams.A.subs = mk(SA,'as'); if(SB.length) m.teams.B.subs = mk(SB,'bs');
   if(SA.length || SB.length) m.impact = {max:Math.max(0, Math.min(5, parseInt(f.impMax,10) >= 0 ? parseInt(f.impMax,10) : 1)), timing:f.impTiming === 'any' ? 'any' : 'ipl'};
+  linkFixture(m, f); ui.prefill = null;
   db.matches[m.id] = m; db.active = m.id; ui.tab = 'score'; ui.armed = null; ui.cardInn = null; ui.logInn = null;
   save(); render(); openStart();
 }
@@ -925,8 +947,10 @@ const SHEETS = {
       item('openSettings', IC.user, 'Match settings', 'Overs, balls per over, strike rotation, add players', false) +
       item('voiceToggle', IC.voice, 'Voice calls: ' + (prefs.voice ? 'on' : 'off'), 'Speaks fours, sixes, wickets and the score each over', false) +
       (installReady() ? item('installApp', IC.dl, 'Install ANKA on this phone', 'Opens full screen and works offline', false) : '') +
+      item('lang', IC.voice, isNe() ? 'Language: नेपाली' : 'Language: English', isNe() ? 'Tap to switch to English' : 'Switch screens, PDF, poster and shared text to Nepali', false) +
       item('helpOpen', IC.log, 'How to score', 'A one-minute guide for a new scorer', false) +
-      item('exportJson', IC.dl, 'Export match backup', 'Download as a JSON file', false)};
+      item('sendMatch', IC.dl, 'Send match file', 'To another phone, or keep it as a backup', false) +
+      (tourOf(m) ? item('sendTour', IC.dl, 'Send tournament file', 'Fixtures, table and every match of ' + tourOf(m), false) : '')};
   },
   settings(m, x){
     const started = m.inns[0].events.length || m.inns[1].events.length, auto = m.autoRotate !== false;
@@ -1049,7 +1073,7 @@ function chip(b){
 
 function topBar(m){
   return `<header class="top"><div class="brand"><div class="mark">${IC.stumps}</div><div><b>ANKA<span class="dv" lang="ne">अङ्क</span></b><small>${m ? esc(m.title) + (m.venue ? ', ' + esc(m.venue) : '') : 'Cricket scorer app'}</small></div></div>
-  <div class="sync"><i></i>${m ? 'Saved' : 'Offline ready'}</div></header>`;
+  <div class="tr"><button class="lang" data-a="lang" data-keep aria-label="Language">${isNe() ? 'English' : 'नेपाली'}</button><div class="sync"><i></i>${m ? 'Saved' : 'Offline ready'}</div></div></header>`;
 }
 
 function scoreView(m){
@@ -1076,7 +1100,7 @@ function scoreView(m){
       <div class="ovs num"><b>${oversText(d.legal)}</b>of ${m.overs} overs${BPO!==6?'<br>'+BPO+' balls an over':''}</div></div>
     <div class="bar"><i style="width:${pct}%"></i></div>
     <div class="stats">${statC.map(([a,b])=>`<div class="stat"><small>${a}</small><b class="num">${b}</b></div>`).join('')}</div>
-    ${secondLive && live && need > 0 ? `<div class="need">Need <b>${need}</b> from <b>${ballsLeft}</b> ball${ballsLeft===1?'':'s'}</div>` : ''}
+    ${secondLive && live && need > 0 ? `<div class="need">${isNe() ? `<b>${ballsLeft}</b> बलमा <b>${need}</b> रन चाहिन्छ` : `Need <b>${need}</b> from <b>${ballsLeft}</b> ball${ballsLeft===1?'':'s'}`}</div>` : ''}
   </div>`;
 
   const overCard = `<div class="card">
@@ -1194,51 +1218,57 @@ function matchesView(m){
       <div class="kv"><span>${esc(s.d[1].batName)}</span><span>${x.inns[1].openers ? s.d[1].runs+'/'+s.d[1].wkts+' ('+oversText(s.d[1].legal)+')' : 'Yet to bat'}</span></div>
       ${s.result ? `<div class="rs">${esc(s.result)}</div>` : ''}
       <div class="row" style="margin-top:12px">${on ? '<span class="muted" style="font-size:13px">You are scoring this match</span>' : `<button class="linkbtn" data-a="openMatch" data-id="${x.id}">Open</button>`}<button class="linkbtn ghost" data-a="delMatch" data-id="${x.id}">Delete</button></div></div>`; };
-  const seg = `<div class="seg">${[['list','Matches'],['table','Points table'],['leaders','Leaders']].map(([k,l]) => `<button class="${ui.mview===k?'on':''}" data-a="mview" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const seg = `<div class="seg">${[['list','Matches'],['fix','Fixtures'],['table','Table'],['leaders','Leaders']].map(([k,l]) => `<button class="${ui.mview===k?'on':''}" data-a="mview" data-v="${k}">${l}</button>`).join('')}</div>`;
   if(ui.mview === 'table') return `<div class="stack">${seg}${tableView()}</div>`;
   if(ui.mview === 'leaders') return `<div class="stack">${seg}${leadersView()}</div>`;
+  if(ui.mview === 'fix') return `<div class="stack">${seg}${fixturesView()}</div>`;
   return `<div class="stack">${seg}<div class="card cta"><h3>Start a new match</h3><p>Set up teams, overs and the toss.</p><button class="btn" data-a="newMatch">${IC.plus} New match</button></div>
     <div class="card"><h2 class="sec">Saved on this device</h2>${list.length ? list.map(card).join('') : '<div class="empty">No saved matches</div>'}</div>
-    <div class="card"><h2 class="sec">Backup</h2><div class="btns" style="justify-content:flex-start"><button class="btn sec" data-a="exportJson" ${m?'':'disabled'}>${IC.dl} Export current</button><button class="btn sec" data-a="importJson">${IC.up} Import</button></div>
-    <p class="muted" style="font-size:12px;margin:12px 0 0;line-height:1.5">Everything is saved automatically on this device and works without internet. Use Export to keep a copy.</p></div></div>`;
+    <div class="card"><h2 class="sec">Send, back up and import</h2><div class="tools">
+      <button class="btn sec" data-a="sendMatch" ${m?'':'disabled'}>${IC.dl} Send this match</button>
+      <button class="btn sec" data-a="sendTour" ${(m && tourOf(m)) || fixTours().length ?'':'disabled'}>${IC.dl} Send tournament</button>
+      <button class="btn sec" data-a="sendAll" ${list.length?'':'disabled'}>${IC.dl} Back up everything</button>
+      <button class="btn sec" data-a="importJson">${IC.up} Import a file</button></div>
+    <p class="muted" style="font-size:12px;margin:12px 0 0;line-height:1.5">Everything is saved on this phone and works without internet. Send a file by WhatsApp or Bluetooth, then use Import on the other phone. Importing the same match again updates it instead of making a copy.</p></div></div>`;
 }
 
 function setupView(){
-  const first = !M();
+  const first = !M(), P = ui.prefill || {};
   const d = () => Array.from({length:11},(_,i)=>'Player '+(i+1)).join('\n');
   const tn = tournamentNames(), st = savedTeams(), lastT = (() => { const x = Object.values(db.matches).sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0))[0]; return x ? tourOf(x) : ''; })();
   const teamSel = k => st.length ? `<label class="f ldt"><span>Saved squad</span><select id="ld${k}"><option value="">Choose…</option>${st.map((t,i) => `<option value="${i}">${esc(t.name)} (${t.players.length})</option>`).join('')}</select></label>` : '';
-  return `<div class="stack"><div class="card intro"><div class="eyebrow">${first?'Welcome':'New match'}</div><h1 class="team" style="margin-bottom:6px">Start a match</h1><p class="muted" style="margin:0">Teams, overs and the toss are all you need. Everything else is optional.</p></div>
+  return `<div class="stack"><div class="card intro"><div class="eyebrow">${P.fixId ? esc(P.tournament) : first?'Welcome':'New match'}</div><h1 class="team" style="margin-bottom:6px">${P.fixId ? esc(P.title.replace(P.tournament + ' ', '')) : 'Start a match'}</h1><p class="muted" style="margin:0">${P.fixId ? 'Check the teams and players, then set the toss.' : 'Teams, overs and the toss are all you need. Everything else is optional.'}</p>${P.fixId ? '' : `<div class="btns" style="justify-content:flex-start;margin-top:12px"><button type="button" class="linkbtn" data-a="planTour">${IC.plus} Plan a tournament with fixtures</button></div>`}</div>
   <form class="card" id="setup" autocomplete="off">
-    <label class="f"><span>Tournament (optional)</span><input name="tournament" list="tlist" value="${esc(lastT)}" placeholder="For a points table, e.g. Super Six Cup"></label>
+    <label class="f"><span>Tournament (optional)</span><input name="tournament" list="tlist" value="${esc(P.fixId ? P.tournament : lastT)}" placeholder="For a points table, e.g. Super Six Cup"></label>
     <datalist id="tlist">${tn.map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>
-    <div class="two"><label class="f"><span>Team A</span><input name="na" value="Team A" required></label><label class="f"><span>Team B</span><input name="nb" value="Team B" required></label></div>
+    <div class="two"><label class="f"><span>Team A</span><input name="na" value="${esc(P.na || 'Team A')}" required></label><label class="f"><span>Team B</span><input name="nb" value="${esc(P.nb || 'Team B')}" required></label></div>
+    ${P.fixId ? `<input type="hidden" name="fixTour" value="${esc(P.fixTour)}"><input type="hidden" name="fixId" value="${esc(P.fixId)}">` : ''}
     ${st.length ? `<div class="two">${teamSel('A')}${teamSel('B')}</div>` : ''}
-    <label class="f"><span>Overs per side</span><input name="overs" type="number" inputmode="numeric" min="1" max="100" value="20" required></label>
-    <div class="ovchips">${[5,6,10,15,20,50].map(n=>`<button type="button" data-a="setOvers" data-v="${n}" class="${n===20?'on':''}">${n}</button>`).join('')}</div>
+    <label class="f"><span>Overs per side</span><input name="overs" type="number" inputmode="numeric" min="1" max="100" value="${P.overs || 20}" required></label>
+    <div class="ovchips">${[5,6,10,15,20,50].map(n=>`<button type="button" data-a="setOvers" data-v="${n}" class="${n===(+P.overs || 20)?'on':''}">${n}</button>`).join('')}</div>
     <div class="two"><label class="f"><span>Toss won by</span><select name="winner"><option value="A">Team A</option><option value="B">Team B</option></select></label>
     <label class="f"><span>Elected to</span><select name="decision"><option value="bat">Bat first</option><option value="bowl">Bowl first</option></select></label></div>
     <details class="adv"><summary>Players, venue &amp; more options</summary>
-      <label class="f"><span>Match title</span><input name="title" value="Cricket Match" required></label>
+      <label class="f"><span>Match title</span><input name="title" value="${esc(P.title || 'Cricket Match')}" required></label>
       <label class="f"><span>Venue</span><input name="venue" value="" placeholder="Ground or school"></label>
-      <div class="three"><label class="f"><span>Players / team</span><input name="count" type="number" inputmode="numeric" min="2" max="30" value="11"></label><label class="f"><span>Balls / over</span><input name="bpo" type="number" inputmode="numeric" min="1" max="12" value="6"></label><label class="f"><span>Max / bowler</span><input name="maxBowl" type="number" inputmode="numeric" min="1" max="100" value="4"></label></div>
-      <div class="two"><div><label class="f"><span>Team A players</span><textarea name="pa">${d()}</textarea></label></div>
-      <div><label class="f"><span>Team B players</span><textarea name="pb">${d()}</textarea></label></div></div>
+      <div class="three"><label class="f"><span>Players / team</span><input name="count" type="number" inputmode="numeric" min="2" max="30" value="11"></label><label class="f"><span>Balls / over</span><input name="bpo" type="number" inputmode="numeric" min="1" max="12" value="${P.bpo || 6}"></label><label class="f"><span>Max / bowler</span><input name="maxBowl" type="number" inputmode="numeric" min="1" max="100" value="4"></label></div>
+      <div class="two"><div><label class="f"><span>Team A players</span><textarea name="pa">${esc(P.pa || d())}</textarea></label></div>
+      <div><label class="f"><span>Team B players</span><textarea name="pb">${esc(P.pb || d())}</textarea></label></div></div>
       <p class="muted" style="font-size:13px;margin:-4px 0 12px">One name per line. You can add more players later from More.</p>
       <div class="imph"><b>Impact players</b><span>Optional substitutes, like the IPL</span></div>
-      <div class="two"><label class="f"><span>Team A substitutes</span><textarea name="sa" placeholder="One name per line" style="min-height:92px"></textarea></label>
-      <label class="f"><span>Team B substitutes</span><textarea name="sb" placeholder="One name per line" style="min-height:92px"></textarea></label></div>
+      <div class="two"><label class="f"><span>Team A substitutes</span><textarea name="sa" placeholder="One name per line" style="min-height:92px">${esc(P.sa || '')}</textarea></label>
+      <label class="f"><span>Team B substitutes</span><textarea name="sb" placeholder="One name per line" style="min-height:92px">${esc(P.sb || '')}</textarea></label></div>
       <div class="two"><label class="f"><span>Substitutes allowed per team</span><input name="impMax" type="number" inputmode="numeric" min="0" max="5" value="1"></label>
       <label class="f"><span>When they can come in</span><select name="impTiming"><option value="ipl">IPL rule</option><option value="any">Any time</option></select></label></div>
       <p class="muted" style="font-size:13px;margin:-4px 0 12px;line-height:1.5">IPL rule: one substitute per team, brought in at the start of an innings, at the end of an over or when a wicket falls. The player replaced takes no further part.</p>
     </details>
-    <div class="btns" style="justify-content:space-between;margin-top:6px">${first?'':'<button type="button" class="btn sec" data-a="tab" data-v="matches">Cancel</button>'}<button class="btn" style="flex:1" type="submit">Create match &amp; start</button></div>
+    <div class="btns" style="justify-content:space-between;margin-top:6px">${first && !P.fixId ?'':'<button type="button" class="btn sec" data-a="setupCancel">Cancel</button>'}<button class="btn" style="flex:1" type="submit">Create match &amp; start</button></div>
   </form></div>`;
 }
 
 function render(){
   const m = M();
-  let tab = ui.tab; if(!m) tab = 'setup';
+  let tab = ui.tab; if(!m && tab !== 'matches') tab = 'setup';
   const view = tab === 'setup' ? setupView() : tab === 'score' ? scoreView(m) : tab === 'card' ? cardView(m) : tab === 'charts' ? chartsView(m) : tab === 'log' ? logView(m) : matchesView(m);
   $('#app').innerHTML = topBar(m) + view + '<footer class="credit"><b>ANKA</b> <span lang="ne">अङ्क</span><br>Developed by Er. Surendra Pant</footer>';
   const tabs = [['score','Score',IC.score],['card','Scorecard',IC.card],['charts','Charts',IC.chart],['log','Ball log',IC.log],['matches','Matches',IC.match]];
@@ -1255,7 +1285,13 @@ function render(){
     E.overs.oninput = () => { const n = parseInt(E.overs.value,10); if(!touched && n >= 1) E.maxBowl.value = Math.ceil(n/5); document.querySelectorAll('.ovchips button').forEach(b => b.classList.toggle('on', +b.dataset.v === n)); };
     const syncToss = () => { E.winner.options[0].textContent = E.na.value.trim() || 'Team A'; E.winner.options[1].textContent = E.nb.value.trim() || 'Team B'; }; E.na.oninput = E.nb.oninput = syncToss;
     E.maxBowl.oninput = () => { touched = true; };
+    syncToss(); { const n = parseInt(E.overs.value,10); if(n >= 1) E.maxBowl.value = Math.ceil(n/5); }
+    if(ui.prefill){ const n = Math.max(lines(E.pa.value).length, lines(E.pb.value).length); if(n >= 2) E.count.value = n; }
   } }
+  { const tf = $('#tourForm'); if(tf){ const keep = () => { const d = {}; new FormData(tf).forEach((v,k)=>d[k]=v); ui.planDraft = d; return d; };
+    tf.oninput = keep; tf.onchange = keep;
+    tf.onsubmit = e => { e.preventDefault(); const d = keep(); const go = () => { if(makeTour(d)){ ui.planDraft = null; closeSheet(); saveDb(); render(); window.scrollTo(0,0); toast('Fixtures ready: ' + plural(tourDef(d.name).fixtures.length,'match'),'ok'); } };
+      const old = tourDef(d.name); if(old && old.fixtures.some(x => fixMatch(x))) confirmBox('Replace these fixtures?', '"' + old.name + '" already has fixtures with matches played. Making new fixtures keeps the matches but unlinks them from the old list.', 'Replace', go, true); else go(); }; } }
 }
 
 /* =============================================================
@@ -1445,7 +1481,7 @@ function summaryText(m){
   return out.join('\n');
 }
 async function shareSummary(){
-  closeSheet(); const t = summaryText(M());
+  closeSheet(); const t = trText(summaryText(M()));
   if(navigator.share){ try { await navigator.share({text:t}); return; } catch(e){ if(e && e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(t); toast('Match summary copied','ok'); return; } catch(e){}
   openSheet('text', {t});
@@ -1460,7 +1496,7 @@ async function shareOrSave(blob, name, title, okMsg){
   if(navigator.canShare && navigator.canShare({files:[file]})){ try { await navigator.share({files:[file], title}); return; } catch(e){ if(e && e.name === 'AbortError') return; } }
   if(await giveFile(blob, name) === 'saved') toast(okMsg, 'ok');
 }
-function loadSvg(svg){ return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null);
+function loadSvg(svg){ if(isNe()) svg = svg.replace(/>([^<>]*[A-Za-z][^<>]*)</g, (all, x) => '>' + tr(x) + '<'); return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null);
   im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }); }
 
 /* ---------- result poster (4:5, for WhatsApp / Facebook / Instagram) ---------- */
@@ -1603,6 +1639,7 @@ const tourOf = x => String(x.tournament || '').trim();
 const tkey = s => String(s || '').trim().toLowerCase();
 function tournamentNames(){
   const t = {}; Object.values(db.matches).forEach(x => { const k = tourOf(x); if(k && !(tkey(k) in t)) t[tkey(k)] = {name:k, at:0}; if(k) t[tkey(k)].at = Math.max(t[tkey(k)].at, x.updatedAt || 0); });
+  Object.values(db.tours || {}).forEach(d => { const k = tkey(d.name); if(!t[k]) t[k] = {name:d.name, at:0}; t[k].at = Math.max(t[k].at, d.updatedAt || 0); });
   return Object.values(t).sort((a,b) => b.at - a.at).map(x => x.name);
 }
 const tourMatches = name => Object.values(db.matches).filter(x => tkey(tourOf(x)) === tkey(name));
@@ -1612,10 +1649,13 @@ function savedTeams(){
   return Object.values(t).sort((a,b) => a.name.localeCompare(b.name));
 }
 
-function pointsTable(name){
-  const rows = {}; let pending = 0;
+function pointsTable(name, grp){
+  const rows = {}; let pending = 0; const def = tourDef(name);
   const R = n => rows[tkey(n)] || (rows[tkey(n)] = {team:n, p:0, w:0, l:0, t:0, pts:0, rf:0, of:0, ra:0, ob:0, form:[]});
-  tourMatches(name).sort((a,b) => (a.createdAt||0) - (b.createdAt||0)).forEach(x => {
+  if(def) def.teams.filter(z => !grp || z.group === grp).forEach(z => R(z.name));
+  tourMatches(name).filter(x => !x.stage || x.stage === 'league')
+    .filter(x => !grp || !def || ['A','B'].every(k => teamGroup(def, x.teams[k].name) === grp))
+    .sort((a,b) => (a.createdAt||0) - (b.createdAt||0)).forEach(x => {
     const s = summarize(x); if(s.phase !== 'done'){ pending++; return; }
     const bpo = Math.max(1, parseInt(x.bpo,10) || 6), names = [0,1].map(i => x.teams[x.inns[i].bat].name);
     [0,1].forEach(i => { const d = s.d[i], balls = s.done[i] === 'allout' ? d.maxBalls : d.legal, ov = balls / bpo;
@@ -1655,16 +1695,20 @@ function tourHeader(names, cur){
 }
 function currentTour(names){ const m = M(); const pick = ui.tour && names.find(n => tkey(n) === tkey(ui.tour)); return pick || (m && tourOf(m) && names.find(n => tkey(n) === tkey(tourOf(m)))) || names[0]; }
 
+function ptRows(list){
+  return list.map((r, i) => `<tr><td><b>${i+1}. ${esc(r.team)}</b><span class="how form">${r.form.slice(-5).map(f => `<i class="f${f}">${f}</i>`).join('')}</span></td><td class="num">${r.p}</td><td class="num">${r.w}</td><td class="num">${r.l}</td><td class="num">${r.t}</td><td class="r num">${r.pts}</td><td class="num">${nrrText(r.nrr)}</td></tr>`).join('');
+}
+const ptHead = '<thead><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>Pts</th><th>NRR</th></tr></thead>';
+function tourGroups(t){ const d = tourDef(t); return d && d.groups > 1 ? GL.slice(0, d.groups).split('') : [null]; }
 function tableView(){
   const names = tournamentNames();
-  if(!names.length) return `<div class="card cta"><h3>No tournament yet</h3><p>Type a tournament name when you set up a match, or add one in Match settings. Finished matches with the same name build the table.</p><button class="btn" data-a="newMatch">${IC.plus} New match</button></div>`;
-  const t = currentTour(names), pt = pointsTable(t);
-  const rows = pt.list.map((r, i) => `<tr><td><b>${i+1}. ${esc(r.team)}</b><span class="how form">${r.form.slice(-5).map(f => `<i class="f${f}">${f}</i>`).join('')}</span></td><td class="num">${r.p}</td><td class="num">${r.w}</td><td class="num">${r.l}</td><td class="num">${r.t}</td><td class="r num">${r.pts}</td><td class="num">${nrrText(r.nrr)}</td></tr>`).join('');
+  if(!names.length) return `<div class="card cta"><h3>No tournament yet</h3><p>Plan one in Fixtures, or type a tournament name when you set up a match. Finished matches with the same name build the table.</p><div class="btns"><button class="btn" data-a="mview" data-v="fix">${IC.plus} Plan a tournament</button></div></div>`;
+  const t = currentTour(names), G = tourGroups(t), pts = G.map(g => pointsTable(t, g)), pending = pointsTable(t).pending, any = pts.some(p => p.list.length);
   return `<div class="card">${tourHeader(names, t)}</div>
-    <div class="card"><h2 class="sec">Points table</h2>${pt.list.length ? `<div class="tw"><table class="sc pt"><thead><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>Pts</th><th>NRR</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    <div class="card"><h2 class="sec">Points table</h2>${any ? G.map((g, k) => `<div class="ptg">${g ? `<h3>Group ${g}</h3>` : ''}<div class="tw"><table class="sc pt">${ptHead}<tbody>${ptRows(pts[k].list)}</tbody></table></div></div>`).join('')
       : '<div class="empty">No finished matches in this tournament yet.</div>'}
-      <p class="muted" style="font-size:12.5px;margin:12px 0 0;line-height:1.5">Win 2 points, tie 1. Net run rate counts the full overs for a side that was all out.${pt.pending ? ' ' + plural(pt.pending,'match') + ' still in progress ' + (pt.pending === 1 ? 'is' : 'are') + ' not counted.' : ''}</p></div>
-    ${pt.list.length ? `<div class="btns"><button class="btn sec" data-a="shareTable">${IC.copy} Share table</button></div>` : ''}`;
+      <p class="muted" style="font-size:12.5px;margin:12px 0 0;line-height:1.5">Win 2 points, tie 1. Net run rate counts the full overs for a side that was all out. Semi-finals and finals are not counted.${pending ? ' ' + plural(pending,'match') + ' still in progress ' + (pending === 1 ? 'is' : 'are') + ' not counted.' : ''}</p></div>
+    ${any ? `<div class="btns"><button class="btn sec" data-a="shareTable">${IC.copy} Share table</button></div>` : ''}`;
 }
 function leadersView(){
   const names = tournamentNames();
@@ -1678,10 +1722,12 @@ function leadersView(){
 }
 function tableText(){
   const names = tournamentNames(); if(!names.length) return ''; const t = currentTour(names), pt = pointsTable(t);
-  return [t + ' points table', ...pt.list.map((r,i) => `${i+1}. ${r.team}  P${r.p} W${r.w} L${r.l}${r.t ? ' T'+r.t : ''}  ${r.pts} pts  NRR ${nrrText(r.nrr).replace('−','-')}`), 'Scored with ANKA'].join('\n');
+  const line = (r,i) => `${i+1}. ${r.team}  P${r.p} W${r.w} L${r.l}${r.t ? ' T'+r.t : ''}  ${r.pts} pts  NRR ${nrrText(r.nrr).replace('−','-')}`;
+  const G = tourGroups(t); if(G[0] === null) return [t + ' points table', ...pt.list.map(line), 'Scored with ANKA'].join('\n');
+  return [t + ' points table', ...G.flatMap(g => ['', 'Group ' + g, ...pointsTable(t, g).list.map(line)]), '', 'Scored with ANKA'].join('\n');
 }
 async function shareText(t, okMsg){
-  closeSheet();
+  closeSheet(); t = trText(t);
   if(navigator.share){ try { await navigator.share({text:t}); return; } catch(e){ if(e && e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(t); toast(okMsg || 'Copied','ok'); return; } catch(e){}
   openSheet('text', {t});
@@ -1771,6 +1817,427 @@ function impactGo(){
   vib([20,30,20]); signal('IMPACT', a + ' in for ' + b, 'gold'); speak('Impact player. ' + a + ' comes in for ' + b + '.');
 }
 function impactLines(m){ return subEvents(m).map(e => ({team:m.teams[e.team].name, text:pname(m, e.in) + ' for ' + pname(m, e.out), when:(e.inn === 0 ? '1st' : '2nd') + ' innings'})); }
+
+/* =============================================================
+   FIXTURES + SHARING BY FILE
+   Tournaments with fixtures are kept in db.tours (optional), keyed
+   by the lower-case tournament name. Matches made from a fixture
+   carry optional m.stage ('league' | 'sf' | 'final') and m.group.
+   ============================================================= */
+if(!db.tours || typeof db.tours !== 'object') db.tours = {};
+const GL = 'ABCD';
+const tourDef = name => (db.tours && db.tours[tkey(name)]) || null;
+const fixTours = () => Object.values(db.tours || {}).sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+function fixTourName(){ const L = fixTours(); if(!L.length) return null;
+  const pick = ui.tour && L.find(t => tkey(t.name) === tkey(ui.tour)); if(pick) return pick.name;
+  const m = M(); const mine = m && tourOf(m) && L.find(t => tkey(t.name) === tkey(tourOf(m))); return (mine || L[0]).name; }
+function teamGroup(def, n){ if(!def) return null; const t = def.teams.find(z => tkey(z.name) === tkey(n)); return t ? t.group : null; }
+
+function rrRounds(teams){
+  const t = teams.slice(); if(t.length % 2) t.push(null);
+  const n = t.length, rounds = [];
+  for(let r = 0; r < n - 1; r++){
+    const pr = [];
+    for(let i = 0; i < n/2; i++){ const a = t[i], b = t[n-1-i]; if(a !== null && b !== null) pr.push(r % 2 && i === 0 ? [b, a] : [a, b]); }
+    rounds.push(pr); t.splice(1, 0, t.pop());
+  }
+  return rounds;
+}
+
+function makeTour(f){
+  const name = String(f.name || '').trim();
+  if(!name){ toast('Give the tournament a name','bad'); return false; }
+  const seen = {}, teams = [];
+  String(f.teams || '').split('\n').map(s => s.trim()).filter(Boolean).forEach(line => {
+    const g = line.match(/^([A-Da-d])\s*[:\-–]\s*(.+)$/); const nm = (g ? g[2] : line).trim(); if(!nm || seen[tkey(nm)]) return;
+    seen[tkey(nm)] = 1; teams.push({name:nm, group:g ? g[1].toUpperCase() : null}); });
+  if(teams.length < 2){ toast('Add at least 2 teams, one per line','bad'); return false; }
+  let groups = Math.max(1, Math.min(4, parseInt(f.groups,10) || 1));
+  if(teams.some(t => t.group)) groups = Math.max(groups, ...teams.filter(t => t.group).map(t => GL.indexOf(t.group) + 1));
+  let deal = 0; teams.forEach(t => { if(!t.group){ t.group = GL[deal % groups]; deal++; } });
+  for(let g = 0; g < groups; g++) if(teams.filter(t => t.group === GL[g]).length < 2){ toast('Each group needs at least 2 teams','bad'); return false; }
+  const legs = f.legs === '2' ? 2 : 1, playoff = ['none','final','semis'].includes(f.playoff) ? f.playoff : 'final';
+  const overs = Math.max(1, Math.min(100, parseInt(f.overs,10) || 6)), bpo = Math.max(1, Math.min(12, parseInt(f.bpo,10) || 6));
+  const fixtures = []; let no = 0;
+  const per = []; for(let g = 0; g < groups; g++){ const G = GL[g], R = rrRounds(teams.filter(t => t.group === G).map(t => t.name));
+    per.push(R.map(r => r.map(p => ({g:G, a:p[0], b:p[1]})))); if(legs === 2) per[g] = per[g].concat(R.map(r => r.map(p => ({g:G, a:p[1], b:p[0]})))); }
+  const nR = Math.max(...per.map(r => r.length));
+  for(let r = 0; r < nR; r++) per.forEach(R => (R[r] || []).forEach(p => fixtures.push({id:uid(), no:++no, stage:'league', round:r+1, group:groups > 1 ? p.g : '', a:p.a, b:p.b})));
+  const seedsNeeded = playoff === 'semis' ? 4 : playoff === 'final' ? 2 : 0;
+  if(seedsNeeded && teams.length < seedsNeeded){ toast('Semi-finals need at least 4 teams','bad'); return false; }
+  const slot = k => groups === 1 ? {pos:k} : groups === 2 ? null : {seed:k};
+  if(playoff === 'semis'){
+    const s1 = {id:uid(), no:++no, stage:'sf', k:1, sa: groups === 2 ? {pos:1, group:'A'} : slot(1), sb: groups === 2 ? {pos:2, group:'B'} : slot(4)};
+    const s2 = {id:uid(), no:++no, stage:'sf', k:2, sa: groups === 2 ? {pos:1, group:'B'} : slot(2), sb: groups === 2 ? {pos:2, group:'A'} : slot(3)};
+    fixtures.push(s1, s2, {id:uid(), no:++no, stage:'final', sa:{win:s1.id}, sb:{win:s2.id}});
+  } else if(playoff === 'final') fixtures.push({id:uid(), no:++no, stage:'final', sa: groups === 2 ? {pos:1, group:'A'} : slot(1), sb: groups === 2 ? {pos:1, group:'B'} : slot(2)});
+  const old = tourDef(name);
+  db.tours[tkey(name)] = {name, teams, groups, legs, playoff, overs, bpo, fixtures, createdAt: old ? old.createdAt : Date.now(), updatedAt:Date.now()};
+  ui.tour = name; ui.fixNew = false;
+  return true;
+}
+
+function fixMatch(f){ return (f.matchId && db.matches[f.matchId]) || null; }
+function fixState(f){ const x = fixMatch(f); if(!x) return {st:'todo'}; const s = summarize(x); return {st:s.phase === 'done' ? 'done' : 'live', x, s}; }
+function leagueDone(t){ return t.fixtures.filter(f => f.stage === 'league').every(f => fixState(f).st === 'done'); }
+function standings(t, g){ return pointsTable(t.name, t.groups > 1 ? g : null).list; }
+const ptCmp = (a,b) => b.pts - a.pts || b.nrr - a.nrr || b.w - a.w;
+function seeds(t){ const G = GL.slice(0, t.groups).split('');
+  const firsts = G.map(g => standings(t, g)[0]).filter(Boolean).sort(ptCmp), seconds = G.map(g => standings(t, g)[1]).filter(Boolean).sort(ptCmp);
+  return firsts.concat(seconds).map(r => r.team); }
+function slotTeam(t, s){
+  if(!s) return null;
+  if(s.win){ const f = t.fixtures.find(z => z.id === s.win), st = f && fixState(f); return st && st.st === 'done' && st.s.winner ? st.x.teams[st.s.winner].name : null; }
+  if(!leagueDone(t)) return null;
+  if(s.pos){ const L = standings(t, s.group || 'A'); return L[s.pos-1] ? L[s.pos-1].team : null; }
+  if(s.seed) return seeds(t)[s.seed-1] || null;
+  return null;
+}
+const ordinal = n => n + (['th','st','nd','rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || 'th');
+function slotLabel(t, s){
+  if(!s) return 'To be decided';
+  if(s.win){ const f = t.fixtures.find(z => z.id === s.win); return 'Winner of ' + (f ? fixName(f) : 'semi-final'); }
+  if(s.pos) return s.group ? 'Group ' + s.group + ' ' + ordinal(s.pos) : ordinal(s.pos) + ' in the table';
+  if(s.seed) return 'Seed ' + s.seed;
+  return 'To be decided';
+}
+const fixName = f => f.stage === 'final' ? 'Final' : f.stage === 'sf' ? 'Semi-final ' + f.k : 'Match ' + f.no;
+function fixTeams(t, f){
+  const st = fixState(f); if(st.x) return [st.x.teams.A.name, st.x.teams.B.name, true];
+  if(f.stage === 'league') return [f.a, f.b, true];
+  const a = slotTeam(t, f.sa), b = slotTeam(t, f.sb);
+  return [a || slotLabel(t, f.sa), b || slotLabel(t, f.sb), !!(a && b)];
+}
+
+function planForm(){
+  const P = ui.planDraft || {};
+  return `<form class="card" id="tourForm" autocomplete="off"><h2 class="sec">Plan a tournament</h2>
+    <label class="f"><span>Tournament name</span><input name="name" value="${esc(P.name || '')}" placeholder="e.g. Super Six Cup" required></label>
+    <label class="f"><span>Teams, one per line</span><textarea name="teams" style="min-height:150px" placeholder="Kailali Kings&#10;Dhangadhi Riders&#10;Seti Strikers&#10;Mahakali Warriors">${esc(P.teams || '')}</textarea></label>
+    <p class="muted" style="font-size:12.5px;margin:-4px 0 12px;line-height:1.5">To place a team in a group yourself, start the line with the group letter, like <b>A: Kailali Kings</b>. Otherwise teams are shared out in the order you type them.</p>
+    <div class="two"><label class="f"><span>Groups</span><select name="groups">${[1,2,3,4].map(n => `<option value="${n}" ${String(P.groups||1)===String(n)?'selected':''}>${n === 1 ? 'One group, everyone plays everyone' : n + ' groups'}</option>`).join('')}</select></label>
+    <label class="f"><span>League games</span><select name="legs"><option value="1">Play each team once</option><option value="2" ${P.legs==='2'?'selected':''}>Play each team twice</option></select></label></div>
+    <div class="two"><label class="f"><span>After the league</span><select name="playoff"><option value="final" ${!P.playoff||P.playoff==='final'?'selected':''}>Final (top two)</option><option value="semis" ${P.playoff==='semis'?'selected':''}>Semi-finals and final</option><option value="none" ${P.playoff==='none'?'selected':''}>No playoffs</option></select></label>
+    <div class="two"><label class="f"><span>Overs</span><input name="overs" type="number" inputmode="numeric" min="1" max="100" value="${esc(P.overs || 6)}"></label><label class="f"><span>Balls / over</span><input name="bpo" type="number" inputmode="numeric" min="1" max="12" value="${esc(P.bpo || 6)}"></label></div></div>
+    <div class="btns" style="justify-content:space-between;margin-top:4px">${fixTours().length ? '<button type="button" class="btn sec" data-a="fixCancel">Cancel</button>' : ''}<button class="btn" style="flex:1" type="submit">${IC.plus} Make fixtures</button></div>
+  </form>`;
+}
+
+function fixturesView(){
+  const L = fixTours();
+  if(ui.fixNew || !L.length) return planForm();
+  const name = fixTourName(), t = tourDef(name);
+  const played = t.fixtures.filter(f => fixState(f).st === 'done').length;
+  const head = L.length > 1 ? `<label class="f" style="margin:0"><span>Tournament</span><select id="fsel">${L.map(x => `<option ${tkey(x.name)===tkey(name)?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`
+    : `<div class="tname"><small>Tournament</small><b>${esc(t.name)}</b></div>`;
+  const info = [plural(t.teams.length,'team'), t.groups > 1 ? t.groups + ' groups' : '', plural(t.overs,'over') + ' a side', played + ' of ' + t.fixtures.length + ' played'].filter(Boolean).join(', ');
+  const secs = []; let curSec = null;
+  t.fixtures.forEach(f => { const h = f.stage === 'league' ? 'Round ' + f.round : f.stage === 'sf' ? 'Semi-finals' : 'Final';
+    if(!curSec || curSec.h !== h){ curSec = {h, list:[]}; secs.push(curSec); } curSec.list.push(f); });
+  const row = f => { const st = fixState(f), [a, b, known] = fixTeams(t, f);
+    const tag = st.st === 'done' ? '<span class="tag g">Played</span>' : st.st === 'live' ? '<span class="tag">Live</span>' : '';
+    const sc = st.x ? `<div class="fxs"><span>${st.s.d[0].runs}/${st.s.d[0].wkts}</span><span>${st.x.inns[1].openers ? st.s.d[1].runs + '/' + st.s.d[1].wkts : '–'}</span></div>` : '';
+    const btn = st.x ? `<button class="linkbtn${st.st === 'live' ? ' live' : ''}" data-a="openMatch" data-id="${st.x.id}">${st.st === 'live' ? 'Continue' : 'Open'}</button>`
+      : `<button class="linkbtn${known ? ' live' : ''}" data-a="fixStart" data-id="${f.id}">Start match</button>`;
+    return `<div class="fx ${st.st}"><div class="row"><span class="eyebrow">${esc(fixName(f))}${f.group ? ', Group ' + f.group : ''}</span>${tag}</div>
+      <div class="fxt"><b class="${known ? '' : 'tbd'}">${esc(a)}</b><i>v</i><b class="${known ? '' : 'tbd'}">${esc(b)}</b></div>${sc}
+      ${st.st === 'done' && st.s.result ? `<div class="rs">${esc(st.s.result)}</div>` : ''}
+      <div class="row" style="margin-top:10px">${btn}</div></div>`; };
+  const nextUp = t.fixtures.find(f => fixState(f).st !== 'done');
+  return `<div class="card">${head}<p class="muted" style="font-size:13px;margin:8px 0 0">${esc(info)}</p>
+      ${nextUp ? `<div class="btns" style="margin-top:12px"><button class="btn" data-a="${fixState(nextUp).st === 'live' ? 'openMatch' : 'fixStart'}" data-id="${fixState(nextUp).x ? fixState(nextUp).x.id : nextUp.id}">${IC.plus} ${fixState(nextUp).st === 'live' ? 'Continue ' : 'Start '}${esc(fixName(nextUp))}</button></div>` : '<p class="rs" style="margin:10px 0 0">Every fixture has been played.</p>'}</div>
+    ${secs.map(s => `<div class="card"><h2 class="sec">${esc(s.h)}</h2>${s.list.map(row).join('')}</div>`).join('')}
+    <div class="card"><h2 class="sec">Share and manage</h2><div class="tools">
+      <button class="btn sec" data-a="fixShare">${IC.copy} Share fixture list</button>
+      <button class="btn sec" data-a="sendTour">${IC.dl} Send tournament file</button>
+      <button class="btn sec" data-a="fixNew">${IC.plus} New tournament</button>
+      <button class="btn red" data-a="fixDel">Delete fixtures</button></div>
+      <p class="muted" style="font-size:12px;margin:12px 0 0;line-height:1.5">Deleting the fixtures keeps every match that was played. The tournament file carries the fixtures and every match, so another phone can carry on or see the table.</p></div>`;
+}
+
+function fixturesText(t){
+  const out = [t.name + ' fixtures'];
+  let last = '';
+  t.fixtures.forEach(f => { const h = f.stage === 'league' ? 'Round ' + f.round : f.stage === 'sf' ? 'Semi-finals' : 'Final';
+    if(h !== last){ out.push('', h); last = h; }
+    const st = fixState(f), [a, b] = fixTeams(t, f);
+    out.push(fixName(f) + (f.group ? ' (Group ' + f.group + ')' : '') + ': ' + a + ' v ' + b + (st.st === 'done' && st.s.result ? ' – ' + st.s.result : st.st === 'live' ? ' – in progress' : '')); });
+  out.push('', 'Scored with ANKA'); return out.join('\n');
+}
+
+function fixStart(id){
+  const t = tourDef(fixTourName()); if(!t) return; const f = t.fixtures.find(z => z.id === id); if(!f) return;
+  const st = fixState(f); if(st.x){ db.active = st.x.id; ui.tab = 'score'; commit(); return; }
+  const [a, b, known] = fixTeams(t, f), sq = savedTeams(), find = n => sq.find(s => tkey(s.name) === tkey(n));
+  const A = known && find(a), B = known && find(b);
+  ui.prefill = {tournament:t.name, na:known ? a : '', nb:known ? b : '', overs:t.overs, bpo:t.bpo, title:t.name + ' ' + fixName(f),
+    pa:A ? A.players.join('\n') : '', pb:B ? B.players.join('\n') : '', sa:A ? (A.subs||[]).join('\n') : '', sb:B ? (B.subs||[]).join('\n') : '',
+    fixTour:tkey(t.name), fixId:f.id};
+  if(!known) toast('Teams for this game are not settled yet. Type them in.');
+  ui.tab = 'setup'; render(); window.scrollTo(0,0);
+}
+function linkFixture(m, f){
+  if(!f.fixTour || !f.fixId) return; const t = db.tours[f.fixTour]; const fx = t && t.fixtures.find(z => z.id === f.fixId); if(!fx) return;
+  m.stage = fx.stage; if(t.groups > 1 && fx.group) m.group = fx.group; fx.matchId = m.id; t.updatedAt = Date.now();
+}
+
+/* ---------- sending and receiving files ---------- */
+async function sendFile(obj, base, title){
+  closeSheet();
+  const text = JSON.stringify(obj), name = 'anka_' + slug(base) + '.json';
+  const tries = [new File([text], name, {type:'application/json'}), new File([text], 'anka_' + slug(base) + '.txt', {type:'text/plain'})];
+  if(navigator.share && navigator.canShare){ for(const file of tries){ try { if(navigator.canShare({files:[file]})){ await navigator.share({files:[file], title}); return; } } catch(e){ if(e && e.name === 'AbortError') return; } } }
+  if(await giveFile(new Blob([text], {type:'application/json'}), name) === 'saved') toast('File saved. Send it to the other phone, then use Import there.','ok');
+}
+function tourBundle(name){
+  const def = tourDef(name), ids = {};
+  tourMatches(name).forEach(x => ids[x.id] = 1); if(def) def.fixtures.forEach(f => { if(f.matchId && db.matches[f.matchId]) ids[f.matchId] = 1; });
+  return {kind:'anka-tournament', v:1, name, at:Date.now(), tour:def || null, matches:Object.keys(ids).map(k => db.matches[k])};
+}
+function sendMatch(){ const m = M(); if(m) sendFile(m, m.title, m.title); }
+function sendTour(name){ name = name || fixTourName() || (M() && tourOf(M())); if(!name){ toast('This match is not part of a tournament','bad'); return; } sendFile(tourBundle(name), name, name); }
+function sendAll(){ sendFile({kind:'anka-backup', v:1, at:Date.now(), matches:db.matches, tours:db.tours || {}}, 'backup_' + new Date().toISOString().slice(0,10), 'ANKA backup'); }
+
+const isMatch = x => x && x.v === 2 && x.inns && x.teams && typeof x.teams === 'object';
+function mergeMatch(x, c){
+  if(!isMatch(x)) return; x.id = x.id || uid(); const have = db.matches[x.id];
+  if(!have){ db.matches[x.id] = x; c.added++; c.last = x.id; return; }
+  if((x.updatedAt || 0) > (have.updatedAt || 0)){ db.matches[x.id] = x; c.updated++; c.last = x.id; return; }
+  c.same++; c.last = c.last || x.id;
+}
+function mergeTour(t, c){
+  if(!t || !t.name || !Array.isArray(t.fixtures)) return; const k = tkey(t.name), have = db.tours[k];
+  if(!have){ db.tours[k] = t; c.tours++; return; }
+  t.fixtures.forEach(f => { const mine = have.fixtures.find(z => z.id === f.id);
+    if(!mine){ if(!have.fixtures.some(z => z.stage === f.stage && z.no === f.no)) have.fixtures.push(f); }
+    else if(f.matchId && (!mine.matchId || !db.matches[mine.matchId])) mine.matchId = f.matchId; });
+  t.teams.forEach(x => { if(!have.teams.some(z => tkey(z.name) === tkey(x.name))) have.teams.push(x); });
+  have.updatedAt = Math.max(have.updatedAt || 0, t.updatedAt || 0); c.tours++;
+}
+function importData(x){
+  const c = {added:0, updated:0, same:0, tours:0, last:null};
+  if(isMatch(x)){ mergeMatch(x, c); }
+  else if(x && x.kind === 'anka-tournament'){ (x.matches || []).forEach(m => mergeMatch(m, c)); mergeTour(x.tour, c); if(x.name) ui.tour = x.name; }
+  else if(x && (x.kind === 'anka-backup' || (x.matches && typeof x.matches === 'object'))){ Object.values(x.matches || {}).forEach(m => mergeMatch(m, c)); Object.values(x.tours || {}).forEach(t => mergeTour(t, c)); }
+  else throw new Error('not anka');
+  if(!c.added && !c.updated && !c.same && !c.tours) throw new Error('empty');
+  if(isMatch(x)){ db.active = c.last; ui.tab = 'score'; }
+  else { if(!db.active && c.last) db.active = c.last; ui.tab = 'matches'; ui.mview = x.kind === 'anka-tournament' && x.tour ? 'fix' : x.kind === 'anka-tournament' ? 'table' : 'list'; }
+  saveDb(); render(); window.scrollTo(0,0);
+  const parts = [c.added && plural(c.added,'match') + ' added', c.updated && c.updated + ' updated', c.same && c.same + ' already up to date', c.tours && !isMatch(x) && plural(c.tours,'tournament') + ' merged'].filter(Boolean);
+  toast(parts.join(', ') || 'Nothing new in that file', 'ok');
+}
+
+/* =============================================================
+   LANGUAGE: English / नेपाली
+   Screens are written in English; when Nepali is on, every piece of
+   text the app shows (screens, sheets, toasts, signals, big screen,
+   canvas images, PDF pages and shared text) passes through tr().
+   Team and player names are never changed. Digits stay 0-9.
+   ============================================================= */
+const NE = {
+  // tabs, top bar, common
+  'Score':'स्कोर','Scorecard':'स्कोरकार्ड','Charts':'चार्ट','Ball log':'बल विवरण','Matches':'खेलहरू','More':'थप',
+  'Saved':'सुरक्षित','Offline ready':'इन्टरनेट बिना चल्छ','Cricket scorer app':'क्रिकेट स्कोर एप','Developed by Er. Surendra Pant':'निर्माता: इ. सुरेन्द्र पन्त',
+  'Cancel':'रद्द गर्नुहोस्','Save':'सुरक्षित गर्नुहोस्','Delete':'मेटाउनुहोस्','Open':'खोल्नुहोस्','Close':'बन्द गर्नुहोस्','Edit':'सच्याउनुहोस्','Change':'बदल्नुहोस्',
+  'Got it':'बुझेँ','Not now':'अहिले होइन','Install':'इन्स्टल गर्नुहोस्','Install ANKA':'ANKA इन्स्टल गर्नुहोस्','Install ANKA on this phone':'यो फोनमा ANKA इन्स्टल गर्नुहोस्',
+  'Opens full screen and works offline':'पूरा स्क्रिनमा खुल्छ र इन्टरनेट बिना चल्छ',
+  'Add it to your home screen. It opens full screen and works with no internet.':'होम स्क्रिनमा राख्नुहोस्। यो पूरा स्क्रिनमा खुल्छ र इन्टरनेट बिना चल्छ।',
+  'Welcome':'स्वागत छ','New match':'नयाँ खेल','Start a match':'खेल सुरु गर्नुहोस्','Start a new match':'नयाँ खेल सुरु गर्नुहोस्','Set up teams, overs and the toss.':'टिम, ओभर र टस मिलाउनुहोस्।',
+  'Teams, overs and the toss are all you need. Everything else is optional.':'टिम, ओभर र टस भए पुग्छ। बाँकी सबै ऐच्छिक हो।',
+  'Check the teams and players, then set the toss.':'टिम र खेलाडी जाँच्नुहोस्, अनि टस राख्नुहोस्।',
+  'Tournament (optional)':'प्रतियोगिता (ऐच्छिक)','For a points table, e.g. Super Six Cup':'अङ्क तालिकाका लागि, जस्तै Super Six Cup','Tournament':'प्रतियोगिता','Tournament name':'प्रतियोगिताको नाम',
+  'Team A':'टिम A','Team B':'टिम B','Team':'टिम','Saved squad':'सुरक्षित टोली','Choose…':'छान्नुहोस्…','Overs per side':'प्रति टिम ओभर','Toss won by':'टस जित्ने','Elected to':'रोजाइ',
+  'Bat first':'पहिले ब्याटिङ','Bowl first':'पहिले बलिङ','Players, venue & more options':'खेलाडी, मैदान र थप विकल्प','Match title':'खेलको नाम','Venue':'मैदान','Ground or school':'मैदान वा विद्यालय',
+  'Players / team':'प्रति टिम खेलाडी','Balls / over':'प्रति ओभर बल','Max / bowler':'प्रति बलर बढीमा','Team A players':'टिम A का खेलाडी','Team B players':'टिम B का खेलाडी',
+  'One name per line. You can add more players later from More.':'एक लाइनमा एउटा नाम। पछि थपबाट अरू खेलाडी थप्न सकिन्छ।','One name per line':'एक लाइनमा एउटा नाम',
+  'Impact players':'इम्प्याक्ट खेलाडी','Optional substitutes, like the IPL':'IPL जस्तै ऐच्छिक सब्स्टिच्युट','Team A substitutes':'टिम A का सब्स्टिच्युट','Team B substitutes':'टिम B का सब्स्टिच्युट',
+  'Substitutes allowed per team':'प्रति टिम सब्स्टिच्युट','When they can come in':'कहिले भित्र आउन सक्छन्','IPL rule':'IPL नियम','Any time':'जुनसुकै बेला','Any':'जुनसुकै',
+  'IPL rule: one substitute per team, brought in at the start of an innings, at the end of an over or when a wicket falls. The player replaced takes no further part.':'IPL नियम: प्रति टिम एक सब्स्टिच्युट, इनिङ्स सुरु हुँदा, ओभर सकिँदा वा विकेट खस्दा भित्र आउँछ। बाहिरिने खेलाडीले पछि खेल्दैन।',
+  'Create match & start':'खेल बनाएर सुरु गर्नुहोस्','Cricket Match':'क्रिकेट खेल','Plan a tournament with fixtures':'खेल तालिकासहित प्रतियोगिता बनाउनुहोस्','Plan a tournament':'प्रतियोगिता बनाउनुहोस्',
+  // score screen
+  'Batting':'ब्याटिङ','Bowling':'बलिङ','Batter':'ब्याटर','Bowler':'बलर','Striker':'स्ट्राइकर','Non-striker':'नन-स्ट्राइकर','On strike':'स्ट्राइकमा','Partnership':'साझेदारी','Partnerships':'साझेदारी',
+  'Target':'लक्ष्य','Need':'चाहिने','Required':'आवश्यक','Projected':'अनुमानित','Run rate':'रन रेट','CRR':'हालको रन रेट','RRR':'आवश्यक रन रेट','Free hit':'फ्री हिट','Free hit next ball':'अर्को बल फ्री हिट',
+  'This over':'यो ओभर','Previous overs':'अघिल्ला ओभर','Waiting for the first delivery':'पहिलो बलको प्रतीक्षा','Yet to bat':'ब्याटिङ बाँकी','not out':'नटआउट','Innings break':'इनिङ्स ब्रेक',
+  'Innings complete':'इनिङ्स सकियो','Over complete':'ओभर सकियो','Start 2nd innings':'दोस्रो इनिङ्स सुरु गर्नुहोस्','Start Innings':'इनिङ्स सुरु गर्नुहोस्','Start scoring':'स्कोर सुरु गर्नुहोस्',
+  'Ready to begin':'सुरु गर्न तयार','Select openers to begin':'सुरु गर्न ओपनर छान्नुहोस्','Choose the openers and opening bowler.':'ओपनर र पहिलो बलर छान्नुहोस्।','Go to scoring':'स्कोरमा जानुहोस्',
+  'Wide':'वाइड','No ball':'नो बल','Bye':'बाई','Leg bye':'लेग बाई','Wicket':'विकेट','Undo':'फिर्ता','Undo last':'अन्तिम फिर्ता','Swap':'स्ट्राइक फेर','⇄ Swap':'⇄ स्ट्राइक फेर','OT':'ओभरथ्रो','5+':'5+',
+  'Four':'चौका','Six':'छक्का','Dot':'डट','Dot ball':'डट बल','Dot balls':'डट बल','Boundary':'बाउन्ड्री','Boundaries':'बाउन्ड्री','Fours':'चौका','Sixes':'छक्का','Extras':'अतिरिक्त','Extras:':'अतिरिक्त:','Total':'जम्मा',
+  'FOUR':'चौका','SIX':'छक्का','OUT!':'आउट!','WIDE':'वाइड','NO BALL':'नो बल','BYE':'बाई','LEG BYE':'लेग बाई','OVER':'ओभर','MAIDEN':'मेडन','FIFTY':'अर्धशतक','HUNDRED':'शतक','HAT-TRICK':'ह्याट्रिक','FIVE WICKETS':'पाँच विकेट','IMPACT':'इम्प्याक्ट','OVERTHROW':'ओभरथ्रो','PENALTY':'पेनाल्टी','BONUS':'बोनस',
+  'TAP FOR STRIKE':'स्ट्राइकका लागि थिच्नुहोस्','Tap to give strike':'स्ट्राइक दिन थिच्नुहोस्','● STRIKE':'● स्ट्राइक','Strike rotated':'स्ट्राइक फेरियो','Strike swapped':'स्ट्राइक फेरियो',
+  'Bowled last over':'अघिल्लो ओभर हाल्यो','Quota full':'कोटा पूरा','Select Bowler':'बलर छान्नुहोस्','Select next bowler':'अर्को बलर छान्नुहोस्','Choose the next bowler':'अर्को बलर छान्नुहोस्','the app asks you for the next bowler.':'एपले अर्को बलर सोध्छ।',
+  'Openers':'ओपनर','Opening bowler':'पहिलो बलर','Pick both players':'दुवै खेलाडी छान्नुहोस्','Select players':'खेलाडी छान्नुहोस्',
+  // wickets
+  'Record Wicket':'विकेट लेख्नुहोस्','Who is out':'को आउट भयो','Dismissal':'आउटको प्रकार','Bowled':'बोल्ड','Caught':'क्याच','LBW':'LBW','Run out':'रन आउट','Stumped':'स्टम्प','Hit wicket':'हिट विकेट',
+  'Retired hurt':'रिटायर्ड हर्ट','Retired out':'रिटायर्ड आउट','Fielder (optional)':'फिल्डर (ऐच्छिक)','Incoming batter':'भित्र आउने ब्याटर','Coming in':'भित्र आउने','Going out':'बाहिरिने','Confirm wicket':'विकेट पक्का गर्नुहोस्',
+  'Runs completed before the run out':'रन आउट हुनुअघि दौडिएका रन','No batters left — the innings ends after this wicket.':'ब्याटर बाँकी छैनन्, यो विकेटपछि इनिङ्स सकिन्छ।','At the crease':'क्रिजमा',
+  // runs sheets
+  'More runs':'थप रन','More Runs':'थप रन','More runs, like 5 or 8':'थप रन, जस्तै 5 वा 8','Custom runs':'आफ्नै रन','Bonus runs':'बोनस रन','Bonus spot':'बोनस स्थान','Overthrow':'ओभरथ्रो','Overthrows':'ओभरथ्रो','Overthrow runs':'ओभरथ्रो रन',
+  'Runs run':'दौडिएका रन','Runs off the bat':'ब्याटबाट रन','Runs off the bat, including box-cricket bonus spots':'ब्याटबाट रन, बक्स क्रिकेटका बोनस स्थानसमेत','Overthrows on this ball':'यो बलमा ओभरथ्रो','Overthrows on the wide':'वाइडमा ओभरथ्रो','Overthrows on the bye':'बाईमा ओभरथ्रो',
+  'Or type any amount':'वा जति पनि टाइप गर्नुहोस्','Other amount':'अर्को सङ्ख्या','Add the number typed':'टाइप गरेको सङ्ख्या थप्नुहोस्','Penalty runs':'पेनाल्टी रन','Penalty Runs':'पेनाल्टी रन','Award 5 penalty runs':'5 पेनाल्टी रन दिनुहोस्',
+  'Award 5 runs to the batting side':'ब्याटिङ टिमलाई 5 रन दिनुहोस्','Awarded to the batting side':'ब्याटिङ टिमलाई दिइयो','Penalty runs to the batting team':'ब्याटिङ टिमलाई पेनाल्टी रन',
+  'Added to the batting team\'s total as extras. No ball is bowled.':'अतिरिक्त रनका रूपमा ब्याटिङ टिमको जम्मामा थपिन्छ। बल गनिँदैन।',
+  'Overthrows go to the batter and the bowler, but they never count as a four or six. For a run out with overthrows, use Wicket.':'ओभरथ्रो ब्याटर र बलरको खातामा जान्छ, तर चौका वा छक्का गनिँदैन। ओभरथ्रोसहित रन आउट भए विकेट थिच्नुहोस्।',
+  'Overthrows count as more wides. For a run out with overthrows, use Wicket.':'ओभरथ्रो थप वाइडका रूपमा गनिन्छ। ओभरथ्रोसहित रन आउट भए विकेट थिच्नुहोस्।',
+  'Overthrows count as more byes. For a run out with overthrows, use Wicket.':'ओभरथ्रो थप बाईका रूपमा गनिन्छ। ओभरथ्रोसहित रन आउट भए विकेट थिच्नुहोस्।',
+  'Runs taken? Tap 0 for the wide alone':'कति रन दौडियो? वाइड मात्र भए 0 थिच्नुहोस्','Runs off the bat? Tap 0 for the no ball alone':'ब्याटबाट कति रन? नो बल मात्र भए 0 थिच्नुहोस्','How many wides?':'कति वाइड?','How many byes?':'कति बाई?','How many leg byes?':'कति लेग बाई?',
+  'On a wide':'वाइडमा','On a bye':'बाईमा','All run':'सबै दौडिएर','4 (to boundary)':'4 (बाउन्ड्री)',
+  // more sheet
+  'Match tools':'खेलका साधन','During the match':'खेलको बेला','Share and show':'सेयर र देखाउनुहोस्','Settings and help':'सेटिङ र सहायता','Impact player':'इम्प्याक्ट खेलाडी','Impact Player':'इम्प्याक्ट खेलाडी','Impact substitute':'इम्प्याक्ट सब्स्टिच्युट',
+  'Retire a batter':'ब्याटर रिटायर गर्नुहोस्','Retired hurt or retired out':'रिटायर्ड हर्ट वा रिटायर्ड आउट','Change openers / opening bowler':'ओपनर / पहिलो बलर बदल्नुहोस्','Only before the first ball':'पहिलो बलअघि मात्र',
+  'End 1st innings':'पहिलो इनिङ्स सक्नुहोस्','End match':'खेल सक्नुहोस्','Declare or close the innings now':'इनिङ्स अहिले नै बन्द गर्नुहोस्','End innings':'इनिङ्स सक्नुहोस्','End 1st innings?':'पहिलो इनिङ्स सक्ने?','End the match?':'खेल सक्ने?',
+  'Big screen scoreboard':'ठूलो स्क्रिन स्कोरबोर्ड','Big screen':'ठूलो स्क्रिन','Large live score for spectators or a stream':'दर्शक वा लाइभ स्ट्रिमका लागि ठूलो स्कोर','Close big screen':'ठूलो स्क्रिन बन्द गर्नुहोस्',
+  'Share result poster':'नतिजा पोस्टर सेयर गर्नुहोस्','Portrait graphic for WhatsApp or Facebook':'WhatsApp वा Facebook का लागि ठाडो तस्बिर','Download PDF scorecard':'PDF स्कोरकार्ड डाउनलोड गर्नुहोस्','Download PDF':'PDF डाउनलोड गर्नुहोस्',
+  'A4 pages with full scorecard and charts':'पूरा स्कोरकार्ड र चार्टसहित A4 पाना','Share scorecard image':'स्कोरकार्ड तस्बिर सेयर गर्नुहोस्','PNG of the full scorecard':'पूरा स्कोरकार्डको तस्बिर','Share match summary':'खेलको सारांश सेयर गर्नुहोस्','Share summary':'सारांश सेयर गर्नुहोस्',
+  'Short text with scores and top players':'स्कोर र उत्कृष्ट खेलाडीसहित छोटो सन्देश','Match settings':'खेल सेटिङ','Match Settings':'खेल सेटिङ','Overs, balls per over, strike rotation, add players':'ओभर, प्रति ओभर बल, स्ट्राइक फेर्ने, खेलाडी थप्ने',
+  'Voice calls: on':'आवाजमा घोषणा: खुला','Voice calls: off':'आवाजमा घोषणा: बन्द','Voice calls on':'आवाजमा घोषणा खुला','Voice calls off':'आवाजमा घोषणा बन्द','Speaks fours, sixes, wickets and the score each over':'चौका, छक्का, विकेट र हरेक ओभरको स्कोर बोल्छ',
+  'How to score':'कसरी स्कोर गर्ने','How to Score':'कसरी स्कोर गर्ने','A one-minute guide for a new scorer':'नयाँ स्कोररका लागि एक मिनेटको जानकारी','Quick guide':'छोटो जानकारी',
+  'Send match file':'खेलको फाइल पठाउनुहोस्','To another phone, or keep it as a backup':'अर्को फोनमा पठाउन वा ब्याकअप राख्न','Send tournament file':'प्रतियोगिताको फाइल पठाउनुहोस्',
+  'Language':'भाषा','English':'English','नेपाली':'नेपाली','Language: English':'भाषा: English','Language: नेपाली':'भाषा: नेपाली','Tap to switch to English':'English मा बदल्न थिच्नुहोस्','Switch screens, PDF, poster and shared text to Nepali':'स्क्रिन, PDF, पोस्टर र सेयर गर्ने सन्देश नेपालीमा',
+  // settings
+  'Overs, bowlers and tournament':'ओभर, बलर र प्रतियोगिता','Overs':'ओभर','Maximum':'बढीमा','Balls per over is locked once scoring has started.':'स्कोर सुरु भएपछि प्रति ओभर बल बदल्न मिल्दैन।','Strike rotation':'स्ट्राइक फेर्ने',
+  'Automatic':'आफैँ','Manual':'हातैले','Auto ON':'आफैँ खुला','Auto strike on':'स्ट्राइक आफैँ फेरिन्छ','Strike changes by itself on odd runs and at the end of each over.':'बिजोर रनमा र हरेक ओभर सकिँदा स्ट्राइक आफैँ फेरिन्छ।',
+  'Add a player to a squad':'टोलीमा खेलाडी थप्नुहोस्','Add as':'यसरी थप्नुहोस्','Add player':'खेलाडी थप्नुहोस्','Player name':'खेलाडीको नाम','Playing squad':'खेल्ने टोली','Substitutes per team':'प्रति टिम सब्स्टिच्युट','Save settings':'सेटिङ सुरक्षित गर्नुहोस्','Save impact rules':'इम्प्याक्ट नियम सुरक्षित गर्नुहोस्',
+  'Not part of a tournament':'प्रतियोगिताको खेल होइन','e.g. Super Six Cup':'जस्तै Super Six Cup',
+  // edit / log
+  'Ball by ball':'बल-बल','Edit Delivery':'बल सच्याउनुहोस्','Extra type':'अतिरिक्तको प्रकार','None':'छैन','Extra runs (incl. the 1 for wide / no ball)':'अतिरिक्त रन (वाइड / नो बलको 1 समेत)','Of which overthrows':'जसमध्ये ओभरथ्रो',
+  'Delete ball':'बल मेटाउनुहोस्','Delivery corrected':'बल सच्याइयो','scorecard recalculated':'स्कोरकार्ड फेरि हिसाब गरियो','Delivery deleted':'बल मेटाइयो','Entry deleted':'प्रविष्टि मेटाइयो','No deliveries yet':'अहिलेसम्म कुनै बल छैन','Correction':'सच्याइएको','Manual correction':'हातैले सच्याइएको',
+  'Delete a wicket ball?':'विकेट परेको बल मेटाउने?','Later balls may be affected. Use Undo for the latest ball where possible.':'पछिका बलमा असर पर्न सक्छ। सकेसम्म अन्तिम बलका लागि फिर्ता प्रयोग गर्नुहोस्।',
+  // scorecard & charts
+  'First innings':'पहिलो इनिङ्स','Second innings':'दोस्रो इनिङ्स','First innings, closed':'पहिलो इनिङ्स, बन्द','Second innings, closed':'दोस्रो इनिङ्स, बन्द','1st innings':'पहिलो इनिङ्स','2nd innings':'दोस्रो इनिङ्स','Fall of wickets':'विकेट पतन','Fall of wicket':'विकेट पतन',
+  'No wickets have fallen.':'अहिलेसम्म विकेट खसेको छैन।','Econ':'इकोनोमी','ECO':'इकोनोमी','Runs per over':'प्रति ओभर रन','Runs scored in each over':'हरेक ओभरमा बनेका रन','Run race':'रन दौड','Total runs after each over':'हरेक ओभरपछि जम्मा रन',
+  'How the runs came':'रन कसरी बने','Top batters':'उत्कृष्ट ब्याटर','Top performers':'उत्कृष्ट खेलाडी','No charts yet':'अहिले चार्ट छैन','Charts fill in as soon as the first ball is scored.':'पहिलो बल लेखेपछि चार्ट देखिन थाल्छ।','Running':'दौडेर',
+  'Share and present':'सेयर र प्रस्तुत','Result poster':'नतिजा पोस्टर','Scorecard image':'स्कोरकार्ड तस्बिर','PDF':'PDF','Match summary':'खेलको सारांश','Scored with ANKA':'ANKA मा स्कोर गरिएको',
+  'Player of the match':'खेलका उत्कृष्ट खेलाडी','Player of the Match':'खेलका उत्कृष्ट खेलाडी','Suggested from runs and wickets':'रन र विकेटका आधारमा सुझाव','Use the suggestion':'सुझाव प्रयोग गर्नुहोस्','Or pick a player':'वा खेलाडी छान्नुहोस्','Player of the match updated':'उत्कृष्ट खेलाडी बदलियो','Using the suggested player':'सुझाव गरिएको खेलाडी',
+  'Best bowling':'उत्कृष्ट बलिङ','Top score':'सर्वाधिक रन','Match tied':'खेल बराबरी','Match complete':'खेल सकियो','Match in progress':'खेल जारी छ','Winner':'विजेता','PDF scorecard saved':'PDF स्कोरकार्ड सुरक्षित भयो','Result poster saved':'नतिजा पोस्टर सुरक्षित भयो','Scorecard image saved':'स्कोरकार्ड तस्बिर सुरक्षित भयो','Preparing PDF…':'PDF तयार हुँदै…',
+  'Copy and paste':'कपी गरेर टाँस्नुहोस्','Press and hold the text to select and copy it.':'सन्देश छान्न र कपी गर्न थिचिराख्नुहोस्।','Copied':'कपी भयो','Summary copied':'सारांश कपी भयो','Points table copied':'अङ्क तालिका कपी भयो','Fixture list copied':'खेल तालिका कपी भयो',
+  'Analysis':'विश्लेषण','Innings':'इनिङ्स','Bowling figures':'बलिङ विवरण','Impact players used':'प्रयोग भएका इम्प्याक्ट खेलाडी',
+  // matches, table, leaders
+  'Saved on this device':'यो फोनमा सुरक्षित','No saved matches':'सुरक्षित खेल छैन','Open now':'अहिले खुला','You are scoring this match':'तपाईं यो खेल स्कोर गर्दै हुनुहुन्छ','Delete this match?':'यो खेल मेटाउने?','Match deleted':'खेल मेटाइयो',
+  'Points table':'अङ्क तालिका','Table':'तालिका','Leaders':'अग्रणी','Fixtures':'खेल तालिका','Pts':'अङ्क','NRR':'NRR','Share table':'तालिका सेयर गर्नुहोस्','Most runs':'सर्वाधिक रन','Most wickets':'सर्वाधिक विकेट','Most sixes':'सर्वाधिक छक्का',
+  'No tournament yet':'अहिले कुनै प्रतियोगिता छैन','No finished matches in this tournament yet.':'यो प्रतियोगितामा अहिलेसम्म कुनै खेल सकिएको छैन।',
+  'Win 2 points, tie 1. Net run rate counts the full overs for a side that was all out. Semi-finals and finals are not counted.':'जितमा 2 अङ्क, बराबरीमा 1। अल आउट भएको टिमको नेट रन रेटमा पूरा ओभर गनिन्छ। सेमिफाइनल र फाइनल गनिँदैनन्।',
+  'Plan one in Fixtures, or type a tournament name when you set up a match. Finished matches with the same name build the table.':'खेल तालिकामा प्रतियोगिता बनाउनुहोस्, वा खेल मिलाउँदा प्रतियोगिताको नाम लेख्नुहोस्। एउटै नामका सकिएका खेलले तालिका बनाउँछन्।',
+  'Send, back up and import':'पठाउनुहोस्, ब्याकअप र इम्पोर्ट','Send this match':'यो खेल पठाउनुहोस्','Send tournament':'प्रतियोगिता पठाउनुहोस्','Back up everything':'सबैको ब्याकअप','Import a file':'फाइल इम्पोर्ट गर्नुहोस्',
+  'Everything is saved on this phone and works without internet. Send a file by WhatsApp or Bluetooth, then use Import on the other phone. Importing the same match again updates it instead of making a copy.':'सबै कुरा यही फोनमा सुरक्षित हुन्छ र इन्टरनेट बिना चल्छ। WhatsApp वा Bluetooth बाट फाइल पठाउनुहोस्, अनि अर्को फोनमा इम्पोर्ट थिच्नुहोस्। एउटै खेल फेरि इम्पोर्ट गर्दा दोहोरो बन्दैन, अद्यावधिक हुन्छ।',
+  'File saved. Send it to the other phone, then use Import there.':'फाइल सुरक्षित भयो। अर्को फोनमा पठाएर त्यहाँ इम्पोर्ट गर्नुहोस्।','That file is not an ANKA match or tournament':'यो फाइल ANKA को खेल वा प्रतियोगिता होइन','Nothing new in that file':'फाइलमा केही नयाँ छैन',
+  'This match is not part of a tournament':'यो खेल प्रतियोगिताको होइन','Storage is full — send a backup file':'फोनको भण्डार भरियो, ब्याकअप फाइल पठाउनुहोस्','Storage is full — export your match':'फोनको भण्डार भरियो, खेलको फाइल पठाउनुहोस्',
+  // fixtures
+  'Teams, one per line':'टिमहरू, एक लाइनमा एउटा','To place a team in a group yourself, start the line with the group letter, like':'टिमलाई आफैँ समूहमा राख्न लाइनको सुरुमा समूहको अक्षर लेख्नुहोस्, जस्तै',
+  '. Otherwise teams are shared out in the order you type them.':'। नत्र टाइप गरेकै क्रममा टिमहरू बाँडिन्छन्।','Groups':'समूह','One group, everyone plays everyone':'एउटै समूह, सबैले सबैसँग खेल्ने','League games':'लिग खेल','Play each team once':'हरेक टिमसँग एक पटक','Play each team twice':'हरेक टिमसँग दुई पटक',
+  'After the league':'लिगपछि','Final (top two)':'फाइनल (माथिका दुई)','Semi-finals and final':'सेमिफाइनल र फाइनल','No playoffs':'प्लेअफ छैन','Make fixtures':'खेल तालिका बनाउनुहोस्','Final':'फाइनल','Semi-finals':'सेमिफाइनल',
+  'Played':'खेलिसकिएको','Live':'जारी','Start match':'खेल सुरु गर्नुहोस्','Continue':'जारी राख्नुहोस्','Every fixture has been played.':'सबै खेल सकिए।','Share and manage':'सेयर र व्यवस्थापन','Share fixture list':'खेल तालिका सेयर गर्नुहोस्',
+  'New tournament':'नयाँ प्रतियोगिता','Delete fixtures':'खेल तालिका मेटाउनुहोस्','Delete these fixtures?':'यो खेल तालिका मेटाउने?','Fixtures deleted':'खेल तालिका मेटाइयो','Replace these fixtures?':'यो खेल तालिका बदल्ने?','Replace':'बदल्नुहोस्',
+  'Deleting the fixtures keeps every match that was played. The tournament file carries the fixtures and every match, so another phone can carry on or see the table.':'खेल तालिका मेटाए पनि खेलिसकिएका खेल रहन्छन्। प्रतियोगिताको फाइलमा खेल तालिका र सबै खेल हुन्छन्, त्यसैले अर्को फोनले पनि खेल जारी राख्न वा तालिका हेर्न सक्छ।',
+  'Teams for this game are not settled yet. Type them in.':'यो खेलका टिम अझै तय भएका छैनन्। नाम लेख्नुहोस्।','To be decided':'तय हुन बाँकी','Give the tournament a name':'प्रतियोगिताको नाम लेख्नुहोस्','Add at least 2 teams, one per line':'कम्तीमा 2 टिम लेख्नुहोस्, एक लाइनमा एउटा',
+  'Each group needs at least 2 teams':'हरेक समूहमा कम्तीमा 2 टिम चाहिन्छ','Semi-finals need at least 4 teams':'सेमिफाइनलका लागि कम्तीमा 4 टिम चाहिन्छ','Each team needs at least 2 players':'हरेक टिममा कम्तीमा 2 खेलाडी चाहिन्छ','Enter the number of overs':'ओभरको सङ्ख्या लेख्नुहोस्',
+  // help guide pieces
+  'tap the runs taken off each ball, 0 to 6. Use':'हरेक बलमा बनेको रन थिच्नुहोस्, 0 देखि 6। 5, 8 वा अरू सङ्ख्याका लागि','for 5, 8 or any other number and':'थिच्नुहोस् र ओभरथ्रोका लागि','for overthrows.':'थिच्नुहोस्।',
+  'tap Wide, No ball, Bye or Leg bye first, then the runs.':'पहिले वाइड, नो बल, बाई वा लेग बाई थिच्नुहोस्, अनि रन।','tap Wicket, pick how they were out and who comes in next.':'विकेट थिच्नुहोस्, कसरी आउट भयो र को भित्र आउँछ छान्नुहोस्।',
+  'it changes by itself on odd runs and at the end of each over. Tap the other batter\'s name to give them strike.':'बिजोर रनमा र ओभर सकिँदा आफैँ फेरिन्छ। अर्को ब्याटरको नाममा थिचेर स्ट्राइक दिनुहोस्।',
+  'tap Undo for the last ball, or fix any ball in Ball log.':'अन्तिम बलका लागि फिर्ता थिच्नुहोस्, वा बल विवरणमा जुनसुकै बल सच्याउनुहोस्।','everything is saved on this phone as you go, even without internet.':'इन्टरनेट नभए पनि सबै कुरा यही फोनमा सुरक्षित हुँदै जान्छ।',
+  'Runs:':'रन:','Wicket:':'विकेट:','Strike:':'स्ट्राइक:','Mistakes:':'गल्ती:','Saving:':'सुरक्षित:','New over:':'नयाँ ओभर:','Extras first:':'पहिले अतिरिक्त:',
+  'Under the IPL rule a substitute comes in at the start of an innings, at the end of an over or when a wicket falls. You can change this in Match settings.':'IPL नियमअनुसार सब्स्टिच्युट इनिङ्स सुरु हुँदा, ओभर सकिँदा वा विकेट खस्दा भित्र आउँछ। खेल सेटिङमा बदल्न सकिन्छ।',
+  'Impact players can only come in at the start of an innings, at the end of an over or when a wicket falls.':'इम्प्याक्ट खेलाडी इनिङ्स सुरु हुँदा, ओभर सकिँदा वा विकेट खस्दा मात्र भित्र आउन सक्छन्।',
+  'Not selected':'छानिएको छैन','Match analysis':'खेल विश्लेषण','Running':'दौडेर','Umpire call':'अम्पायरको निर्णय','Retire Batter':'ब्याटर रिटायर','Type':'प्रकार','Retired out (wicket)':'रिटायर्ड आउट (विकेट)','Replacement':'सट्टामा आउने','Confirm':'पक्का गर्नुहोस्','Current':'हाल',
+  'Please confirm':'कृपया पक्का गर्नुहोस्','Nobody yet.':'अहिलेसम्म कोही छैन।','No overs bowled':'कुनै ओभर हालिएको छैन','No deliveries recorded yet.':'अहिलेसम्म कुनै बल लेखिएको छैन।','No batters left.':'ब्याटर बाँकी छैनन्।','Not found':'भेटिएन',
+  'Free hit · only run out':'फ्री हिट · रन आउट मात्र','Edit delivery':'बल सच्याउनुहोस्','Bye.':'बाई।','Leg bye.':'लेग बाई।','No ball.':'नो बल।','Wide.':'वाइड।','Match summary copied':'खेलको सारांश कपी भयो',
+  'The player going out takes no further part, but keeps any runs or wickets already made. Batters at the crease can\'t be replaced.':'बाहिरिने खेलाडीले पछि खेल्दैन, तर बनाइसकेका रन र विकेट रहन्छन्। क्रिजमा रहेका ब्याटर बदल्न मिल्दैन।',
+  'Dots':'डट','Wd':'वाइड','Nb':'नो बल',
+  'v':'बनाम','to':'लाई','from':'बाट','ball':'बल','balls':'बल','over':'ओभर','overs':'ओभर','runs':'रन','played':'खेलिएको','Name':'नाम','Match':'खेल','Need ':'चाहिने ','Undone':'फिर्ता गरियो','Penalty':'पेनाल्टी','Scoring':'स्कोरिङ'
+};
+const NE_RX = [
+  [/^Boundaries (\d+) +Running (\d+) +Extras (\d+) +Dot balls (\d+%) +Fours (\d+) +Sixes (\d+)$/, 'बाउन्ड्री $1   दौडेर $2   अतिरिक्त $3   डट बल $4   चौका $5   छक्का $6'],
+  [/^([\d.]+) overs?$/, '$1 ओभर'], [/^([\d.]+) overs, RR ([\d.]+), extras (\d+)$/, '$1 ओभर, रन रेट $2, अतिरिक्त $3'], [/^(\d+\*? \(\d+\)) and (\d+\/\d+)$/, '$1 र $2'],
+  [/^(\d+)(st|nd|rd|th) wicket$/, '$1 औँ विकेट'], [/^Extras (\d+)$/, 'अतिरिक्त $1'], [/^Run rate ([\d.]+)$/, 'रन रेट $1'], [/^(\d+) \(wd (\d+), nb (\d+), b (\d+), lb (\d+), p (\d+)\)$/, '$1 (वाइड $2, नो बल $3, बाई $4, लेग बाई $5, पेनाल्टी $6)'],
+  [/^Award (\d+) penalty runs?$/, '$1 पेनाल्टी रन दिनुहोस्'], [/^to (.+)$/, '$1 लाई'], [/^b (.+)$/, 'b $1'], [/^\/ (\d+) ov$/, '/ $1 ओभर'],
+  [/^A team still bats at most (\d+) players\.$/, 'एउटा टिमबाट बढीमा $1 खेलाडीले ब्याटिङ गर्छन्।'],
+  [/^This ball has a wicket \((.+)\)\. The wicket details are kept\.$/, (_, k) => 'यो बलमा विकेट (' + tr(k) + ') छ। विकेटको विवरण रहन्छ।'],
+  [/^(.+) won by (\d+) runs?$/, (_, t, n) => t + ' ' + n + ' रनले विजयी'],
+  [/^(.+) won by (\d+) wickets?$/, (_, t, n) => t + ' ' + n + ' विकेटले विजयी'],
+  [/^(\d+) balls? to spare$/, '$1 बल बाँकी छँदै'],
+  [/^(.+) need (\d+) to win$/, '$1 लाई जित्न $2 रन चाहिन्छ'],
+  [/^(.+) need (\d+) from (\d+) balls?$/, '$1 लाई $3 बलमा $2 रन चाहिन्छ'],
+  [/^(.+) need$/, '$1 लाई'],
+  [/^to win from (\d+) overs?\.$/, 'रन चाहिन्छ, $1 ओभरमा।'],
+  [/^of (\d+) overs?$/, '/ $1 ओभर'],
+  [/^off (\d+) balls?$/, '($1 बल)'],
+  [/^(\d+) runs?$/, '$1 रन'], [/^(\d+) overs?$/, '$1 ओभर'], [/^(\d+) balls?$/, '$1 बल'], [/^(\d+) wides?$/, '$1 वाइड'], [/^(\d+) byes?$/, '$1 बाई'], [/^(\d+) leg byes?$/, '$1 लेग बाई'], [/^(\d+) no balls?$/, '$1 नो बल'],
+  [/^(\d+) balls? left$/, '$1 बल बाँकी'], [/^(\d+) legal balls? left$/, '$1 वैध बल बाँकी'], [/^(\d+) entr(y|ies)$/, '$1 प्रविष्टि'], [/^(\d+) players?$/, '$1 खेलाडी'], [/^(\d+) teams?$/, '$1 टिम'], [/^(\d+) wickets?$/, '$1 विकेट'],
+  [/^(\d+) fours?, (\d+) sixes?, SR ([\d.]+)$/, '$1 चौका, $2 छक्का, SR $3'],
+  [/^(\d+) dot balls?, (\d+) wd, (\d+) nb$/, '$1 डट बल, $2 वाइड, $3 नो बल'],
+  [/^Over (\d+)$/, 'ओभर $1'], [/^Over (\d+) complete$/, 'ओभर $1 सकियो'], [/^Ball (\d+)$/, 'बल $1'], [/^ball ([\d.]+)$/, 'बल $1'], [/^max (\d+) overs? each$/, 'प्रति बलर बढीमा $1 ओभर'],
+  [/^Free hit, ball ([\d.]+)$/, 'फ्री हिट, बल $1'],
+  [/^Match (\d+)$/, 'खेल $1'], [/^Match (\d+), Group ([A-D])$/, 'खेल $1, समूह $2'], [/^Group ([A-D])$/, 'समूह $1'], [/^Group ([A-D]) (\d+)(st|nd|rd|th)$/, 'समूह $1 को नम्बर $2'],
+  [/^(\d+)(st|nd|rd|th) in the table$/, 'तालिकाको नम्बर $1'], [/^Round (\d+)$/, 'चरण $1'], [/^Semi-final (\d)$/, 'सेमिफाइनल $1'], [/^Seed (\d+)$/, 'वरीयता $1'],
+  [/^Winner of (.+)$/, (_, x) => tr(x) + 'का विजेता'], [/^Start (.+)$/, (_, x) => tr(x) + ' सुरु गर्नुहोस्'], [/^Continue (.+)$/, (_, x) => tr(x) + ' जारी राख्नुहोस्'],
+  [/^(\d+) groups?$/, '$1 समूह'],
+  [/^(\d+) teams?, (?:(\d+) groups, )?(\d+) overs? a side, (\d+) of (\d+) played$/, (_, t, g, o, p, n) => t + ' टिम, ' + (g ? g + ' समूह, ' : '') + 'प्रति टिम ' + o + ' ओभर, ' + n + ' मध्ये ' + p + ' खेल सकियो'],
+  [/^Undone: (.+)$/, (_, x) => 'फिर्ता गरियो: ' + tr(x)], [/^wicket \((.+)\)$/, (_, x) => 'विकेट (' + tr(x.charAt(0).toUpperCase() + x.slice(1)) + ')'],
+  [/^Fixtures ready: (\d+) match(es)?$/, 'खेल तालिका तयार: $1 खेल'], [/^(.+) squad loaded, (\d+) players?$/, '$1 को टोली राखियो, $2 खेलाडी'],
+  [/^(\d+) penalty runs? added$/, '$1 पेनाल्टी रन थपियो'], [/^(\d+) penalty runs? awarded$/, '$1 पेनाल्टी रन दिइयो'],
+  [/^(\d+) runs? \((\d+) overthrows?\)$/, '$1 रन ($2 ओभरथ्रो)'], [/^(\d+) runs? with (\d+) overthrows?$/, '$1 रन, $2 ओभरथ्रोसहित'],
+  [/^Add (\d+) runs? \((\d+) runs? \+ (\d+) overthrows?\)$/, '$1 रन थप्नुहोस् ($2 रन + $3 ओभरथ्रो)'],
+  [/^(Wide|No ball|Bye|Leg bye), (.+)$/, (_, a, b) => tr(a) + ', ' + tr(b)],
+  [/^(.+), (\d+) runs? \((\d+) overthrows?\)$/, '$1, $2 रन ($3 ओभरथ्रो)'], [/^(.+), (\d+) wickets$/, '$1, $2 विकेट'], [/^(.+), (\d+) off (\d+)$/, '$1, $2 ($3 बल)'],
+  [/^(\d+\/\d+) in ([\d.]+) ov$/, '$1, $2 ओभरमा'], [/^([\d.]+) overs?, RR ([\d.]+)$/, '$1 ओभर, रन रेट $2'],
+  [/^(.+), (\d+) innings?, best (.+), SR (.+)$/, '$1, $2 इनिङ्स, उत्कृष्ट $3, SR $4'], [/^(.+), best (.+), econ (.+), (.+) ov$/, '$1, उत्कृष्ट $2, इकोनोमी $3, $4 ओभर'], [/^(.+), (\d+) runs$/, '$1, $2 रन'],
+  [/^Fixtures, table and every match of (.+)$/, '$1 को खेल तालिका, अङ्क तालिका र सबै खेल'],
+  [/^(\d+) per team, IPL timing$/, 'प्रति टिम $1, IPL नियम'], [/^(\d+) per team, any time$/, 'प्रति टिम $1, जुनसुकै बेला'],
+  [/^(.+) points table$/, '$1 अङ्क तालिका'], [/^(.+) fixtures$/, '$1 खेल तालिका'], [/^Bring in (.+) for (.+)$/, '$2 को सट्टा $1 ल्याउनुहोस्'],
+  [/^(.+) comes in for (.+)$/, '$2 को सट्टा $1 भित्र आए'],
+  [/^(\d+) (match|matches) added$/, '$1 खेल थपियो'],
+  [/^(\d+) (?:match|matches) still in progress (?:is|are) not counted\.$/, 'जारी $1 खेल गनिएको छैन।'],
+  [/^(Dots|Wd|Nb) (\d+)$/, (_, l, n) => NE[l] + ' ' + n],
+  [/^([A-Z][A-Za-z ]+): (.*)$/, (all, l, r) => NE[l] ? NE[l] + ': ' + r.replace(/\) and (\d)/g, ') र $1') : all]
+];
+const NE_PHRASE = [[/, (\d+) overs?, /g, ', $1 ओभर, '], [/ (\d+) of (\d+) used/g, ' $2 मध्ये $1 प्रयोग'], [/\((\S+) ov\)/g, '($1 ओभर)'], [/ (\d+) pts /g, ' $1 अङ्क '], [/ in progress$/, ' जारी'], [/ already up to date/, ' पहिले नै अद्यावधिक'],
+  [/(\d+) updated/, '$1 अद्यावधिक'], [/(\d+) (?:match|matches) added/, '$1 खेल थपियो'], [/(\d+) tournaments? merged/, '$1 प्रतियोगिता मिलाइयो']];
+const isNe = () => prefs.lang === 'ne';
+function tr(s){
+  if(!isNe() || s == null) return s; s = String(s);
+  if(/\n/.test(s.trim()) && /\S\n|\n\S/.test(s.trim())) return s.split('\n').map(x => tr(x)).join('\n');
+  const k = s.replace(/\s+/g, ' ').trim(); if(!k || !/[A-Za-z]/.test(k)) return s;
+  let out = Object.prototype.hasOwnProperty.call(NE, k) ? NE[k] : null;
+  if(out == null) for(const [r, v] of NE_RX){ if(r.test(k)){ const o = k.replace(r, v); if(o !== k){ out = o; break; } } }
+  if(out == null && / · /.test(k)){ const p = k.split(' · '), q = p.map(x => tr(x)); if(q.some((x, i) => x !== p[i])) out = q.join(' · '); }
+  if(out == null && / — /.test(k)){ const p = k.split(' — '), q = p.map(x => tr(x)); if(q.some((x, i) => x !== p[i])) out = q.join(' — '); }
+  if(out == null && /[.!?] [A-Z0-9]/.test(k)){ const p = k.split(/(?<=[.!?]) (?=[A-Z0-9])/), q = p.map(x => tr(x)); if(q.some((x, i) => x !== p[i])) out = q.join(' '); }
+  if(out == null){ let o = k; NE_PHRASE.forEach(([r, v]) => { o = o.replace(r, v); }); if(o !== k) out = o; }
+  if(out == null) return s;
+  const lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0]; return lead + out + tail;
+}
+const trText = t => isNe() ? String(t).split('\n').map(l => tr(l)).join('\n') : t;
+function trNode(root){
+  if(!isNe() || !root) return;
+  const walk = n => {
+    if(n.nodeType === 3){ const v = n.nodeValue; if(/[A-Za-z]/.test(v)){ const o = tr(v); if(o !== v) n.nodeValue = o; } return; }
+    if(n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE' || n.tagName === 'TEXTAREA' || (n.dataset && n.dataset.keep != null)) return;
+    if(n.hasAttribute('placeholder')){ const v = n.getAttribute('placeholder'), o = tr(v); if(o !== v) n.setAttribute('placeholder', o); }
+    if(n.hasAttribute('aria-label')){ const v = n.getAttribute('aria-label'), o = tr(v); if(o !== v) n.setAttribute('aria-label', o); }
+    for(let c = n.firstChild; c; c = c.nextSibling) walk(c);
+  };
+  walk(root);
+}
+let trObs = null;
+function langApply(){
+  document.documentElement.lang = isNe() ? 'ne' : 'en';
+  if(isNe() && !trObs && typeof MutationObserver !== 'undefined'){
+    trObs = new MutationObserver(ms => { trObs.disconnect(); ms.forEach(m => { if(m.type === 'characterData') trNode(m.target); else m.addedNodes.forEach(trNode); }); trObs.observe(document.body, {childList:true, subtree:true, characterData:true}); });
+    trObs.observe(document.body, {childList:true, subtree:true, characterData:true});
+    trNode(document.body);
+  }
+  if(!isNe() && trObs){ trObs.disconnect(); trObs = null; }
+}
+(function patchCanvas(){
+  try { const P = CanvasRenderingContext2D.prototype, f = P.fillText, mt = P.measureText, st = P.strokeText;
+    const fb = c => { if(isNe() && !/Devanagari/.test(c.font)) c.font = c.font + ', "Noto Sans Devanagari", "Mukta", sans-serif'; };
+    P.fillText = function(t, ...a){ fb(this); return f.call(this, tr(t), ...a); };
+    P.measureText = function(t){ fb(this); return mt.call(this, tr(t)); };
+    if(st) P.strokeText = function(t, ...a){ return st.call(this, tr(t), ...a); };
+  } catch(e){}
+})();
+function setLang(l){ prefs.lang = l === 'ne' ? 'ne' : 'en'; savePrefs(); langApply(); render(); toast(prefs.lang === 'ne' ? 'भाषा: नेपाली' : 'Language: English'); }
 
 /* =============================================================
    EVENT DELEGATION
@@ -1863,7 +2330,19 @@ document.addEventListener('click', e => {
     case 'bigOpen': closeSheet(); openBig(); break;
     case 'bigClose': closeBig(); break;
     case 'importJson': $('#imp').click(); break;
-    case 'newMatch': ui.tab = 'setup'; render(); window.scrollTo(0,0); break;
+    case 'newMatch': ui.prefill = null; ui.tab = 'setup'; render(); window.scrollTo(0,0); break;
+    case 'setupCancel': { const fx = ui.prefill && ui.prefill.fixId; ui.prefill = null; ui.tab = 'matches'; if(fx) ui.mview = 'fix'; render(); window.scrollTo(0,0); break; }
+    case 'planTour': ui.prefill = null; ui.tab = 'matches'; ui.mview = 'fix'; ui.fixNew = true; render(); window.scrollTo(0,0); break;
+    case 'fixNew': ui.fixNew = true; ui.planDraft = null; render(); window.scrollTo(0,0); break;
+    case 'fixCancel': ui.fixNew = false; ui.planDraft = null; render(); window.scrollTo(0,0); break;
+    case 'fixStart': fixStart(el.dataset.id); break;
+    case 'fixShare': { const t = tourDef(fixTourName()); if(t) shareText(fixturesText(t), 'Fixture list copied'); break; }
+    case 'fixDel': { const t = tourDef(fixTourName()); if(!t) break;
+      confirmBox('Delete these fixtures?', 'The fixture list for "' + t.name + '" will be removed. Matches already played stay saved and still count in the points table.', 'Delete', () => { delete db.tours[tkey(t.name)]; ui.tour = null; closeSheet(); saveDb(); render(); toast('Fixtures deleted'); }, true); break; }
+    case 'sendMatch': sendMatch(); break;
+    case 'sendTour': sendTour(ui.mview === 'fix' ? fixTourName() : (m && tourOf(m)) || fixTourName()); break;
+    case 'sendAll': sendAll(); break;
+    case 'lang': setLang(isNe() ? 'en' : 'ne'); break;
     case 'openMatch': db.active = el.dataset.id; ui.tab = 'score'; ui.cardInn = ui.logInn = null; ui.armed = null; commit(); break;
     case 'delMatch': { const id = el.dataset.id, x = db.matches[id];
       confirmBox('Delete this match?', '"' + x.title + '" will be permanently removed from this device.', 'Delete', () => {
@@ -1892,11 +2371,10 @@ document.addEventListener('change', e => {
   if(el.dataset.a === 'stChange' && ui.sheet){ ui.sheet.data.s = $('#st-s').value; ui.sheet.data.n = $('#st-n').value; ui.sheet.data.b = $('#st-b').value; }
   if((el.id === 'ldA' || el.id === 'ldB') && el.value !== ''){ const f = $('#setup'), t = savedTeams()[+el.value]; if(f && t){ const k = el.id === 'ldA' ? 'a' : 'b', E = f.elements;
     E['n'+k].value = t.name; E['p'+k].value = t.players.join('\n'); if(E['s'+k]) E['s'+k].value = (t.subs || []).join('\n'); E['p'+k].oninput(); E['n'+k].oninput(); toast(t.name + ' squad loaded, ' + plural(t.players.length,'player'), 'ok'); } }
-  if(el.id === 'tsel'){ ui.tour = el.value; render(); }
+  if(el.id === 'tsel' || el.id === 'fsel'){ ui.tour = el.value; render(); }
   if(el.id === 'imp'){ const f = el.files && el.files[0]; if(!f) return;
-    f.text().then(t => { try { const x = JSON.parse(t); if(!x || x.v !== 2 || !x.inns || !x.teams) throw 0; x.id = x.id || uid();
-      if(db.matches[x.id]) x.id = uid(); db.matches[x.id] = x; db.active = x.id; ui.tab = 'score'; commit(); toast('Match imported','ok'); }
-      catch(_){ toast('That file is not a valid ANKA match','bad'); } el.value = ''; }); }
+    f.text().then(t => { try { importData(JSON.parse(t)); }
+      catch(_){ toast('That file is not an ANKA match or tournament','bad'); } el.value = ''; }); }
 });
 document.addEventListener('keydown', e => {
   if(ui.big && e.key === 'Escape'){ closeBig(); return; }
@@ -1912,6 +2390,7 @@ try { window.matchMedia('(min-width:900px)').addEventListener('change', () => re
    BOOT + PWA
    ============================================================= */
 if(!M()) db.active = null;
+langApply();
 render();
 if(M()) keepAwake();
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && M()) keepAwake(); });
