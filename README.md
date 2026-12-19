@@ -29,3 +29,7 @@ You can also download `index.html` and open it straight from the phone's files.
 
 - `index.html` — the whole app in one file
 - `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png` — let the app install and work offline
+
+---
+
+Developed by Er. Surendra Pant

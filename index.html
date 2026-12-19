@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ANKA - Cricket Scorer App</title>
 <meta name="claude:search" content="ANKA, an offline cricket and box cricket match scorer for a phone. The umpire taps runs, extras and wickets on a large keypad and the app keeps a live scoreboard, scorecard, charts and ball-by-ball log, with PDF export, a result poster, a big-screen scoreboard and a tournament points table with leaders. Light design in navy blue and orange. Similar to a cricket scoring app or digital scorebook.">
-<meta name="description" content="ANKA (अङ्क, Nepali for score): offline cricket match scorer with live scorecard, ball-by-ball log and shareable scorecard image.">
+<meta name="author" content="Er. Surendra Pant">
+<meta name="description" content="ANKA (अङ्क, Nepali for score) by Er. Surendra Pant: offline cricket match scorer with live scorecard, ball-by-ball log and shareable scorecard image.">
 <meta name="theme-color" content="#F0F2F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -450,6 +451,9 @@ table.pt{font-size:13.5px}
 .need{background:linear-gradient(90deg,var(--brassL),#F6C987)}
 .chip.on,.ovchips button.on{background:var(--plate);border-color:var(--pav2)}
 .brand b .dv{font-family:'Noto Sans Devanagari','Mukta',sans-serif;font-stretch:100%;font-size:15px;font-weight:600;letter-spacing:0;color:var(--brass);margin-left:7px;vertical-align:2px}
+.credit{margin:26px 0 4px;text-align:center;font-size:12.5px;line-height:1.6;color:var(--dim)}
+.credit b{color:var(--pav);font-weight:800;letter-spacing:.02em}
+.credit span{color:var(--brass);font-weight:600}
 </style>
 </head>
 <body>
@@ -1151,7 +1155,7 @@ function render(){
   const m = M();
   let tab = ui.tab; if(!m) tab = 'setup';
   const view = tab === 'setup' ? setupView() : tab === 'score' ? scoreView(m) : tab === 'card' ? cardView(m) : tab === 'charts' ? chartsView(m) : tab === 'log' ? logView(m) : matchesView(m);
-  $('#app').innerHTML = topBar(m) + view;
+  $('#app').innerHTML = topBar(m) + view + '<footer class="credit"><b>ANKA</b> <span lang="ne">अङ्क</span><br>Developed by Er. Surendra Pant</footer>';
   const tabs = [['score','Score',IC.score],['card','Scorecard',IC.card],['charts','Charts',IC.chart],['log','Ball log',IC.log],['matches','Matches',IC.match]];
   $('#tabs').innerHTML = m && tab !== 'setup' ? '<div>' + tabs.map(([k,l,i]) => `<button class="${tab===k?'on':''}" data-a="tab" data-v="${k}">${i}${l}</button>`).join('') + '</div>' : '';
   $('#tabs').style.display = m && tab !== 'setup' ? '' : 'none';
@@ -1205,7 +1209,7 @@ function drawCard(ctx, m, S, W, dry, o){
   });
   if(!o.compact && impactLines(m).length){ y += 40; if(!dry){ ctx.fillStyle = 'rgba(20,40,90,.16)'; ctx.fillRect(pad, y-26, W-pad*2, 1); }
     y += 14; T('Impact players', pad, y, '600 19px '+SANS, gold); impactLines(m).forEach(l => { y += 38; T(cut(l.team,22), pad, y, '700 21px '+SANS, TXT); T(cut(l.text + ', ' + l.when, 44), W-pad, y, '500 20px '+SANS, MUT, 'right'); }); }
-  y += 70; T('Scored with ANKA', W/2, y, '500 17px '+SANS, DIM, 'center');
+  y += 70; T('Scored with ANKA, developed by Er. Surendra Pant', W/2, y, '500 17px '+SANS, DIM, 'center');
   return y + 56;
 }
 async function giveFile(blob, name){
@@ -1352,7 +1356,7 @@ function summaryText(m){
   const pmT = potm(m, S); if(pmT) out.push(`Player of the match: ${pmT.name}${potmLine(pmT) ? ' (' + potmLine(pmT) + ')' : ''}`);
   if(tourOf(m)) out.splice(1, 0, tourOf(m));
   impactLines(m).forEach(l => out.push(`Impact player (${l.team}): ${l.text}`));
-  out.push('Scored with ANKA');
+  out.push('Scored with ANKA, developed by Er. Surendra Pant');
   return out.join('\n');
 }
 async function shareSummary(){
@@ -1411,7 +1415,7 @@ function makePoster(){
   cols.forEach(([lab, v], k) => { const cx = P + k*(W-2*P)/2;
     T(lab, cx, y, '500 26px ' + F, 'rgba(244,246,251,.6)');
     if(v){ T(cut(v[0], 18), cx, y + 46, '700 36px ' + F, COL.chalk); T(v[1], cx, y + 92, '700 40px ' + F, COL.brassL, 'left', 'condensed'); } });
-  T('Scored with ANKA', W/2, H - 60, '500 22px ' + F, 'rgba(244,246,251,.5)', 'center');
+  T('Scored with ANKA, developed by Er. Surendra Pant', W/2, H - 60, '500 22px ' + F, 'rgba(244,246,251,.5)', 'center');
   return c;
 }
 async function sharePoster(){
@@ -1432,7 +1436,7 @@ function buildPdf(pages, title){
   const n = pages.length, size = 4 + n*3;
   obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
   obj(2, [`<< /Type /Pages /Kids [${pages.map((_,k) => (4 + k*3) + ' 0 R').join(' ')}] /Count ${n} >>`]);
-  obj(3, [`<< /Title (${String(title||'Scorecard').replace(/[^\x20-\x7E]/g,'').replace(/[\\()]/g,'\\$&')}) /Producer (ANKA) >>`]);
+  obj(3, [`<< /Title (${String(title||'Scorecard').replace(/[^\x20-\x7E]/g,'').replace(/[\\()]/g,'\\$&')}) /Producer (ANKA by Er. Surendra Pant) /Author (Er. Surendra Pant) >>`]);
   pages.forEach((p, k) => { const id = 4 + k*3;
     let w = PW - 2*MG, h = p.h * w / p.w; if(h > PH - 2*MG){ h = PH - 2*MG; w = p.w * h / p.h; }
     const cs = `q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${((PW-w)/2).toFixed(2)} ${(PH-MG-h).toFixed(2)} cm /Im0 Do Q`;
@@ -1589,7 +1593,7 @@ function leadersView(){
 }
 function tableText(){
   const names = tournamentNames(); if(!names.length) return ''; const t = currentTour(names), pt = pointsTable(t);
-  return [t + ' points table', ...pt.list.map((r,i) => `${i+1}. ${r.team}  P${r.p} W${r.w} L${r.l}${r.t ? ' T'+r.t : ''}  ${r.pts} pts  NRR ${nrrText(r.nrr).replace('−','-')}`), 'Scored with ANKA'].join('\n');
+  return [t + ' points table', ...pt.list.map((r,i) => `${i+1}. ${r.team}  P${r.p} W${r.w} L${r.l}${r.t ? ' T'+r.t : ''}  ${r.pts} pts  NRR ${nrrText(r.nrr).replace('−','-')}`), 'Scored with ANKA, developed by Er. Surendra Pant'].join('\n');
 }
 async function shareText(t, okMsg){
   closeSheet();
