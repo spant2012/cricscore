@@ -781,6 +781,41 @@ button.ld{width:100%;text-align:left;color:inherit;font:inherit}
 [data-theme="dark"] .srch{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
 [data-theme="dark"] .pg div,[data-theme="dark"] .rnt{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 [data-theme="dark"] .wl.w{color:#5BE39A}[data-theme="dark"] .wl.l{color:#FF7A8A}
+
+/* polish pass */
+@media(max-height:880px){.k{height:66px}[data-theme="dark"] .k{height:72px;border-radius:22px}.x{height:46px}.a{height:52px}.stat{padding:8px 18px 10px}.now{margin-bottom:8px;padding-bottom:8px}.swhint{margin-top:8px}.board{padding-top:13px}}
+.ovchips button,.armedbar button,#big .bg-top button{min-height:44px}
+.f select{min-height:46px}
+footer.credit a{display:inline-block;padding:12px 4px;margin:-12px -4px}
+.sc .rnb{padding:4px 0;margin:-4px 0}
+
+.linkbtn{min-height:44px}
+.lang{min-height:44px}.lang.thm{width:44px;padding:0;display:grid;place-items:center}
+.lsw{display:inline-flex;align-items:center;gap:2px;padding:4px;font-family:var(--f)}
+.lsw span{min-width:36px;height:36px;display:grid;place-items:center;border-radius:99px;font-size:13px;font-weight:800;color:var(--mut);transition:background .15s,color .15s}
+.lsw span[lang="ne"]{font-family:'Noto Sans Devanagari','Mukta',var(--f);font-size:15px}
+.lsw span.on{background:var(--pav);color:#fff}
+[data-theme="dark"] .lsw span.on{background:rgba(110,157,255,.28);color:#fff;box-shadow:inset 0 0 0 1px rgba(156,188,255,.35)}
+.x2{width:44px;height:44px}
+.pen,.swc{position:relative}.pen::after,.swc::after{content:"";position:absolute;inset:-10px}
+.pl .nm small em{font-style:normal;font-weight:700;margin-right:6px}
+.pl .nm small em.st{color:var(--brass2)}.pl .nm small em.tp{color:var(--dim);font-weight:600}
+[data-theme="dark"] .pl .nm small em.st{color:#FFC26B}
+.board .team{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ovrow{display:flex;align-items:center;gap:10px;margin:-2px 0 12px;min-height:34px}
+.ovrow>b{flex:none;font-size:13px;font-weight:700;color:var(--mut)}
+.ovrow>span{flex:none;font-size:12.5px;color:var(--dim)}
+.ovrow .linkbtn{flex:none;min-height:34px;padding:0 12px;font-size:12.5px;display:inline-flex;align-items:center;gap:6px}
+.ovrow .linkbtn svg{width:14px;height:14px}
+.ovrow .balls{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;gap:5px;scrollbar-width:none}
+.ovrow .balls::-webkit-scrollbar{display:none}
+.ovrow .ball{min-width:30px;height:30px;padding:0 7px;font-size:12.5px;flex:none}
+.rescta{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.rescta .two{margin:0;gap:10px}.rescta .two .btn{width:100%;justify-content:center}
+.pt .ptn{display:flex;align-items:center;min-width:0;max-width:46vw}.pt .ptx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+@media(max-width:380px){table.pt{font-size:12.5px}.pt th,.pt td{padding-left:4px;padding-right:4px}.pt .form{display:none}.board .scoreline .score{font-size:78px}}
+:root{--dim:#80838F}
+[data-theme="dark"]{--mut:rgba(226,232,248,.74);--dim:rgba(226,232,248,.54)}
 </style>
 </head>
 <body>
@@ -1112,7 +1147,7 @@ function evText(ev){
   if(ev.ex === 'lb') return plural(ev.xr, 'leg bye') + ot;
   return (ev.bat ? plural(ev.bat, 'run') : 'dot ball') + ot;
 }
-function swapStrike(){ const m = M(); cur(m).events.push({k:'swap', id:uid()}); commit(); toast('Strike rotated'); }
+function swapStrike(){ const m = M(); cur(m).events.push({k:'swap', id:uid()}); commit(); }
 
 function startNextInnings(){
   const m = M(); m.cur = 1; ui.cardInn = null; commit(); openStart();
@@ -1350,7 +1385,7 @@ function chip(b){
 
 function topBar(m){
   return `<header class="top"><div class="brand"><div class="mark">${IC.stumps}</div><div><b>ANKA<span class="dv" lang="ne">अङ्क</span></b><small>${m ? esc(m.title) + (m.venue ? ', ' + esc(m.venue) : '') : 'Cricket scorer app'}</small></div></div>
-  <div class="tr"><button class="lang thm" data-a="theme" aria-label="${isDark() ? 'Switch to light mode' : 'Switch to dark mode'}">${isDark() ? IC_SUN : IC_MOON}</button><button class="lang" data-a="lang" data-keep aria-label="Language">${isNe() ? 'English' : 'नेपाली'}</button><div class="sync"><i></i>${m ? 'Saved' : 'Offline ready'}</div></div></header>`;
+  <div class="tr"><button class="lang thm" data-a="theme" aria-label="${isDark() ? 'Switch to light mode' : 'Switch to dark mode'}">${isDark() ? IC_SUN : IC_MOON}</button><button class="lang lsw" data-a="lang" data-keep aria-label="Language: English or Nepali"><span class="${isNe() ? '' : 'on'}">EN</span><span class="${isNe() ? 'on' : ''}" lang="ne">ने</span></button><div class="sync"><i></i>${m ? 'Saved' : 'Offline ready'}</div></div></header>`;
 }
 
 function scoreView(m){
@@ -1386,7 +1421,7 @@ function scoreView(m){
   </div>`;
 
   const batRow = (id, on) => { if(!id) return `<div class="pl"><span class="dotm"></span><div class="nm"><b class="muted">—</b></div></div>`; const b = bn(id);
-    return `<div class="pl ${on?'on':''} ${!on&&ready?'tap':''}" ${!on&&ready?'data-a="swap"':''} data-lp-t="${inn.bat}" data-lp-id="${id}"><span class="dotm"></span><div class="nm"><b>${esc(b.name)}${penBtn(inn.bat, id)}${on?'<em class="st">On strike</em>':(ready?'<em class="tp">Tap to give strike</em>':'')}</b><small>${plural(b.x4,"four")}, ${plural(b.x6,"six")}, SR ${sr(b.r,b.b)}</small></div>
+    return `<div class="pl ${on?'on':''} ${!on&&ready?'tap':''}" ${!on&&ready?'data-a="swap"':''} data-lp-t="${inn.bat}" data-lp-id="${id}"><span class="dotm"></span><div class="nm"><b>${esc(b.name)}${penBtn(inn.bat, id)}</b><small>${on?'<em class="st">On strike</em>':(ready?'<em class="tp">Tap for strike</em>':'')}${plural(b.x4,"four")}, ${plural(b.x6,"six")}, SR ${sr(b.r,b.b)}</small></div>
     <div class="rn num"><b>${b.r}</b> <span>(${b.b})</span></div></div>`; };
   const crease = `<div class="card"><div class="row" style="margin-bottom:12px;flex-wrap:wrap"><h2 class="sec" style="margin:0">At the crease</h2>
     <span style="display:flex;gap:8px"><button class="linkbtn ${m.autoRotate===false?'ghost':'live'}" data-a="toggleRot">Auto strike ${m.autoRotate===false?'off':'on'}</button><button class="linkbtn" data-a="swap" ${ready?'':'disabled'}>Swap</button></span></div>
@@ -1408,7 +1443,7 @@ function scoreView(m){
     const pm = potm(m, S);
     pad = `<div class="result"><b>${esc(S.result)}</b><small>${esc(m.teams[m.inns[0].bat].name)} ${S.d[0].runs}/${S.d[0].wkts}, ${esc(m.teams[m.inns[1].bat].name)} ${S.d[1].runs}/${S.d[1].wkts}</small></div>
       ${pm ? `<div class="card potm"><div><small>Player of the match</small><b>${esc(pm.name)}</b><span>${esc(m.teams[pm.team].name)}${potmLine(pm) ? ', ' + esc(potmLine(pm)) : ''}</span></div><button class="linkbtn" data-a="potmOpen">Change</button></div>` : ''}
-      <div class="card cta" style="margin-top:12px"><div class="btns"><button class="btn" data-a="posterShare">${IC.img} Share result poster</button><button class="btn sec" data-a="storyShare">${IC.img} Status size</button><button class="btn sec" data-a="pdfExport">${IC.pdf} PDF</button><button class="btn sec" data-a="tab" data-v="card">Scorecard</button><button class="btn sec" data-a="undo">${IC.undo} Undo last</button></div></div>`;
+      <div class="card cta rescta"><button class="btn block" data-a="posterShare">${IC.img} Share result poster</button><div class="two"><button class="btn sec" data-a="storyShare">${IC.img} Status</button><button class="btn sec" data-a="pdfExport">${IC.pdf} PDF</button></div><div class="row" style="justify-content:center;gap:10px"><button class="linkbtn" data-a="tab" data-v="card">Full scorecard</button><button class="linkbtn" data-a="undo">${IC.undo} Undo last ball</button></div></div>`;
   } else if(!inn.openers){
     pad = `<div class="card cta"><div class="eyebrow">${idx===0?'First':'Second'} innings</div><h3>Ready to begin</h3><p>Choose the openers and opening bowler.</p><div class="btns"><button class="btn" data-a="openStart">Select players</button><button class="btn sec" data-a="helpOpen">How to score</button></div></div>`;
   } else {
@@ -1416,9 +1451,11 @@ function scoreView(m){
     const hint = {wd:'Runs taken? Tap 0 for the wide alone',nb:'Runs off the bat? Tap 0 for the no ball alone',b:'How many byes?',lb:'How many leg byes?'};
     const keySub = n => !a ? ({0:'Dot',4:'Four',6:'Six'}[n]||'') : (a==='wd'||a==='nb') ? (n+1)+(n===0?' run':' runs') : (n===0?'Cancel':n+(n===1?' run':' runs'));
     const ovNo = Math.floor(d.legal/BPO) + (d.overDone && !newOver ? 0 : 1);
-    const nowStrip = ready ? `<div class="now"><div class="l"><b>${esc(bowlerName||'')}</b> to <b>${esc(bn(d.s).name)}</b></div><div class="r num ${d.freeHit?'fh':''}">${d.freeHit?'Free hit, ':''}ball ${ovNo-1}.${Math.min(BPO, legalIn+1)}</div></div>` : '';
+    const nowStrip = ready ? `<div class="now"><div class="l"><b>${esc(bowlerName||'')}</b> to <b>${esc(bn(d.s).name)}</b></div>${d.freeHit ? '<div class="r num fh">Free hit</div>' : ''}</div>` : '';
+    const ovBalls = (ovShown ? ovShown.balls.map(chip).join('') : '') + '<span class="ball empty"></span>'.repeat(Math.max(0, BPO - legalIn));
+    const ovRow = `<div class="ovrow"><b>Over ${ovNo}</b><div class="balls">${ovBalls}</div>${d.overDone && d.legal ? '<button class="linkbtn" data-a="ovShare">' + IC.copy + ' Share</button>' : `<span class="num">${d.overDone && !newOver ? 'Over complete' : (BPO - legalIn) + ' left'}</span>`}</div>`;
     pad = `<div class="card pad ${ready?'':'locked'}">
-      ${nowStrip}
+      ${ovRow}${nowStrip}
       ${a ? `<div class="armedbar"><span><b>${lab[a]}.</b> ${hint[a]}</span><button data-a="disarm">Cancel</button></div>` : ''}
       ${!inn.bowlerId ? `<button class="btn block" style="margin-bottom:12px" data-a="openBowler">Select next bowler</button>` : ''}
       <div class="keys">${[0,1,2,3,4,6].map(n => `<button class="k ${n===4?'four':n===6?'six':''} ${a?'armed':''}" data-a="run" data-n="${n}">${n}<small>${keySub(n)}</small></button>`).join('')}<button class="k kx ${a?'armed':''}" data-a="runsMore" aria-label="More runs, like 5 or 8">5+<small>More runs</small></button><button class="k kx ${a?'armed':''}" data-a="runsOt" aria-label="Overthrow">OT<small>Overthrow</small></button></div>
@@ -1432,7 +1469,8 @@ function scoreView(m){
   const prevCard = prev.length ? `<div class="card"><h2 class="sec" style="margin-bottom:4px">Previous overs</h2>${prev.map(o=>`<div class="lg"><span class="at">${o.no+1}</span><div class="tx"><div class="balls">${o.balls.map(chip).join('')}</div><small style="margin-top:6px">${esc((d.bowlers.find(b=>b.id===o.bw)||{}).name||'')}</small></div><b class="ov num">${o.runs}${o.wk?`<span> ${o.wk}w</span>`:''}</b></div>`).join('')}</div>` : '';
 
   if(window.matchMedia('(min-width:900px)').matches) return `<div class="grid-score"><div class="stack">${board}${overCard}${crease}${bowlerCard}</div><div class="stack">${pad}${prevCard}</div></div>`;
-  const oc = S.phase === 'break' ? '' : overCard;
+  if(S.phase === 'done') return `<div class="stack">${board}${pad}</div>`;
+  const oc = S.phase === 'break' || (live && inn.openers) ? '' : overCard;
   return `<div class="stack">${board}${oc}${pad}${crease}${bowlerCard}${prevCard}</div>`;
 }
 
@@ -2022,17 +2060,17 @@ function tourHeader(names, cur){
 }
 function currentTour(names){ const m = M(); const pick = ui.tour && names.find(n => tkey(n) === tkey(ui.tour)); return pick || (m && tourOf(m) && names.find(n => tkey(n) === tkey(tourOf(m)))) || names[0]; }
 
-function ptRows(list){
-  return list.map((r, i) => `<tr><td><b class="ptn"><em>${i+1}</em>${badgeName(r.team)}${esc(r.team)}</b><span class="how form">${r.form.slice(-5).map(f => `<i class="f${f}">${f}</i>`).join('')}</span></td><td class="num">${r.p}</td><td class="num">${r.w}</td><td class="num">${r.l}</td><td class="num">${r.t}</td><td class="r num">${r.pts}</td><td class="num">${nrrText(r.nrr)}</td></tr>`).join('');
+function ptRows(list, noT){
+  return list.map((r, i) => `<tr><td><b class="ptn"><em>${i+1}</em>${badgeName(r.team)}<span class="ptx">${esc(r.team)}</span></b><span class="how form">${r.form.slice(-5).map(f => `<i class="f${f}">${f}</i>`).join('')}</span></td><td class="num">${r.p}</td><td class="num">${r.w}</td><td class="num">${r.l}</td>${noT ? '' : `<td class="num">${r.t}</td>`}<td class="r num">${r.pts}</td><td class="num">${nrrText(r.nrr)}</td></tr>`).join('');
 }
-const ptHead = '<thead><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>Pts</th><th>NRR</th></tr></thead>';
+const ptHead = noT => '<thead><tr><th>Team</th><th>P</th><th>W</th><th>L</th>' + (noT ? '' : '<th>T</th>') + '<th>Pts</th><th>NRR</th></tr></thead>';
 function tourGroups(t){ const d = tourDef(t); return d && d.groups > 1 ? GL.slice(0, d.groups).split('') : [null]; }
 function tableView(){
   const names = tournamentNames();
   if(!names.length) return `<div class="card cta"><h3>No tournament yet</h3><p>Plan one in Fixtures, or type a tournament name when you set up a match. Finished matches with the same name build the table.</p><div class="btns"><button class="btn" data-a="mview" data-v="fix">${IC.plus} Plan a tournament</button></div></div>`;
   const t = currentTour(names), G = tourGroups(t), pts = G.map(g => pointsTable(t, g)), pending = pointsTable(t).pending, any = pts.some(p => p.list.length);
   return `<div class="card">${tourHeader(names, t)}</div>
-    <div class="card"><h2 class="sec">Points table</h2>${any ? G.map((g, k) => `<div class="ptg">${g ? `<h3>Group ${g}</h3>` : ''}<div class="tw"><table class="sc pt">${ptHead}<tbody>${ptRows(pts[k].list)}</tbody></table></div></div>`).join('')
+    <div class="card"><h2 class="sec">Points table</h2>${any ? G.map((g, k) => `<div class="ptg">${g ? `<h3>Group ${g}</h3>` : ''}<div class="tw"><table class="sc pt">${ptHead(!pts[k].list.some(r => r.t))}<tbody>${ptRows(pts[k].list, !pts[k].list.some(r => r.t))}</tbody></table></div></div>`).join('')
       : '<div class="empty">No finished matches in this tournament yet.</div>'}
       <p class="muted" style="font-size:12.5px;margin:12px 0 0;line-height:1.5">Win 2 points, tie 1. Net run rate counts the full overs for a side that was all out. Semi-finals and finals are not counted.${pending ? ' ' + plural(pending,'match') + ' still in progress ' + (pending === 1 ? 'is' : 'are') + ' not counted.' : ''}</p></div>
     ${any ? `<div class="btns"><button class="btn sec" data-a="shareTable">${IC.copy} Share table</button></div>` : ''}`;
@@ -2590,10 +2628,10 @@ const IC_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const IC_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
 function themeApply(){ document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';
   const tc = document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute('content', isDark() ? '#05060A' : '#F5F3EF'); }
-function setTheme(t){ prefs.theme = t === 'light' ? 'light' : 'dark'; savePrefs(); themeApply(); render(); toast(isDark() ? 'Dark mode' : 'Light mode, easier to read in bright sun'); }
+function setTheme(t){ prefs.theme = t === 'light' ? 'light' : 'dark'; savePrefs(); themeApply(); render(); }
 function darkSvg(svg){ if(!isDark()) return svg;
   return svg.split(COL.grid).join('rgba(255,255,255,.08)').split(COL.dim).join('rgba(226,232,248,.5)').split('fill="' + COL.pav + '"').join('fill="#4C86F0"').split('stroke="' + COL.pav + '"').join('stroke="#6E9DFF"').split('stroke="#fff"').join('stroke="#05060A"'); }
-function setLang(l){ prefs.lang = l === 'ne' ? 'ne' : 'en'; savePrefs(); langApply(); render(); toast(prefs.lang === 'ne' ? 'भाषा: नेपाली' : 'Language: English'); }
+function setLang(l){ prefs.lang = l === 'ne' ? 'ne' : 'en'; savePrefs(); langApply(); render(); }
 
 /* =============================================================
    FEEL + FLOW: haptics, motion, swipes, shot map (wagon wheel),
@@ -3242,7 +3280,7 @@ XACT.tsSave = () => {
       if(out.length) tm.bench = out; else delete tm.bench; }
     const mg = x['m' + t] != null ? x['m' + t].trim() : staffOf(m, t).manager || '', co = x['c' + t] != null ? x['c' + t].trim() : staffOf(m, t).coach || '';
     if(mg || co) tm.staff = Object.assign({}, mg ? {manager:mg} : {}, co ? {coach:co} : {}); else delete tm.staff; n++; });
-  closeSheet(); commit(); toast('Team sheet saved', 'ok');
+  closeSheet(); commit();
 };
 XACT.tsSwap = () => {
   tsCollect(); const m = M(), t = ui.sheet.data.t || 'A', tm = m.teams[t], inId = ($('#ts-in') || {}).value, outId = ($('#ts-out') || {}).value;
@@ -3397,8 +3435,8 @@ function fxBall(o, boundary, exName, overEnd){
 function fxFinish(phase){ if(phase === 'done'){ setTimeout(() => { sfx('win'); vfx('win'); vib([60,40,60,40,220]); }, 500); } else setTimeout(() => { sfx('innings'); vfx('innings'); vib([30,50,30]); }, 450); }
 document.addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest('button,[data-a]'); if(!el || el.disabled || el.closest('.keys') || el.dataset.a === 'arm') return; if(SFX.ac || soundOn()) sfx('tap'); }, {passive:true});
 { const u = undo; undo = function(){ const m = M(), n = m ? m.inns[0].events.length + m.inns[1].events.length : 0; u(); const m2 = M(); if(m2 && m2.inns[0].events.length + m2.inns[1].events.length < n) sfx('undo'); }; }
-XACT.sndToggle = () => { prefs.sound = prefs.sound === false; savePrefs(); refreshSheet(); toast(prefs.sound === false ? 'Sound effects off' : 'Sound effects on'); if(prefs.sound !== false) sfx('four'); };
-XACT.fxToggle = () => { prefs.fx = prefs.fx === false; savePrefs(); refreshSheet(); toast(prefs.fx === false ? 'Celebration effects off' : 'Celebration effects on'); if(prefs.fx !== false){ closeSheet(); setTimeout(() => vfx('six'), 150); } };
+XACT.sndToggle = () => { prefs.sound = prefs.sound === false; savePrefs(); refreshSheet(); if(prefs.sound !== false) sfx('four'); };
+XACT.fxToggle = () => { prefs.fx = prefs.fx === false; savePrefs(); refreshSheet(); if(prefs.fx !== false){ closeSheet(); setTimeout(() => vfx('six'), 150); } };
 
 /* Nepali for the new screens (only adds words that are not there yet) */
 { const add = {
@@ -3420,7 +3458,7 @@ XACT.fxToggle = () => { prefs.fx = prefs.fx === false; savePrefs(); refreshSheet
   'Both teams get the same overs, so the target is still their score plus one.':'दुवै टिमले उही ओभर पाउँछन्, त्यसैले लक्ष्य उनीहरूको स्कोरभन्दा एक बढी नै रहन्छ।','This is a simple fair rule, not the official DLS tables.':'यो सजिलो र उचित नियम हो, आधिकारिक DLS तालिका होइन।',
   'This match is finished.':'यो खेल सकियो।','Undo the last ball first if you need to change the overs.':'ओभर बदल्नुपरे पहिले अन्तिम बल फिर्ता गर्नुहोस्।','Undo the last ball first':'पहिले अन्तिम बल फिर्ता गर्नुहोस्',
   'Share update':'अपडेट सेयर','Share score update':'स्कोर अपडेट सेयर गर्नुहोस्','Ready text with the score, batters and last over':'स्कोर, ब्याटर र अन्तिम ओभरसहितको तयार सन्देश','Score update copied':'स्कोर अपडेट कपी भयो','Live score by ANKA':'ANKA मार्फत लाइभ स्कोर','Bowler':'बलर','Start the innings first':'पहिले इनिङ्स सुरु गर्नुहोस्',
-  'Status size':'स्टाटस साइज','Share status poster':'स्टाटस पोस्टर सेयर गर्नुहोस्','Tall 9:16 picture for WhatsApp status or stories':'WhatsApp स्टाटस वा स्टोरीका लागि अग्लो 9:16 तस्बिर','Status poster saved':'स्टाटस पोस्टर सुरक्षित भयो',
+  'Status size':'स्टाटस साइज','Status':'स्टाटस','Full scorecard':'पूरा स्कोरकार्ड','Undo last ball':'अन्तिम बल फिर्ता','Tap for strike':'स्ट्राइक दिन थिच्नुहोस्','Over complete':'ओभर सकियो','Share':'सेयर','Share status poster':'स्टाटस पोस्टर सेयर गर्नुहोस्','Tall 9:16 picture for WhatsApp status or stories':'WhatsApp स्टाटस वा स्टोरीका लागि अग्लो 9:16 तस्बिर','Status poster saved':'स्टाटस पोस्टर सुरक्षित भयो',
   'Show QR code':'QR कोड देखाउनुहोस्','The other phone scans it. No internet or file needed':'अर्को फोनले स्क्यान गर्छ। इन्टरनेट वा फाइल चाहिँदैन','Send by QR':'QR बाट पठाउनुहोस्','Receive by QR':'QR बाट लिनुहोस्','Share without internet':'इन्टरनेट बिना सेयर',
   'This match':'यो खेल','Whole tournament':'पूरा प्रतियोगिता','One code':'एउटा कोड','Pause':'रोक्नुहोस्','Play':'चलाउनुहोस्','All parts in, opening…':'सबै भाग आयो, खोल्दै…','Point the camera at the QR code on the other phone':'अर्को फोनको QR कोडतर्फ क्यामेरा फर्काउनुहोस्',
   'On the other phone open ANKA, go to Matches and tap Receive by QR, then point the camera here.':'अर्को फोनमा ANKA खोल्नुहोस्, खेलहरूमा गएर QR बाट लिनुहोस् थिच्नुहोस्, अनि क्यामेरा यता फर्काउनुहोस्।','The codes change by themselves.':'कोडहरू आफैँ बदलिन्छन्।',
@@ -3443,7 +3481,8 @@ XACT.fxToggle = () => { prefs.fx = prefs.fx === false; savePrefs(); refreshSheet
   }; Object.keys(add).forEach(k => { if(!(k in NE)) NE[k] = add[k]; });
   const rx = [
     [/^(.+) (\d+\/\d+) after ([\d.]+) overs?$/, '$1 $2, $3 ओभरपछि'], [/^Last over: (\d+) runs?(?:, (\d+) wickets?)?$/, (_, r, w) => 'अन्तिम ओभर: ' + r + ' रन' + (w ? ', ' + w + ' विकेट' : '')],
-    [/^Projected score (\d+)$/, 'अनुमानित स्कोर $1'], [/^revised target (\d+)$/, 'परिमार्जित लक्ष्य $1'], [/^(.+) (\d+\/\d+) in ([\d.]+) overs\.$/, '$1 $2, $3 ओभरमा।'],
+    [/^(\d+) left$/, '$1 बाँकी'], [/^Projected score (\d+)$/, 'अनुमानित स्कोर $1'],
+ [/^revised target (\d+)$/, 'परिमार्जित लक्ष्य $1'], [/^(.+) (\d+\/\d+) in ([\d.]+) overs\.$/, '$1 $2, $3 ओभरमा।'],
     [/^(.+) made (\d+) in (\d+) overs\.$/, '$1 ले $3 ओभरमा $2 रन बनाए।'], [/^If (.+) get fewer overs, the target is cut in the same ratio \(average run rate\)\.$/, '$1 ले कम ओभर पाए लक्ष्य पनि उही अनुपातमा घट्छ (औसत रन रेट)।'],
     [/^Overs for (.+)$/, '$1 का ओभर'], [/^from (\d+) overs?$/, '$1 ओभरबाट'], [/^From (\d+) to (\d+)\.$/, '$1 देखि $2 सम्म।'], [/^Target (\d+) from (\d+) overs?$/, 'लक्ष्य $1, $2 ओभरमा'],
     [/^(\d+) overs? a side$/, 'प्रति टिम $1 ओभर'], [/^Back to (\d+) overs? a side$/, 'प्रति टिम $1 ओभरमा फर्कियो'], [/^Choose between (\d+) and (\d+) overs$/, '$1 देखि $2 ओभर छान्नुहोस्'],
@@ -3500,13 +3539,13 @@ document.addEventListener('click', e => {
       else if(arm === 'b' || arm === 'lb'){ o.ex = arm; o.xr = rn; } else { o.ex = 'none'; o.bat = rn; }
       ball(o); break; }
     case 'openSettings': openSheet('settings'); break;
-    case 'toggleRot': m.autoRotate = m.autoRotate === false; commit(); toast(m.autoRotate === false ? 'Manual strike rotation' : 'Automatic strike rotation'); break;
-    case 'rotSet': m.autoRotate = v === '1'; commit(); toast(m.autoRotate === false ? 'Manual strike rotation' : 'Automatic strike rotation'); break;
+    case 'toggleRot': m.autoRotate = m.autoRotate === false; commit(); break;
+    case 'rotSet': m.autoRotate = v === '1'; commit(); break;
     case 'seSave': { const ov = parseInt(sh.ov != null ? sh.ov : m.overs, 10), mb = parseInt(sh.mb != null ? sh.mb : m.maxBowl, 10), bp = parseInt(sh.bpo != null ? sh.bpo : (m.bpo||6), 10);
       if(!(ov >= 1 && ov <= 100) || !(mb >= 1)){ toast('Enter valid overs and bowler limit','bad'); break; }
       if(sh.imx != null || sh.imt != null){ const c = impactCfg(m); m.impact = {max:Math.max(0, Math.min(5, parseInt(sh.imx != null ? sh.imx : c.max, 10) || 0)), timing:(sh.imt || c.timing) === 'any' ? 'any' : 'ipl'}; }
       m.overs = ov; m.maxBowl = mb; if(sh.tn != null) m.tournament = String(sh.tn).trim(); if(!(m.inns[0].events.length || m.inns[1].events.length) && bp >= 1 && bp <= 12) m.bpo = bp;
-      closeSheet(); commit(); toast('Settings saved','ok'); break; }
+      closeSheet(); commit(); break; }
     case 'addPlayer': { const nm = (sh.apn || '').trim(), t = sh.apt || 'A';
       if(!nm){ toast('Type the player name','bad'); break; } if(m.teams[t].players.length >= 30){ toast('Squads can have up to 30 players','bad'); break; }
       if(sh.apr === 'sub'){ (m.teams[t].subs = m.teams[t].subs || []).push({id:uid(), name:nm}); if(!m.impact) m.impact = {max:1, timing:'ipl'}; sh.apn = ''; commit(); toast(nm + ' added as a substitute for ' + m.teams[t].name,'ok'); break; }
@@ -3538,7 +3577,7 @@ document.addEventListener('click', e => {
     case 'impGo': impactGo(); break;
     case 'mview': ui.mview = v; render(); window.scrollTo(0,0); break;
     case 'shareTable': shareText(tableText(), 'Points table copied'); break;
-    case 'voiceToggle': prefs.voice = !prefs.voice; savePrefs(); refreshSheet(); toast(prefs.voice ? 'Voice calls on' : 'Voice calls off'); if(prefs.voice) speak('Voice calls on'); break;
+    case 'voiceToggle': prefs.voice = !prefs.voice; savePrefs(); refreshSheet(); if(prefs.voice) speak('Voice calls on'); break;
     case 'potmOpen': openSheet('potm'); break;
     case 'potmPick': m.potm = el.dataset.id; closeSheet(); commit(); toast('Player of the match updated','ok'); break;
     case 'potmAuto': delete m.potm; closeSheet(); commit(); toast('Using the suggested player'); break;
@@ -3561,8 +3600,8 @@ document.addEventListener('click', e => {
     case 'sendAll': sendAll(); break;
     case 'lang': setLang(isNe() ? 'en' : 'ne'); break;
     case 'theme': setTheme(isDark() ? 'light' : 'dark'); break;
-    case 'vibToggle': prefs.haptic = prefs.haptic === false; savePrefs(); refreshSheet(); toast(prefs.haptic === false ? 'Vibration off' : 'Vibration on'); vib([25,45,25]); break;
-    case 'wagonToggle': prefs.wagon = !prefs.wagon; savePrefs(); refreshSheet(); toast(prefs.wagon ? 'Shot map on' : 'Shot map off'); break;
+    case 'vibToggle': prefs.haptic = prefs.haptic === false; savePrefs(); refreshSheet(); vib([25,45,25]); break;
+    case 'wagonToggle': prefs.wagon = !prefs.wagon; savePrefs(); refreshSheet(); break;
     case 'wgTap': wagonTap(e, el); break;
     case 'wgSkip': wagonAfter(); break;
     case 'swPick': pickSwatch(el.dataset.t, el.dataset.c); break;
