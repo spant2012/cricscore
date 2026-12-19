@@ -17,6 +17,12 @@ ANKA (अङ्क, Nepali for "score") is an offline cricket scorer for your ph
 - Fixtures maker with group tables, semis and final
 - Send a match, tournament or full backup to another phone as a file
 - English and नेपाली (Nepali) switch
+- Vibration on every tap (can be turned off)
+- Smooth motion: the score counts up, and wickets, fours and sixes flash
+- Swipe left on the keypad to undo, swipe up for extras
+- Optional shot map showing where each run was scored
+- Team colours and initials badges
+- Quick start: a new match from fixtures or "Same teams again" in 3 taps
 - Dark glass look in Balmiki blue and orange, with a light theme switch for bright sun
 - Fifty and hundred alerts, plus spoken calls
 

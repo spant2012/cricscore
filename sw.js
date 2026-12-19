@@ -1,5 +1,5 @@
 // ANKA offline cache. Bump VERSION whenever index.html or the icons change.
-const VERSION = 'anka-v11';
+const VERSION = 'anka-v12';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 // Save every file the app needs on first visit, so it opens with no internet.
