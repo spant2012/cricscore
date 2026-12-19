@@ -1,6 +1,6 @@
-# CricScore
+# ANKA - Cricket Scorer App
 
-CricScore is an offline cricket scorer for your phone. The umpire or scorer taps runs, extras and wickets on a large keypad, and the app keeps the live scoreboard, full scorecard and ball-by-ball log. It works without internet once opened, and your matches are saved on the phone.
+ANKA (अङ्क, Nepali for "score") is an offline cricket scorer for your phone. The umpire or scorer taps runs, extras and wickets on a large keypad, and the app keeps the live scoreboard, full scorecard and ball-by-ball log. It works without internet once opened, and your matches are saved on the phone.
 
 **Open it:** https://spant2012.github.io/cricscore/
 
@@ -21,7 +21,7 @@ CricScore is an offline cricket scorer for your phone. The umpire or scorer taps
 
 1. Open https://spant2012.github.io/cricscore/ in Chrome.
 2. Tap the **⋮** menu, then **Add to Home screen** (or **Install app**).
-3. Open CricScore from the home screen icon. After the first visit it works offline.
+3. Open ANKA from the home screen icon. After the first visit it works offline.
 
 You can also download `index.html` and open it straight from the phone's files.
 

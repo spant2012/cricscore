@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CricScore</title>
-<meta name="claude:search" content="An offline cricket match scorer for a phone. The umpire taps runs, extras and wickets on a large keypad and the app keeps a live scoreboard, scorecard, charts and ball-by-ball log, with PDF export, a result poster, a big-screen scoreboard and a tournament points table with leaders. Light design in navy blue and orange. Similar to a cricket scoring app or digital scorebook.">
-<meta name="description" content="Offline cricket match scorer with live scorecard, ball-by-ball log and shareable scorecard image.">
+<title>ANKA - Cricket Scorer App</title>
+<meta name="claude:search" content="ANKA, an offline cricket and box cricket match scorer for a phone. The umpire taps runs, extras and wickets on a large keypad and the app keeps a live scoreboard, scorecard, charts and ball-by-ball log, with PDF export, a result poster, a big-screen scoreboard and a tournament points table with leaders. Light design in navy blue and orange. Similar to a cricket scoring app or digital scorebook.">
+<meta name="description" content="ANKA (अङ्क, Nepali for score): offline cricket match scorer with live scorecard, ball-by-ball log and shareable scorecard image.">
 <meta name="theme-color" content="#F0F2F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="CricScore">
+<meta name="apple-mobile-web-app-title" content="ANKA">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%2315306F%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2217%22%20fill%3D%22%23B8283A%22/%3E%3Cpath%20d%3D%22M22%2020c5%207%205%2017%200%2024M42%2020c-5%207-5%2017%200%2024%22%20fill%3D%22none%22%20stroke%3D%22%23F4F6FB%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%222.2%203.2%22/%3E%3C/svg%3E">
@@ -449,6 +449,7 @@ table.pt{font-size:13.5px}
 .tabs button.on svg{color:var(--brass)}
 .need{background:linear-gradient(90deg,var(--brassL),#F6C987)}
 .chip.on,.ovchips button.on{background:var(--plate);border-color:var(--pav2)}
+.brand b .dv{font-family:'Noto Sans Devanagari','Mukta',sans-serif;font-stretch:100%;font-size:15px;font-weight:600;letter-spacing:0;color:var(--brass);margin-left:7px;vertical-align:2px}
 </style>
 </head>
 <body>
@@ -958,7 +959,7 @@ function chip(b){
 }
 
 function topBar(m){
-  return `<header class="top"><div class="brand"><div class="mark">${IC.stumps}</div><div><b>CricScore</b><small>${m ? esc(m.title) + (m.venue ? ', ' + esc(m.venue) : '') : 'Match scorer'}</small></div></div>
+  return `<header class="top"><div class="brand"><div class="mark">${IC.stumps}</div><div><b>ANKA<span class="dv" lang="ne">अङ्क</span></b><small>${m ? esc(m.title) + (m.venue ? ', ' + esc(m.venue) : '') : 'Cricket scorer app'}</small></div></div>
   <div class="sync"><i></i>${m ? 'Saved' : 'Offline ready'}</div></header>`;
 }
 
@@ -1177,9 +1178,9 @@ function drawCard(ctx, m, S, W, dry, o){
   let y = 0; const gold = '#9C5A12', INK = '#15306F', TXT = '#141C33', MUT = '#545E78', DIM = '#8A93A8';
   const T = (t,x,yy,font,col,al) => { if(dry) return; ctx.font = font; ctx.fillStyle = col; ctx.textAlign = al||'left'; ctx.fillText(t,x,yy); };
   const cut = (t,n) => t.length > n ? t.slice(0,n-1)+'…' : t;
-  if(o.compact){ y = 70; T(cut(m.title,40), pad, y, '700 28px '+SANS, INK); T('CricScore', W-pad, y, '800 20px '+SANS, gold, 'right'); y += 10; }
+  if(o.compact){ y = 70; T(cut(m.title,40), pad, y, '700 28px '+SANS, INK); T('ANKA', W-pad, y, '800 20px '+SANS, gold, 'right'); y += 10; }
   else {
-  y = 100; T('CricScore', W/2, y, '800 24px '+SANS, gold, 'center');
+  y = 100; T('ANKA', W/2, y, '800 24px '+SANS, gold, 'center');
   y += 62; T(cut(m.title,34), W/2, y, '700 48px '+SERIF, INK, 'center');
   y += 40; T(cut((m.venue ? m.venue + ',  ' : '') + m.overs + ' overs,  ' + new Date(m.updatedAt).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}), 60), W/2, y, '500 22px '+SANS, MUT, 'center');
   y += 34;
@@ -1204,7 +1205,7 @@ function drawCard(ctx, m, S, W, dry, o){
   });
   if(!o.compact && impactLines(m).length){ y += 40; if(!dry){ ctx.fillStyle = 'rgba(20,40,90,.16)'; ctx.fillRect(pad, y-26, W-pad*2, 1); }
     y += 14; T('Impact players', pad, y, '600 19px '+SANS, gold); impactLines(m).forEach(l => { y += 38; T(cut(l.team,22), pad, y, '700 21px '+SANS, TXT); T(cut(l.text + ', ' + l.when, 44), W-pad, y, '500 20px '+SANS, MUT, 'right'); }); }
-  y += 70; T('Scored with CricScore', W/2, y, '500 17px '+SANS, DIM, 'center');
+  y += 70; T('Scored with ANKA', W/2, y, '500 17px '+SANS, DIM, 'center');
   return y + 56;
 }
 async function giveFile(blob, name){
@@ -1238,7 +1239,7 @@ async function shareImage(){
 async function exportJson(){
   closeSheet(); const m = M(); if(!m) return;
   const blob = new Blob([JSON.stringify(m,null,2)], {type:'application/json'});
-  if(await giveFile(blob, 'cricscore_' + m.title.replace(/[^a-z0-9]+/gi,'_').toLowerCase() + '.json') === 'saved') toast('Backup downloaded','ok');
+  if(await giveFile(blob, 'anka_' + m.title.replace(/[^a-z0-9]+/gi,'_').toLowerCase() + '.json') === 'saved') toast('Backup downloaded','ok');
 }
 
 /* =============================================================
@@ -1351,7 +1352,7 @@ function summaryText(m){
   const pmT = potm(m, S); if(pmT) out.push(`Player of the match: ${pmT.name}${potmLine(pmT) ? ' (' + potmLine(pmT) + ')' : ''}`);
   if(tourOf(m)) out.splice(1, 0, tourOf(m));
   impactLines(m).forEach(l => out.push(`Impact player (${l.team}): ${l.text}`));
-  out.push('Scored with CricScore');
+  out.push('Scored with ANKA');
   return out.join('\n');
 }
 async function shareSummary(){
@@ -1383,7 +1384,7 @@ function makePoster(){
   for(let i = 0; i < W; i += 120){ x.fillStyle = (i/120) % 2 ? 'rgba(255,255,255,.022)' : 'rgba(0,0,0,.035)'; x.fillRect(i, 0, 120, H); }
   x.strokeStyle = 'rgba(242,182,97,.45)'; x.lineWidth = 2; x.strokeRect(36, 36, W-72, H-72);
   x.fillStyle = COL.brassL; x.fillRect(P, 92, 64, 5);
-  T('CricScore', P, 150, '800 30px ' + F, COL.brassL);
+  T('ANKA', P, 150, '800 30px ' + F, COL.brassL); x.font = '800 30px ' + F; T('अङ्क', P + x.measureText('ANKA').width + 14, 150, '600 26px "Noto Sans Devanagari",sans-serif', 'rgba(242,182,97,.75)');
   T(new Date(m.updatedAt).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'}), W-P, 150, '500 26px ' + F, 'rgba(244,246,251,.6)', 'right');
   T(cut(m.title, 34), P, 222, '700 46px ' + F, COL.chalk);
   if(m.venue) T(cut(m.venue, 48), P, 268, '500 28px ' + F, 'rgba(244,246,251,.6)');
@@ -1410,7 +1411,7 @@ function makePoster(){
   cols.forEach(([lab, v], k) => { const cx = P + k*(W-2*P)/2;
     T(lab, cx, y, '500 26px ' + F, 'rgba(244,246,251,.6)');
     if(v){ T(cut(v[0], 18), cx, y + 46, '700 36px ' + F, COL.chalk); T(v[1], cx, y + 92, '700 40px ' + F, COL.brassL, 'left', 'condensed'); } });
-  T('Scored with CricScore', W/2, H - 60, '500 22px ' + F, 'rgba(244,246,251,.5)', 'center');
+  T('Scored with ANKA', W/2, H - 60, '500 22px ' + F, 'rgba(244,246,251,.5)', 'center');
   return c;
 }
 async function sharePoster(){
@@ -1431,7 +1432,7 @@ function buildPdf(pages, title){
   const n = pages.length, size = 4 + n*3;
   obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
   obj(2, [`<< /Type /Pages /Kids [${pages.map((_,k) => (4 + k*3) + ' 0 R').join(' ')}] /Count ${n} >>`]);
-  obj(3, [`<< /Title (${String(title||'Scorecard').replace(/[^\x20-\x7E]/g,'').replace(/[\\()]/g,'\\$&')}) /Producer (CricScore) >>`]);
+  obj(3, [`<< /Title (${String(title||'Scorecard').replace(/[^\x20-\x7E]/g,'').replace(/[\\()]/g,'\\$&')}) /Producer (ANKA) >>`]);
   pages.forEach((p, k) => { const id = 4 + k*3;
     let w = PW - 2*MG, h = p.h * w / p.w; if(h > PH - 2*MG){ h = PH - 2*MG; w = p.w * h / p.h; }
     const cs = `q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${((PW-w)/2).toFixed(2)} ${(PH-MG-h).toFixed(2)} cm /Im0 Do Q`;
@@ -1588,7 +1589,7 @@ function leadersView(){
 }
 function tableText(){
   const names = tournamentNames(); if(!names.length) return ''; const t = currentTour(names), pt = pointsTable(t);
-  return [t + ' points table', ...pt.list.map((r,i) => `${i+1}. ${r.team}  P${r.p} W${r.w} L${r.l}${r.t ? ' T'+r.t : ''}  ${r.pts} pts  NRR ${nrrText(r.nrr).replace('−','-')}`), 'Scored with CricScore'].join('\n');
+  return [t + ' points table', ...pt.list.map((r,i) => `${i+1}. ${r.team}  P${r.p} W${r.w} L${r.l}${r.t ? ' T'+r.t : ''}  ${r.pts} pts  NRR ${nrrText(r.nrr).replace('−','-')}`), 'Scored with ANKA'].join('\n');
 }
 async function shareText(t, okMsg){
   closeSheet();
@@ -1803,7 +1804,7 @@ document.addEventListener('change', e => {
   if(el.id === 'imp'){ const f = el.files && el.files[0]; if(!f) return;
     f.text().then(t => { try { const x = JSON.parse(t); if(!x || x.v !== 2 || !x.inns || !x.teams) throw 0; x.id = x.id || uid();
       if(db.matches[x.id]) x.id = uid(); db.matches[x.id] = x; db.active = x.id; ui.tab = 'score'; commit(); toast('Match imported','ok'); }
-      catch(_){ toast('That file is not a valid CricScore match','bad'); } el.value = ''; }); }
+      catch(_){ toast('That file is not a valid ANKA match','bad'); } el.value = ''; }); }
 });
 document.addEventListener('keydown', e => {
   if(ui.big && e.key === 'Escape'){ closeBig(); return; }
