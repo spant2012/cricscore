@@ -1054,6 +1054,68 @@ table.ovt{width:100%;border-collapse:separate;border-spacing:0 4px}
 .ov-wait p b{color:var(--acc2)}
 @media(prefers-reduced-motion:reduce){#ovl *{animation:none!important;transition-duration:.01s!important}}
 
+/* ---------- micro-interactions ---------- */
+#ovl{--spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.2,.9,.2,1)}
+.ov-card{transition:opacity .4s,transform .75s var(--out),clip-path .6s var(--out),filter .6s}
+.ov-card.from-r{opacity:0;clip-path:inset(0 0 0 0);transform:perspective(1800px) translateX(560px) rotateY(-26deg) scale(.8);filter:blur(10px)}
+.ov-card.leave{opacity:0;clip-path:inset(0 0 0 0);transform:perspective(1800px) translateX(-560px) rotateY(26deg) scale(.8);filter:blur(10px);transition:opacity .55s,transform .7s var(--out),filter .55s}
+.ov-card.on{filter:none}
+.cf-dots{position:relative;display:flex;justify-content:center;gap:14px;height:16px;margin-top:16px}
+.cf-dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.cf-dots b{position:absolute;top:-3px;height:16px;width:34px;border-radius:8px;background:var(--accg);box-shadow:0 2px 10px rgba(243,147,30,.6);transition:left .7s var(--spring)}
+/* rows fan in like a deck of cards */
+@keyframes ovRow{from{opacity:0;transform:translateY(26px) rotate(-1.2deg) scale(.97)}to{opacity:1;transform:none}}
+.ov-card.enter .ovt tbody tr,.ov-card.enter .cd-row,.ov-card.enter .prs p,.ov-card.enter .ph-r,.ov-card.enter .lu ol li,.ov-card.enter .tv .side,.ov-card.enter .potm,.ov-card.enter .cd-line{animation:ovRow .62s var(--spring) both;animation-delay:calc(.18s + var(--i,0) * 55ms)}
+.ov-card.enter .tv .side:last-child{animation-name:ovSideR}.ov-card.enter .tv .side:first-child{animation-name:ovSideL}
+@keyframes ovSideL{from{opacity:0;transform:translateX(-120px)}to{opacity:1;transform:none}}
+@keyframes ovSideR{from{opacity:0;transform:translateX(120px)}to{opacity:1;transform:none}}
+.ov-card.enter .tv .vs{animation:ovPopIn .6s .55s var(--spring) both}
+@keyframes ovPopIn{from{opacity:0;transform:scale(.2) rotate(-30deg)}to{opacity:1;transform:none}}
+/* bars grow, lines draw */
+@keyframes ovGrow{from{transform:scaleX(0)}to{transform:none}}
+.ov-card.enter .ph-r .bar i,.ov-card.enter .psplit i{transform-origin:left center;animation:ovGrow .9s var(--out) both;animation-delay:calc(.35s + var(--i,0) * 55ms)}
+.ov-card.enter svg rect.gb{transform-box:fill-box;transform-origin:50% 100%;animation:ovBarUp .7s var(--spring) both;animation-delay:calc(.25s + var(--i,0) * 35ms)}
+@keyframes ovBarUp{from{transform:scaleY(0)}to{transform:none}}
+.ov-card.enter svg .dl{stroke-dasharray:1;stroke-dashoffset:1;animation:ovDraw 1.5s .3s var(--out) forwards}
+.ov-card.enter svg line.dl{animation-duration:.7s;animation-delay:calc(.3s + var(--i,0) * 40ms)}
+@keyframes ovDraw{to{stroke-dashoffset:0}}
+.ov-card.enter svg circle,.ov-card.enter svg text,.ov-card.enter svg polygon{animation:ovFade .5s 1.1s both}
+@keyframes ovFade{from{opacity:0}to{opacity:1}}
+/* marker highlight sweeps across key lines */
+.hl{background:linear-gradient(transparent 60%,rgba(243,147,30,.5) 60%) no-repeat 0 0/100% 100%;padding:0 8px}
+.ov-card.enter .hl{animation:ovMark 1s .75s var(--out) both}
+@keyframes ovMark{from{background-size:0% 100%}to{background-size:100% 100%}}
+/* header light passes over the title like a moving lamp */
+.cd-h .tt b{background:linear-gradient(100deg,#fff 0 40%,#FFE2B0 50%,#fff 60% 100%) no-repeat 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.ov-card.enter .cd-h .tt b{animation:ovLamp 1.6s .4s ease-in-out both}
+@keyframes ovLamp{from{background-position:100% 0}to{background-position:0 0}}
+.ov-card.enter .cd-h .tt small{animation:ovPill .55s .15s var(--spring) both}
+@keyframes ovPill{from{opacity:0;transform:translateX(-30px) scaleX(.4);transform-origin:left}to{opacity:1;transform:none}}
+.ov-card.enter .cd-h .rt{animation:ovSideR .7s .2s var(--spring) both}
+.ov-card.enter .cd-h .lt .bdg{animation:ovPopIn .6s .3s var(--spring) both}
+/* scorebug */
+.sb:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.16) 50%,transparent 58%) no-repeat;background-size:260% 100%;background-position:160% 0;animation:ovGlint 11s 2s ease-in-out infinite}
+@keyframes ovGlint{0%{background-position:160% 0}14%,100%{background-position:-60% 0}}
+.sb.flash:after{animation:ovFlash .9s ease-out}
+@keyframes ovFlash{from{background-position:160% 0;opacity:1}to{background-position:-60% 0;opacity:1}}
+.sb>.sb-fx{position:absolute;left:190px;top:0;width:280px;height:100%;pointer-events:none;z-index:7;display:block;margin:0;padding:0;background:none;clip-path:none}
+.rip{position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:5px solid var(--rc,#F3931E);opacity:0;animation:ovRip 1.3s var(--out) forwards}
+.rip+.rip{animation-delay:.18s}.rip+.rip+.rip{animation-delay:.36s}
+@keyframes ovRip{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(4.2)}}
+.sb.shake{animation:ovShake .5s}
+@keyframes ovShake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.sb-in.tick>*{animation:ovTick .55s var(--spring) both}
+.sb-in.tick>b{animation-delay:.06s}.sb-in.tick>em{animation-delay:.12s}
+@keyframes ovTick{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.sb-bt p.on .mk{animation:ovMk .45s var(--spring)}
+@keyframes ovMk{from{transform:translateX(-14px) scale(.3);opacity:0}to{transform:none;opacity:1}}
+.ov-bug.enter .sb>div{animation:ovSeg .7s var(--spring) both;animation-delay:calc(var(--i,0) * 70ms)}
+@keyframes ovSeg{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+/* pop-ups: name panel springs in after the word */
+.pop.on .pt{animation:ovPt .6s .15s var(--spring) both}
+@keyframes ovPt{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:none}}
+.pop.on .pt b{animation:ovTick .5s .3s var(--spring) both}.pop.on .pt small{animation:ovTick .5s .38s var(--spring) both}
+
 /* scoring app: OBS sheet */
 .obs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .obs-grid .chip{min-height:48px;padding:0 8px;font-size:13.5px}
@@ -4522,7 +4584,7 @@ try { window.matchMedia('(min-width:900px)').addEventListener('change', () => re
 const OVP = new URLSearchParams((location.search.replace(/^\?/, '') + '&' + location.hash.replace(/^#/, '')).replace(/#/g, '&'));
 const OVL = OVP.has('overlay');
 const OVKEY = 'anka.ovl', OVMIR = 'anka.ovl.mirror';
-const OVC_DEF = {bug:true, card:null, inn:null, pops:true, v:0};
+const OVC_DEF = {bug:true, card:null, inn:null, pops:true, auto:false, v:0};
 let OVC = Object.assign({}, OVC_DEF);
 try { const c = JSON.parse(localStorage.getItem(OVKEY)); if(c && typeof c === 'object') OVC = Object.assign({}, OVC_DEF, c); } catch(e){}
 const OV_CARDS = [['board','Scoreboard','1'],['bat','Batting card','2'],['bowl','Bowling card','3'],['part','Partnership','4'],['table','Points table','5'],['lineup','Line-ups','6'],['toss','Toss','7'],['result','Result','8'],
@@ -4771,7 +4833,7 @@ function ovCard(key, m, S){
     const st = ovStatus(m, S), tp = topPerformers(m, S);
     const perf = `<div class="cd-cols" style="margin-top:14px"><div><div class="cd-sub">Top batters</div><div class="prs">${tp.bats.slice(0,3).map(b => `<p><span>${esc(b.name)}<small>${esc(b.team)}</small></span><b>${b.r}${b.no ? '*' : ''}<small>${b.b}</small></b></p>`).join('') || '<p class="mut">None yet</p>'}</div></div>
       <div><div class="cd-sub">Top bowlers</div><div class="prs">${tp.bowls.slice(0,3).map(b => `<p><span>${esc(b.name)}<small>${esc(b.team)}</small></span><b>${b.w}-${b.r}<small>${oversText(b.balls)}</small></b></p>`).join('') || '<p class="mut">None yet</p>'}</div></div></div>`;
-    return glass(cdHead(ovT(m, m.inns[0].bat), 'Scoreboard', ovTitle(m), null) + `<div class="cd-b">${row(0)}${row(1)}<div class="cd-line">${st.k === 'done' ? esc(st.text) : st.text}</div>${perf}</div>`);
+    return glass(cdHead(ovT(m, m.inns[0].bat), 'Scoreboard', ovTitle(m), null) + `<div class="cd-b">${row(0)}${row(1)}<div class="cd-line"><span class="hl">${st.k === 'done' ? esc(st.text) : st.text}</span></div>${perf}</div>`);
   }
   if(key === 'bat'){
     const rows = d.batters.map(b => { const atC = (b.id === d.s || b.id === d.n) && !b.out && S.phase === 'live' && i === m.cur;
@@ -4821,7 +4883,7 @@ function ovCard(key, m, S){
     const sub = [m.venue, matchDate(m).toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'}), plural(m.overs, 'over') + ' a side'].filter(Boolean).join(' · ');
     const pm = key === 'result' && S.phase === 'done' ? potm(m, S) : null;
     return glass(cdHead(w ? ovT(m, w) : A, key === 'toss' ? 'The toss' : 'Result', ovTitle(m), null) + `<div class="cd-b"><div class="tv">${sideH('A', A)}<div class="vs">v</div>${sideH('B', Bt)}</div>
-      <div class="big-line">${line}</div><div class="big-sub">${esc(sub)}</div>${pm ? `<div class="potm"><small>PLAYER OF THE MATCH</small><b>${esc(pm.name)}</b><span style="color:rgba(255,255,255,.7)">${esc(potmLine(pm))}</span></div>` : ''}</div>`);
+      <div class="big-line"><span class="hl">${line}</span></div><div class="big-sub">${esc(sub)}</div>${pm ? `<div class="potm"><small>PLAYER OF THE MATCH</small><b>${esc(pm.name)}</b><span style="color:rgba(255,255,255,.7)">${esc(potmLine(pm))}</span></div>` : ''}</div>`);
   }
   /* charts */
   const show = [0,1].filter(k => m.inns[k].openers && S.d[k].overs.length), cols = ovInnCols(m).map(ovSafeCol);
@@ -4865,7 +4927,7 @@ function ovWorm(m, S, cols){
   let g = ovAxes(W, H, L, R, Tp, B, n, top, step, every, X, Y);
   if(m.inns[1].openers && S.target) g += `<line x1="${L}" x2="${W - R}" y1="${Y(S.target)}" y2="${Y(S.target)}" stroke="rgba(246,196,110,.6)" stroke-width="2" stroke-dasharray="10 8"/><text x="${W - R}" y="${Y(S.target) - 10}" text-anchor="end" font-size="20" fill="#F6C46E">Target ${S.target}</text>`;
   pts.forEach(s => { const P = s.p.map(([a, b]) => X(a).toFixed(1) + ',' + Y(b).toFixed(1)).join(' ');
-    g += `<polygon points="${X(0)},${Y(0)} ${P} ${X(s.p[s.p.length - 1][0]).toFixed(1)},${Y(0)}" fill="${hexA(cols[s.k], .12)}"/><polyline points="${P}" fill="none" stroke="${cols[s.k]}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    g += `<polygon points="${X(0)},${Y(0)} ${P} ${X(s.p[s.p.length - 1][0]).toFixed(1)},${Y(0)}" fill="${hexA(cols[s.k], .12)}"/><polyline class="dl" pathLength="1" points="${P}" fill="none" stroke="${cols[s.k]}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
     s.w.forEach(([a, b]) => { g += `<circle cx="${X(a).toFixed(1)}" cy="${Y(b).toFixed(1)}" r="10" fill="#F0465A" stroke="#0A0E1E" stroke-width="3"/>`; });
     const e = s.p[s.p.length - 1], edge = X(e[0]) > W - 90; g += `<text x="${(X(e[0]) + (edge ? -16 : 14)).toFixed(1)}" y="${(Y(e[1]) + (edge ? 34 : 8)).toFixed(1)}" text-anchor="${edge ? 'end' : 'start'}" font-size="26" font-weight="800" fill="${cols[s.k]}">${e[1]}</text>`; });
   return svgWrap(W, H, g, 'Run race');
@@ -4877,7 +4939,7 @@ function ovManhattan(m, S, cols){
   const pw = W - L - R, slot = pw / n, gap = Math.min(14, slot * .22), bw = (slot - gap) / show.length, Y = v => Tp + (H - Tp - B) - v / top * (H - Tp - B), X = v => L + (v - .5) * slot;
   let g = ovAxes(W, H, L, R, Tp, B, n, top, step, n <= 12 ? 1 : n <= 25 ? 5 : 10, X, Y);
   ser.forEach((arr, s) => arr.forEach((x, j) => { if(!x) return; const bx = L + j * slot + gap / 2 + s * bw, h = Math.max(x.runs ? 3 : 0, x.runs / top * (H - Tp - B));
-    g += `<rect x="${bx.toFixed(1)}" y="${(Y(0) - h).toFixed(1)}" width="${Math.max(2, bw - 3).toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(6, bw / 4).toFixed(1)}" fill="${cols[show[s]]}"/>`;
+    g += `<rect class="gb" x="${bx.toFixed(1)}" y="${(Y(0) - h).toFixed(1)}" width="${Math.max(2, bw - 3).toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(6, bw / 4).toFixed(1)}" fill="${cols[show[s]]}"/>`;
     if(bw > 26 && x.runs) g += `<text x="${(bx + bw / 2 - 1.5).toFixed(1)}" y="${(Y(0) - h - 10).toFixed(1)}" text-anchor="middle" font-size="19" fill="rgba(255,255,255,.75)">${x.runs}</text>`;
     for(let w = 0; w < x.wk; w++) g += `<circle cx="${(bx + bw / 2 - 1.5).toFixed(1)}" cy="${(Y(0) - h - (bw > 26 && x.runs ? 40 : 14) - w * 22).toFixed(1)}" r="${Math.min(9, bw / 2.4).toFixed(1)}" fill="#F0465A"/>`; }));
   return svgWrap(W, H, g, 'Runs per over');
@@ -4890,8 +4952,8 @@ function ovRateChart(m, S, k, cols){
   const mx = Math.max(8, ...d.overs.map(o => o.runs), ...crr.map(p => p[1]), ...rrr.map(p => Math.min(36, p[1]))), step = niceStep(mx), top = Math.ceil(mx / step) * step;
   const slot = (W - L - R) / n, X = v => L + v * slot, Y = v => Tp + (H - Tp - B) - Math.min(v, top) / top * (H - Tp - B);
   let g = ovAxes(W, H, L, R, Tp, B, n, top, step, n <= 12 ? 1 : n <= 25 ? 5 : 10, v => L + (v - .5) * slot, Y);
-  d.overs.forEach(o => { const h = o.runs / top * (H - Tp - B), bw = slot * .62; g += `<rect x="${(L + o.no * slot + (slot - bw) / 2).toFixed(1)}" y="${(Y(0) - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="5" fill="${hexA(cols[k], .55)}"/>`; });
-  const line = (P, col, w, dash) => P.length ? `<polyline points="${P.map(([a, b]) => X(a).toFixed(1) + ',' + Y(b).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" ${dash ? 'stroke-dasharray="12 8"' : ''} stroke-linejoin="round" stroke-linecap="round"/>` + `<circle cx="${X(P[P.length - 1][0]).toFixed(1)}" cy="${Y(P[P.length - 1][1]).toFixed(1)}" r="8" fill="${col}"/><text x="${(X(P[P.length - 1][0]) - 12).toFixed(1)}" y="${(Y(P[P.length - 1][1]) - 16).toFixed(1)}" text-anchor="end" font-size="24" font-weight="800" fill="${col}">${P[P.length - 1][1].toFixed(2)}</text>` : '';
+  d.overs.forEach(o => { const h = o.runs / top * (H - Tp - B), bw = slot * .62; g += `<rect class="gb" x="${(L + o.no * slot + (slot - bw) / 2).toFixed(1)}" y="${(Y(0) - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="5" fill="${hexA(cols[k], .55)}"/>`; });
+  const line = (P, col, w, dash) => P.length ? `<polyline ${dash ? '' : 'class="dl" pathLength="1"'} points="${P.map(([a, b]) => X(a).toFixed(1) + ',' + Y(b).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" ${dash ? 'stroke-dasharray="12 8"' : ''} stroke-linejoin="round" stroke-linecap="round"/>` + `<circle cx="${X(P[P.length - 1][0]).toFixed(1)}" cy="${Y(P[P.length - 1][1]).toFixed(1)}" r="8" fill="${col}"/><text x="${(X(P[P.length - 1][0]) - 12).toFixed(1)}" y="${(Y(P[P.length - 1][1]) - 16).toFixed(1)}" text-anchor="end" font-size="24" font-weight="800" fill="${col}">${P[P.length - 1][1].toFixed(2)}</text>` : '';
   g += line(crr, '#fff', 5) + line(rrr, '#F0465A', 5, true);
   return svgWrap(W, H, g, k === 1 ? 'Required rate' : 'Run rate');
 }
@@ -4937,16 +4999,57 @@ function ovRender(){
   wait.classList.remove('on');
   const S = sum(m); ovDiff(m, S);
   const bk = JSON.stringify([m.id, m.updatedAt, m.cur, S.phase, OVC.bug]);
-  if(bk !== OV.bugKey){ const prev = OV.bugKey && JSON.parse(OV.bugKey), oldRuns = (bug.querySelector('.sb-sc .r') || {}).firstChild; const was = oldRuns ? oldRuns.nodeValue : null;
-    OV.bugKey = bk; bug.innerHTML = ovBug(m, S); bug.classList.toggle('off', OVC.bug === false);
-    const sc = bug.querySelector('.sb-sc .r'); if(sc && was != null && prev && prev[0] === m.id && sc.firstChild.nodeValue !== was) sc.classList.add('bump'); }
-  const want = OVC.card, html = want ? ovCard(want, m, S) : '', key = want ? want + '|' + bk + '|' + OVC.inn : '';
+  if(bk !== OV.bugKey){ const prev = OV.bugKey && JSON.parse(OV.bugKey), oldInfo = (bug.querySelector('.sb-in') || {}).textContent, first = !bug.querySelector('.sb'), wasOff = bug.classList.contains('off');
+    OV.bugKey = bk; bug.innerHTML = ovBug(m, S) + '<div class="sb-fx"></div>'; bug.classList.toggle('off', OVC.bug === false);
+    const sb = bug.querySelector('.sb'); bug.querySelector('.sb').appendChild(bug.querySelector('.sb-fx'));
+    sb.querySelectorAll(':scope>div:not(.sb-fx)').forEach((el, k) => el.style.setProperty('--i', k));
+    if((first || wasOff) && OVC.bug !== false){ bug.classList.remove('enter'); void bug.offsetWidth; bug.classList.add('enter'); setTimeout(() => bug.classList.remove('enter'), 1400); }
+    const i = S.phase === 'break' ? 0 : m.cur, d = S.d[i], lb = OV.lastBug, same = lb && prev && prev[0] === m.id && lb.i === i;
+    if(same && !reduceMotion()){
+      const r = sb.querySelector('.sb-sc .r'); if(r && d.runs > lb.runs && d.runs - lb.runs <= 12) ovRoll(r.firstChild, lb.runs, d.runs);
+      if(d.wkts > lb.wkts) ovRipple(sb, '#FF3B4E', true);
+      else if(d.runs - lb.runs >= 6) ovRipple(sb, '#4C8DFF');
+      else if(d.runs - lb.runs >= 4) ovRipple(sb, '#F3931E');
+      const inf = sb.querySelector('.sb-in'); if(inf && oldInfo && inf.textContent !== oldInfo) inf.classList.add('tick'); }
+    OV.lastBug = {i, runs:d.runs, wkts:d.wkts}; }
+  ovAutoTick(m, S, false);
+  const want = OVC.auto ? OV.autoCard : OVC.card, html = want ? ovCard(want, m, S) + ovDots(want) : '', key = want ? want + '|' + bk + '|' + OVC.inn : '';
   if(!want){ if(card.classList.contains('on')){ card.classList.remove('on'); } OV.cardKey = ''; }
   else if(key !== OV.cardKey){ const same = OV.cardKey.split('|')[0] === want; OV.cardKey = key;
-    if(same && card.classList.contains('on')) card.innerHTML = html;
-    else { const swap = () => { card.innerHTML = html; card.classList.toggle('tall', ['lineup','bat'].includes(want)); void card.offsetWidth; card.classList.add('on'); };
-      if(card.classList.contains('on')){ card.classList.remove('on'); setTimeout(swap, 300); } else swap(); } }
+    if(same && card.classList.contains('on')){ card.innerHTML = html; ovDotsSlide(card, false); }
+    else ovShowCard(html, want); }
 }
+function ovShowCard(html, want){
+  const old = $('#ovcard'), el = document.createElement('div'), swap = old && old.classList.contains('on');
+  el.className = 'ov-card' + (['lineup','bat'].includes(want) ? ' tall' : '') + (swap ? ' from-r' : ''); el.innerHTML = html;
+  if(old){ old.id = ''; if(swap){ old.classList.remove('on', 'enter'); old.classList.add('leave'); setTimeout(() => old.remove(), 800); } else old.remove(); }
+  el.id = 'ovcard'; $('#ovs').insertBefore(el, $('#ovpop')); void el.offsetWidth;
+  el.classList.remove('from-r'); el.classList.add('on'); ovAnimIn(el); ovDotsSlide(el, true);
+}
+function ovAnimIn(el){
+  if(reduceMotion()) return;
+  ['.ovt tbody tr', '.cd-row', '.prs p', '.ph-r', '.lu ol li', '.tv .side', '.ph-r .bar i', 'svg rect.gb'].forEach(q => el.querySelectorAll(q).forEach((x, k) => x.style.setProperty('--i', k)));
+  el.querySelectorAll('.ov-wg svg line').forEach((x, k) => { x.setAttribute('pathLength', '1'); x.classList.add('dl'); x.style.setProperty('--i', k); });
+  el.classList.add('enter'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('enter'), 2600);
+  el.querySelectorAll('.cd-h .rt b, .cd-row .sc, .pbig .mid b, .ovt td.hi, .prs p b, .ph-r .bar em').forEach((x, k) => { const t = x.firstChild; if(t && t.nodeType === 3 && /^\d+/.test(t.nodeValue)) setTimeout(() => ovRoll(t, 0, parseInt(t.nodeValue, 10), 900), 200 + k * 40); });
+}
+function ovRoll(node, from, to, ms){ if(!node || node.nodeType !== 3) return; const rest = String(node.nodeValue).replace(/^\d+/, ''), t0 = performance.now(), D = ms || 520;
+  const step = now => { const k = Math.min(1, (now - t0) / D), v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if(!node.isConnected) return; node.nodeValue = v + rest; if(k < 1) requestAnimationFrame(step); };
+  node.nodeValue = from + rest; requestAnimationFrame(step); }
+function ovRipple(sb, col, shake){ const fx = sb.querySelector('.sb-fx'); if(!fx) return; fx.innerHTML = ''; for(let k = 0; k < 3; k++){ const r = document.createElement('i'); r.className = 'rip'; r.style.setProperty('--rc', col); fx.appendChild(r); }
+  sb.classList.remove('flash', 'shake'); void sb.offsetWidth; sb.classList.add('flash'); if(shake) sb.classList.add('shake'); setTimeout(() => { fx.innerHTML = ''; sb.classList.remove('flash', 'shake'); }, 1800); }
+/* auto cards: a carousel that turns every few seconds */
+const OV_AUTO = ['board','bat','bowl','part','worm','manhattan','phases','rrr','table'];
+function ovAutoList(m, S){ return OV_AUTO.filter(k => (k !== 'table' || tourOf(m)) && (k !== 'rrr' || (m.inns[1].openers && S.d[1].overs.length)) && (!['worm','manhattan','phases','part','bowl','bat'].includes(k) || S.d[0].overs.length)); }
+function ovAutoTick(m, S, step){
+  if(!OVC.auto){ OV.autoCard = null; clearInterval(OV.autoT); OV.autoT = null; return; }
+  const L = ovAutoList(m, S); OV.autoList = L; if(!L.length){ OV.autoCard = null; return; }
+  if(!OV.autoCard || !L.includes(OV.autoCard)) OV.autoCard = L[0]; else if(step) OV.autoCard = L[(L.indexOf(OV.autoCard) + 1) % L.length];
+  if(!OV.autoT) OV.autoT = setInterval(() => { const mm = ovM(); if(!mm || !OVC.auto) return; ovAutoTick(mm, sum(mm), true); ovRender(); }, Math.max(4, +OVP.get('every') || 9) * 1000);
+}
+function ovDots(want){ if(!OVC.auto || !OV.autoList || OV.autoList.length < 2) return ''; const k = OV.autoList.indexOf(want); return `<div class="cf-dots" data-k="${k}" data-prev="${OV.dotPrev == null ? k : OV.dotPrev}">${OV.autoList.map(() => '<i></i>').join('')}<b></b></div>`; }
+function ovDotsSlide(el, anim){ const d = el.querySelector('.cf-dots'); if(!d) return; const pos = k => d.children[k] ? d.children[k].offsetLeft - 12 + 'px' : '0px', k = +d.dataset.k, p = +d.dataset.prev, b = d.querySelector('b');
+  b.style.transition = 'none'; b.style.left = pos(anim ? p : k); void b.offsetWidth; b.style.transition = ''; b.style.left = pos(k); OV.dotPrev = k; }
 function ovLinkPanel(){
   const el = $('#ovlink'); if(!el) return; el.classList.toggle('on', OV.linkPanel); const w = $('#ovwait'); if(w) w.style.visibility = OV.linkPanel ? 'hidden' : '';
   if(!OV.linkPanel) return;
@@ -4966,7 +5069,7 @@ function ovLinkPanel(){
 }
 function ovHelp(show){
   const el = $('#ovhelp'); if(!el) return; clearTimeout(OV.helpT); el.classList.toggle('on', !!show); if(!show) return;
-  el.innerHTML = `<h3>Overlay keys</h3><p>Click the overlay first (in OBS: right-click the source, then Interact).</p><table>${[['B','Scorebug on or off'],['P','Pop-ups on or off']].concat(OV_CARDS.map(c => [c[2], c[1]])).concat([['I','Switch innings for cards'],['Esc','Hide the card'],['L','Link a phone'],['G','Safe-area guide'],['?','This help']]).map(([k, t]) => `<tr><td><kbd>${k}</kbd></td><td>${t}</td></tr>`).join('')}</table>`;
+  el.innerHTML = `<h3>Overlay keys</h3><p>Click the overlay first (in OBS: right-click the source, then Interact).</p><table>${[['B','Scorebug on or off'],['P','Pop-ups on or off']].concat(OV_CARDS.map(c => [c[2], c[1]])).concat([['A','Cards turn by themselves'],['I','Switch innings for cards'],['Esc','Hide the card'],['L','Link a phone'],['G','Safe-area guide'],['?','This help']]).map(([k, t]) => `<tr><td><kbd>${k}</kbd></td><td>${t}</td></tr>`).join('')}</table>`;
   OV.helpT = setTimeout(() => el.classList.remove('on'), 12000);
 }
 function ovFit(){ const s = Math.min(innerWidth / 1920, innerHeight / 1080), st = $('#ovs'); if(!st) return; OV.scale = s; st.style.transform = `translate(${((innerWidth - 1920 * s) / 2).toFixed(1)}px,${((innerHeight - 1080 * s) / 2).toFixed(1)}px) scale(${s})`; }
@@ -4974,11 +5077,12 @@ function ovKey(e){
   if(e.target.closest && e.target.closest('textarea,input')) { if(e.key === 'Escape') e.target.blur(); return; }
   if(e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.length === 1 ? e.key.toUpperCase() : e.key, c = OV_CARDS.find(x => x[2] === k);
-  if(c){ ovlSetCtl({card:OVC.card === c[0] ? null : c[0]}); }
+  if(c){ ovlSetCtl({card:OVC.card === c[0] && !OVC.auto ? null : c[0], auto:false}); }
+  else if(k === 'A') ovlSetCtl({auto:!OVC.auto, card:null});
   else if(k === 'B') ovlSetCtl({bug:OVC.bug === false});
   else if(k === 'P') ovlSetCtl({pops:OVC.pops === false});
   else if(k === 'I'){ const m = ovM(); const S = m && sum(m); const curI = m ? cardInn(m, S) : 0; ovlSetCtl({inn:curI === 0 && m && m.inns[1].openers ? 1 : 0}); }
-  else if(k === 'Escape' || k === '0' || k === ' ') ovlSetCtl({card:null});
+  else if(k === 'Escape' || k === '0' || k === ' ') ovlSetCtl({card:null, auto:false});
   else if(k === 'L'){ OV.linkPanel = !OV.linkPanel; if(OV.linkPanel && !['making','wait','connecting','open','drop'].includes(LK.st)) lkMakeOffer(); ovLinkPanel(); }
   else if(k === 'G'){ const s = $('#ovs .ov-safe'); if(s) s.remove(); else { const g = document.createElement('div'); g.className = 'ov-safe'; $('#ovs').appendChild(g); } }
   else if(k === '?' || k === 'H') ovHelp(!$('#ovhelp').classList.contains('on'));
@@ -5019,10 +5123,10 @@ SHEETS.obs = (m, x) => {
   const S = m ? sum(m) : null, i2 = m && m.inns[1].openers;
   return {kicker:'Live stream', title:'OBS overlay', html:`
     <h4>Show on the stream</h4>
-    <div class="obs-sw"><button class="chip ${OVC.bug !== false ? 'on' : ''}" data-a="obsBug">Scorebug: ${OVC.bug !== false ? 'on' : 'off'}</button><button class="chip ${OVC.pops !== false ? 'on' : ''}" data-a="obsPops">Pop-ups: ${OVC.pops !== false ? 'on' : 'off'}</button>
+    <div class="obs-sw"><button class="chip ${OVC.bug !== false ? 'on' : ''}" data-a="obsBug">Scorebug: ${OVC.bug !== false ? 'on' : 'off'}</button><button class="chip ${OVC.pops !== false ? 'on' : ''}" data-a="obsPops">Pop-ups: ${OVC.pops !== false ? 'on' : 'off'}</button><button class="chip ${OVC.auto ? 'on' : ''}" data-a="obsAuto">Cards turn by themselves: ${OVC.auto ? 'on' : 'off'}</button>
       ${i2 ? `<div class="seg mini" style="flex:1"><button class="${OVC.inn === 0 ? 'on' : ''}" data-a="obsInn" data-v="0">1st inns</button><button class="${OVC.inn === 1 ? 'on' : ''}" data-a="obsInn" data-v="1">2nd inns</button><button class="${OVC.inn == null ? 'on' : ''}" data-a="obsInn" data-v="">Live</button></div>` : ''}</div>
     <div class="obs-grid" style="margin-top:10px">${OV_CARDS.map(c => `<button class="chip ${on(c[0])}" data-a="obsCard" data-v="${c[0]}">${c[1]}</button>`).join('')}</div>
-    <button class="btn sec block" style="margin-top:10px" data-a="obsCard" data-v="" ${OVC.card ? '' : 'disabled'}>Hide the card</button>
+    <button class="btn sec block" style="margin-top:10px" data-a="obsCard" data-v="" ${OVC.card || OVC.auto ? '' : 'disabled'}>Hide the card</button>
     <p class="muted" style="font-size:12.5px;line-height:1.5;margin:8px 0 0">Fours, sixes, wickets, fifties and new batters pop up by themselves above the scorebug.</p>
     <h4>Link to the OBS laptop</h4>
     <div class="obs-st ${cls}"><i></i>${esc(stx)}</div>
@@ -5047,7 +5151,7 @@ SHEETS.obs = (m, x) => {
       <li>Width <b>1920</b>, height <b>1080</b>. Leave Custom CSS empty. Put the source above your camera.</li>
       <li>To link this phone, right-click the source, then <b>Interact</b>, and press <b>L</b>. A QR code shows. Scan it here, then paste the reply code there.</li>
       <li>Scoring on the same computer, in the same browser as the overlay? It follows with no link at all.</li>
-      <li>Keys in the Interact window: <b>B</b> scorebug, <b>1</b> to <b>8</b> and <b>Q W E R T</b> cards, <b>Esc</b> hide, <b>P</b> pop-ups, <b>?</b> all keys.</li></ol>`};
+      <li>Keys in the Interact window: <b>B</b> scorebug, <b>1</b> to <b>8</b> and <b>Q W E R T</b> cards, <b>A</b> cards turn by themselves, <b>Esc</b> hide, <b>P</b> pop-ups, <b>?</b> all keys.</li></ol>`};
 };
 function obsDrawReply(){ const cv = $('#obs-rqr'); if(!cv || !LK.reply) return; const q = QR.encode(Array.from(new TextEncoder().encode('ANKAL:' + LK.reply)), 'M'), z = 4, n = q.size + 2 * z, px = Math.max(3, Math.floor(400 / n)), x = cv.getContext('2d'); cv.width = cv.height = n * px;
   x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#000'; for(let y = 0; y < q.size; y++) for(let k = 0; k < q.size; k++) if(q.mod[y][k]) x.fillRect((k + z) * px, (y + z) * px, px, px); }
@@ -5067,7 +5171,8 @@ async function obsScan(){
   loop();
 }
 XACT.obsOpen = () => openSheet('obs', {});
-XACT.obsCard = (el, v) => { ovlSetCtl({card:v || null}); vib(8); };
+XACT.obsCard = (el, v) => { ovlSetCtl({card:v || null, auto:false}); vib(8); };
+XACT.obsAuto = () => ovlSetCtl({auto:!OVC.auto, card:null});
 XACT.obsBug = () => ovlSetCtl({bug:OVC.bug === false});
 XACT.obsPops = () => ovlSetCtl({pops:OVC.pops === false});
 XACT.obsInn = (el, v) => ovlSetCtl({inn:v === '' ? null : +v});
