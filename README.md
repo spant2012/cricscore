@@ -44,6 +44,16 @@ ANKA (अङ्क, Nepali for "score") is an offline cricket scorer for your ph
 
 You can also download `index.html` and open it straight from the phone's files.
 
+## Live stream graphics (OBS)
+
+The **Broadcast** tab turns ANKA into a control room for a live stream:
+
+- Add `index.html#overlay` as a Browser source in OBS (1920 × 1080). It shows a scorebug, full-screen cards, name captions, a ticker, holding screens, Out / Not out / Review banners and a logo wipe over your camera.
+- Preview a graphic on the phone, then **Take** it to air. A running order and a red **Hide everything** button are on the same screen.
+- Themes (Night, Daylight, Neon, Classic), scorebug at the top or bottom, your own logo, optional sound and a stream delay.
+- `index.html#control` is a big-button control page for a laptop or an OBS dock, and `index.html#commentary` gives commentators live stats and talking points.
+- The phone links to the OBS laptop and the other screens over the same Wi-Fi with a QR code. Nothing goes over the internet.
+
 ## Files
 
 - `index.html` — the whole app in one file

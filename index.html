@@ -1129,6 +1129,212 @@ table.ovt{width:100%;border-collapse:separate;border-spacing:0 4px}
 textarea.obs-in{width:100%;box-sizing:border-box;min-height:84px;font:15px ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--s1);color:var(--tx)}
 ol.guide.obs li{margin-bottom:6px}
 
+
+/* ===== ANKA broadcast: scoring app ===== */
+.tabs div{grid-template-columns:repeat(6,1fr)}
+.tabs button{font-size:10.5px;letter-spacing:-.01em}
+.acts{grid-template-columns:1.5fr 1fr 1fr}
+.acts .a{min-height:56px}
+.mnb svg{width:20px;height:20px}
+#sheet.full .sh{top:0;bottom:0;max-height:none;max-width:none;border-radius:0;transform:none;animation:fade .18s}
+#sheet.full .gr{display:none}
+#sheet.full .shb{max-width:620px;width:100%;margin:0 auto;box-sizing:border-box;flex:1}
+#sheet.full .shh{max-width:620px;width:100%;margin:0 auto;box-sizing:border-box;padding-top:calc(14px + env(safe-area-inset-top))}
+.mn-q{width:100%;box-sizing:border-box;min-height:48px;margin:6px 0 4px;padding:0 16px;border-radius:99px;border:1px solid var(--line2);background:var(--s2);color:var(--tx);font-size:15.5px;outline:none}
+.mn-q:focus{border-color:var(--warm,#F3931E)}
+.cr-top .obs-st{padding:10px 12px;font-size:13px}
+.cr-air{margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--s2);border:1px solid var(--line)}
+.cr-air small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;color:#E11D3A}
+.cr-air b{display:block;font-size:15px;margin-top:2px;line-height:1.35}
+.btn.red{background:linear-gradient(135deg,#FF5A6C,#E11D3A);color:#fff;border-color:transparent}
+.cr-seg{margin:12px 0 0}
+.cr-seg button{min-height:42px;font-weight:700}
+.cr-mon{position:relative;margin-top:10px;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:
+  linear-gradient(135deg,rgba(255,255,255,.04) 25%,transparent 25% 50%,rgba(255,255,255,.04) 50% 75%,transparent 75%) 0 0/24px 24px,#3A4A3F;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.cr-mon:before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 30% 20%,rgba(140,190,120,.35),transparent 60%),linear-gradient(180deg,#5C8A55,#2F4F33)}
+#ovl.pv{position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:100%!important;height:100%!important;pointer-events:none;background:none!important}
+#ovl.pv .ov-stage{transform-origin:0 0}
+#ovl.pv *{animation:none!important;transition:none!important}
+#ovl.pv .ov-bug.off{display:none}
+.pv-dot{font-size:11px;font-weight:800;letter-spacing:.12em;padding:4px 10px;border-radius:99px;background:#E11D3A;color:#fff}
+.pv-dot.pv{background:#2F6BEB}
+.cr-sw{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;line-height:1.35;cursor:pointer}
+.cr-sw input{width:22px;height:22px;flex:none;accent-color:#F3931E}
+.rds{display:flex;flex-direction:column;gap:6px}
+.rd{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 12px;border-radius:12px;background:var(--s2);border:1px solid var(--line)}
+.rd .num{width:22px;font-weight:800;color:var(--mut);font-size:13px}
+.rd b{flex:1;font-size:14px;font-weight:600}
+.rd.on{border-color:#F3931E;box-shadow:inset 4px 0 0 #F3931E}
+.rd .linkbtn{min-height:36px}
+.cr-logo{display:grid;place-items:center;padding:14px;margin-bottom:10px;border-radius:12px;background:repeating-conic-gradient(var(--s3) 0 25%,var(--s1) 0 50%) 0 0/18px 18px}
+.cr-logo img{max-width:180px;max-height:90px}
+.btn.block{width:100%}
+/* control and commentary pages */
+html.mode-control body,html.mode-commentary body{padding-bottom:20px}
+html.mode-control #tabs,html.mode-commentary #tabs{display:none}
+@media(min-width:900px){html.mode-control #app{max-width:1180px}html.mode-control .cr{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  html.mode-control .cr>*{margin-top:0!important}html.mode-control .cr>.cr-top,html.mode-control .cr>.cr-seg{grid-column:1/-1}
+  html.mode-commentary #app{max-width:1180px}}
+.cm-score{background:linear-gradient(110deg,var(--t45,rgba(15,75,161,.45)),var(--s1) 70%)}
+.cm-score small{font-size:12px;color:var(--mut);font-weight:600}
+.cm-score h2{margin:2px 0 0;font-size:24px}
+.cm-big{font-size:44px;font-weight:800;text-align:right;line-height:1}
+.cm-big small{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-top:4px}
+.cm-st{margin-top:10px;font-weight:700;font-size:15px}
+.cm-tp{margin:0;padding-left:20px;font-size:16px;line-height:1.5}
+.cm-tp li{margin:4px 0}
+.cm-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:700px){.cm-grid{grid-template-columns:1fr 1fr}}
+.cm-p{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cm-p.on b{color:var(--warm,#F3931E)}
+.cm-p span{font-size:13.5px;color:var(--mut)}
+.cm-ov{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.cm-ov b{width:70px;font-size:13px}.cm-ov span{flex:1;display:flex;gap:4px;flex-wrap:wrap}.cm-ov em{font-style:normal;font-weight:800}
+.cm-kv p{display:flex;justify-content:space-between;gap:10px;margin:0;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cm-kv p span{color:var(--mut)}
+
+/* ===== ANKA broadcast: overlay layers ===== */
+.mc{display:inline-block;margin:0 10px 0 4px;padding:3px 8px 2px;font-style:normal;font-size:15px;font-weight:900;font-stretch:70%;letter-spacing:.04em;color:var(--ink);background:var(--acc2);clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);animation:ovPulse 1.6s ease-in-out infinite}
+@keyframes ovPulse{50%{filter:brightness(1.25)}}
+.ov-pop{transition:bottom .5s var(--out,ease)}
+.ov-pop.up{bottom:396px}
+#ovtick{position:absolute;left:0;right:0;bottom:0;height:46px;z-index:6}
+.tk{position:absolute;inset:0;display:flex;background:linear-gradient(180deg,var(--p2),var(--ink));box-shadow:0 -8px 30px rgba(0,0,0,.35);transform:translateY(100%);transition:transform .55s var(--out,ease)}
+.tk.on{transform:none}.tk.out{transform:translateY(100%)}
+.tk-l{display:flex;align-items:center;padding:0 34px 0 96px;background:var(--accg);color:var(--ink);font-size:22px;font-weight:900;font-stretch:66%;letter-spacing:.08em;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%);flex:none}
+.tk-m{position:relative;flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.tk-r{position:absolute;top:0;bottom:0;display:flex;align-items:center;gap:28px;white-space:nowrap;font-size:23px;font-weight:800;font-stretch:72%;text-transform:uppercase;letter-spacing:.02em;animation:ovTick2 40s linear infinite;padding-left:30px}
+.tk-r i{font-style:normal;color:var(--acc);font-size:14px}
+@keyframes ovTick2{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tick-on .ov-bug{bottom:62px}
+#ovlogo .lg{position:absolute;top:44px;max-width:210px;max-height:120px;opacity:0;transform:scale(.8);transition:opacity .4s,transform .6s var(--spring,ease);filter:drop-shadow(0 8px 20px rgba(0,0,0,.45))}
+#ovlogo .lg.on{opacity:1;transform:none}#ovlogo .lg.out{opacity:0}
+#ovlogo .lg.tr{right:96px}#ovlogo .lg.tl{left:96px}
+#ovlogo .lg img{display:block;max-width:210px;max-height:120px}
+#ovlower,#ovauto{position:absolute;bottom:206px;z-index:4;filter:drop-shadow(0 18px 34px rgba(0,0,0,.5))}
+.lt3.still,.lt3.still *{transition:none!important;animation:none!important}
+.lt-a .lt-ic{display:grid;place-items:center;width:84px;height:84px;color:#fff}.lt-a .lt-ic svg{width:64px;height:64px}
+#ovlower{left:96px}#ovauto{right:96px}
+.lt3{display:flex;align-items:stretch;height:132px;clip-path:inset(0 100% 0 0);transform:translateX(-40px);transition:clip-path .6s var(--out,ease),transform .6s var(--out,ease)}
+.lt3.on{clip-path:inset(-20px -40px -20px -20px);transform:none}
+.lt3.out{clip-path:inset(0 0 0 100%);transition-duration:.4s}
+.lt-a{display:flex;align-items:center;padding:0 36px 0 28px;background:linear-gradient(120deg,var(--tc,#0F4BA1),var(--t60,#0F4BA1));clip-path:polygon(0 0,100% 0,calc(100% - 26px) 100%,0 100%)}
+.lt-a .bdg{width:84px;height:84px;font-size:30px}
+.lt-b{display:flex;flex-direction:column;justify-content:center;min-width:360px;margin-left:-26px;padding:0 54px 0 56px;background:var(--paper);color:var(--ink);clip-path:polygon(26px 0,100% 0,calc(100% - 26px) 100%,0 100%)}
+.lt-b small{font-size:19px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-stretch:80%}
+.lt-b b{font-size:52px;font-weight:900;font-stretch:62%;text-transform:uppercase;line-height:1.02;white-space:nowrap}
+.lt-b em{font-style:normal;font-size:21px;font-weight:800;color:#5A6175;text-transform:uppercase;font-stretch:80%;margin-top:2px;white-space:nowrap}
+.lt-b .dots{margin-top:8px}
+.lt-c{display:flex;align-items:center;gap:0;margin-left:-26px;padding:0 34px 0 50px;background:var(--p1);clip-path:polygon(26px 0,100% 0,calc(100% - 26px) 100%,0 100%)}
+.lt-c i{display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal;padding:0 18px;font-size:15px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.lt-c i b{font-size:42px;color:#fff;font-stretch:66%;letter-spacing:0;line-height:1}
+.lt-c i+i{border-left:1px solid rgba(255,255,255,.12)}
+.lt3.au .lt-b{min-width:300px}
+.lt3.au .lt-b b{font-size:46px}
+.lt3.on .lt-b b,.lt3.on .lt-b em,.lt3.on .lt-c i{animation:ovTick .5s var(--spring,ease) both}
+.lt3.on .lt-b em{animation-delay:.12s}.lt3.on .lt-c i:nth-child(2){animation-delay:.16s}.lt3.on .lt-c i:nth-child(3){animation-delay:.22s}.lt3.on .lt-c i:nth-child(4){animation-delay:.28s}
+#ovhold{position:absolute;inset:0;z-index:20;pointer-events:none}
+.hd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .6s}
+.hd.on{opacity:1}.hd.out{opacity:0}
+.hd-bg{position:absolute;inset:0}
+.hd-bg{background:linear-gradient(115deg,var(--ta) 0 28%,transparent 28.1%),linear-gradient(295deg,var(--tb) 0 28%,transparent 28.1%),repeating-linear-gradient(115deg,rgba(255,255,255,.045) 0 3px,transparent 3px 22px),radial-gradient(70% 70% at 50% 50%,var(--p3),var(--ink))}
+.hd-bg:after{content:"";position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 50%,transparent,rgba(0,0,0,.55))}
+.hd-in{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
+.hd-kick{font-size:30px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--acc2);font-stretch:80%}
+.hd-title{font-size:168px;font-weight:900;font-stretch:58%;text-transform:uppercase;line-height:.95;margin-top:10px;font-style:oblique 8deg;text-shadow:0 10px 40px rgba(0,0,0,.5)}
+.hd-teams{display:flex;align-items:center;gap:44px;margin-top:34px}
+.hd-teams>div{display:flex;align-items:center;gap:18px;padding:14px 34px 14px 16px;background:rgba(0,0,0,.35);border-left:8px solid var(--tc)}
+.hd-teams>div .bdg{width:76px;height:76px;font-size:28px}
+.hd-teams b{font-size:46px;font-weight:900;font-stretch:66%;text-transform:uppercase}
+.hd-teams small{font-size:40px;font-weight:900;color:var(--acc2);margin-left:6px}
+.hd-teams>span{font-size:34px;font-weight:900;color:var(--mut)}
+.hd-line{margin-top:34px;font-size:40px;font-weight:800;font-stretch:72%;text-transform:uppercase}
+.hd-line em{font-style:normal;color:var(--acc2)}
+.hd-clock{display:inline-block;padding:10px 40px;background:var(--paper);color:var(--ink);font-size:96px;font-weight:900;font-stretch:62%;letter-spacing:.02em;clip-path:polygon(18px 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+.hd-foot{margin-top:28px;font-size:22px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.hd-brand{position:absolute;right:96px;bottom:60px;display:flex;align-items:center;gap:12px;font-size:26px;font-weight:900;letter-spacing:.2em;color:rgba(255,255,255,.7)}
+.hd-brand .mk svg{width:44px;height:44px}
+.hd.on .hd-title{animation:ovPopIn .8s var(--spring,ease) both}
+.hd.on .hd-teams>div{animation:ovSideL .7s .2s var(--out,ease) both}.hd.on .hd-teams>div:last-child{animation-name:ovSideR}
+.hd.on .hd-line,.hd.on .hd-foot{animation:ovFade .6s .45s both}
+#ovfx{position:absolute;inset:0;z-index:30;pointer-events:none}
+.bn{position:absolute;left:50%;top:330px;transform:translateX(-50%) scale(.6);opacity:0;display:flex;flex-direction:column;align-items:center;transition:transform .5s var(--spring,ease),opacity .3s}
+.bn.on{transform:translateX(-50%);opacity:1}.bn.out{opacity:0;transform:translateX(-50%) scale(1.1)}
+.bn-w{padding:16px 80px 10px;font-size:150px;font-weight:900;font-stretch:58%;font-style:oblique 8deg;text-transform:uppercase;line-height:1;clip-path:polygon(40px 0,100% 0,calc(100% - 40px) 100%,0 100%);box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.bn-s{margin-top:-6px;padding:10px 46px;background:var(--paper);color:var(--ink);font-size:34px;font-weight:900;font-stretch:66%;text-transform:uppercase;clip-path:polygon(18px 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+.bn.k-out .bn-w{background:linear-gradient(120deg,#FF6B7C,#E11D3A 55%,#8E0E22);color:#fff}
+.bn.k-notout .bn-w{background:linear-gradient(120deg,#6BF0A8,#19B36B 55%,#0B6B3E);color:#fff}
+.bn.k-review .bn-w{background:linear-gradient(120deg,#FFF0CF,#F6C46E 40%,#E08A26);color:var(--ink);font-size:110px}
+.bn.k-review.on .bn-w{animation:bnScan 1.2s ease-in-out infinite}
+@keyframes bnScan{50%{filter:brightness(1.18)}}
+.stg{position:absolute;inset:0;overflow:hidden}
+.stg i{position:absolute;top:-20%;bottom:-20%;width:60%;left:-70%;transform:skewX(-18deg);animation:stgWipe 1.5s cubic-bezier(.7,0,.3,1) both}
+.stg i:nth-child(1){background:var(--acc);animation-delay:0s}
+.stg i:nth-child(2){background:#0F4BA1;animation-delay:.07s}
+.stg i:nth-child(3){background:var(--ink);animation-delay:.14s;width:80%}
+.stg i:nth-child(4){background:var(--acc2);animation-delay:.21s;width:12%}
+@keyframes stgWipe{0%{left:-90%}45%,55%{left:10%}100%{left:180%}}
+.stg-m{position:absolute;left:50%;top:50%;width:220px;height:220px;margin:-110px 0 0 -110px;color:#E7C46A;animation:stgM 1.5s ease both}
+.stg-m svg{width:100%;height:100%}
+@keyframes stgM{0%,28%{opacity:0;transform:scale(.6) rotate(-20deg)}45%,58%{opacity:1;transform:none}75%,100%{opacity:0;transform:scale(1.3)}}
+/* win chances and projections */
+.wp{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:26px;padding:30px 10px 10px}
+.wp-t{display:flex;align-items:center;gap:14px}
+.wp-t b{font-size:40px;font-weight:900;font-stretch:66%}
+.wp-t b.num{font-size:84px;color:#fff}
+.wp-t.r{flex-direction:row}
+.wp-t .bdg{width:64px;height:64px;font-size:24px}
+.wp-bar{display:flex;height:34px;overflow:hidden;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);background:rgba(255,255,255,.1)}
+.wp-bar i{display:block;height:100%;transition:width 1s var(--out,ease)}
+.ov-card.enter .wp-bar i{animation:ovGrow .9s .2s var(--out,ease) both;transform-origin:left}
+.wp-f{display:grid!important;grid-template-columns:repeat(5,1fr);gap:10px;margin:24px 0 14px}
+.wp-f p{flex-direction:column;align-items:center;text-align:center}
+.pj{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:24px 0 10px}
+.pj-c{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 10px;background:rgba(255,255,255,.06);border-top:6px solid rgba(255,255,255,.18)}
+.pj-c.on{border-top-color:var(--acc)}
+.pj-c small{font-size:22px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);text-align:center}
+.pj-c b{font-size:110px;font-weight:900;font-stretch:62%;line-height:1}
+.cd-cols{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+
+/* ===== layout: top or bottom, compact ===== */
+#ovl.pos-top .ov-bug{top:40px;bottom:auto;justify-content:flex-start;flex-direction:column-reverse}
+#ovl.pos-top .ov-bug.off{transform:translateY(-170px)}
+#ovl.pos-top .ov-card{top:210px}
+#ovl.pos-top .ov-card.tall{top:190px}
+#ovl.pos-top .ov-pop{bottom:80px}
+#ovl.pos-top .ov-pop.up{bottom:260px}
+#ovl.pos-top #ovlower,#ovl.pos-top #ovauto{bottom:80px}
+#ovl.compact .ov-bug>*{zoom:.8}
+#ovl.compact .sb-top{display:none}
+
+/* ===== themes ===== */
+#ovl.th-day{--p1:#FFFFFF;--p2:#F3F5FA;--p3:#E5E9F2;--mut:rgba(11,21,48,.6);--dim:rgba(11,21,48,.45);--acc:#E8681A;--acc2:#F59A3A;--accg:linear-gradient(100deg,#E8681A,#F59A3A)}
+#ovl.th-day .sb-bt,#ovl.th-day .sb-bw,#ovl.th-day .sb-msg,#ovl.th-day .lt-c,#ovl.th-day .tk-m,#ovl.th-day .cd-b{color:#0B1530}
+#ovl.th-day .sb-bt p span,#ovl.th-day .sb-bw p span,#ovl.th-day .sb-bt p.on span{color:#0B1530}
+#ovl.th-day .sb-sc{background:#0F1E40;color:#fff}#ovl.th-day .sb-sc .r span,#ovl.th-day .sb-sc .o small,#ovl.th-day .sb-sc .o b i{color:rgba(255,255,255,.62)}
+#ovl.th-day .sb .dots i{background:#E3E7F0;color:#0B1530}#ovl.th-day .sb .dots i.four{background:var(--four)}#ovl.th-day .sb .dots i.six{background:var(--six);color:#fff}#ovl.th-day .sb .dots i.wk{background:var(--red);color:#fff}
+#ovl.th-day .lt-c i b{color:#0B1530}
+#ovl.th-day .cd{background:linear-gradient(180deg,#FFFFFF,#EEF1F7)}
+#ovl.th-day .ovt td,#ovl.th-day .prs p,#ovl.th-day .cd-sub,#ovl.th-day .cd-line,#ovl.th-day .wp-t b.num{color:#0B1530}
+#ovl.th-day .lt-b{background:#0F1E40;color:#fff}#ovl.th-day .lt-b em{color:rgba(255,255,255,.7)}#ovl.th-day .lt-ov .lt-b b{color:#fff}
+#ovl.th-neon{--ink:#05030C;--p1:#0B0718;--p2:#160E2E;--p3:#22164A;--paper:#00E5FF;--acc:#FF2BD6;--acc2:#00F5D4;--accg:linear-gradient(100deg,#FF2BD6,#7A5CFF);--mut:rgba(220,235,255,.66)}
+#ovl.th-neon .sb,#ovl.th-neon .cd,#ovl.th-neon .lt3,#ovl.th-neon .tk{box-shadow:0 0 0 2px rgba(0,229,255,.55),0 0 40px rgba(255,43,214,.35),0 20px 60px rgba(0,0,0,.6)}
+#ovl.th-neon .sb-sc,#ovl.th-neon .lt-b{text-shadow:none}
+#ovl.th-neon .cd-h{background:linear-gradient(100deg,rgba(255,43,214,.45),rgba(0,229,255,.12) 75%),var(--ink)}
+#ovl.th-classic{--ink:#0E1A12;--p1:#10301F;--p2:#173F29;--p3:#1F5034;--paper:#F5EFDD;--acc:#C9A23A;--acc2:#E4C46A;--accg:linear-gradient(100deg,#B88A22,#E4C46A);--mut:rgba(245,239,221,.66)}
+#ovl.th-classic .cd{background:linear-gradient(180deg,#143A26,#0C2617)}
+#ovl.th-classic .lt-b small,#ovl.th-classic .hd-kick{color:#9C7A1C}
+#ovl.th-classic .hd-kick{color:var(--acc2)}
+.tk.still{transition:none!important}
+.hd.still{transition:none!important}.hd.still *{animation:none!important}
+.lt-ov .lt-b b{color:var(--ink)}
+.lt-b .dots i{background:#DDE1EA;color:var(--ink)}.lt-b .dots i.dot{color:#7A8194}
+.lt-b .dots i.four{background:var(--four);color:var(--ink)}.lt-b .dots i.six{background:var(--six);color:#fff}.lt-b .dots i.wk{background:var(--red);color:#fff}
+.lt-b .dots i.ex{background:#BDEFE9;color:#0B5F56}.lt-b .dots i.ot{background:#FFE2B3;color:#7A4A00}
+
+#ovl.pos-top #ovlogo .lg{top:200px}
+.cm-ov span .ball{flex:none;width:34px;min-width:34px;justify-content:center;padding:0}
+
 </style>
 </head>
 <body>
@@ -1548,7 +1754,7 @@ const SHEETS = {
     const S = sum(m), live = S.phase === 'live', inn = cur(m), started = inn.openers;
     const item = (a, ic, t, s, off) => `<button class="mi ${off?'off':''}" data-a="${a}"><span>${t}<small>${s}</small></span>${ic}</button>`;
     return {kicker:'Match tools', title:'More', html:
-      '<h4>During the match</h4>' +
+      '<h4>Match</h4>' +
       ((m.teams.A.subs || []).length || (m.teams.B.subs || []).length ? item('impactOpen', IC.swap, 'Impact player', ['A','B'].filter(t => (m.teams[t].subs||[]).length).map(t => m.teams[t].name + ' ' + impactUsed(m,t) + ' of ' + impactCfg(m).max + ' used').join(', '), !impactAvailable(m) || S.phase === 'done') : item('impSetupOpen', IC.swap, 'Impact player', 'Add substitutes who can replace a playing player, like the IPL', S.phase === 'done')) +
       item('rainOpen', IC.flag, 'Rain or short game', innOv(m,0) !== m.overs || innOv(m,1) !== m.overs ? 'Now ' + innOv(m, m.cur) + ' overs' + (S.rev ? ', target ' + S.target : '') + '. Tap to change' : 'Cut overs and set a fair new target', S.phase === 'done') +
       item('tsOpen', IC.user, 'Team sheet', 'Bench players, team manager and coach', false) +
@@ -1557,16 +1763,18 @@ const SHEETS = {
       item('openRetire', IC.user, 'Retire a batter', 'Retired hurt or retired out', !live||!started) +
       item('editStart', IC.user, 'Change openers / opening bowler', 'Only before the first ball', !(live && started && inn.events.length===0)) +
       item('endInnings', IC.flag, m.cur===0 ? 'End 1st innings' : 'End match', 'Declare or close the innings now', !live||!started) +
-      '<h4>Share and show</h4>' +
-      item('bigOpen', IC.screen, 'Big screen scoreboard', 'Large live score for spectators or a stream', false) +
-      item('obsOpen', IC.screen, 'OBS overlay', 'Scorebug, cards and charts over your live stream', false) +
+      '<h4>Share</h4>' +
       item('ovShare', IC.copy, 'Share score update', 'Ready text with the score, batters and last over', !started) +
       item('posterShare', IC.img, 'Share result poster', 'Portrait graphic for WhatsApp or Facebook', false) +
       item('storyShare', IC.img, 'Share status poster', 'Tall 9:16 picture for WhatsApp status or stories', false) +
       item('pdfExport', IC.pdf, 'Download PDF scorecard', 'A4 pages with full scorecard and charts', false) +
       item('shareImg', IC.img, 'Share scorecard image', 'PNG of the full scorecard', false) +
       item('copySummary', IC.copy, 'Share match summary', 'Short text with scores and top players', false) +
-      '<h4>Settings and help</h4>' +
+      '<h4>Broadcast</h4>' +
+      item('obsOpen', IC_BCAST, 'Broadcast control room', 'Scorebug, captions and cards over your live stream in OBS', false) +
+      item('obsLink', IC.qr, 'Link a screen', 'Pair the OBS laptop, control page or commentator screen', false) +
+      item('bigOpen', IC.screen, 'Big screen scoreboard', 'Large live score for spectators or a stream', false) +
+      '<h4>Settings</h4>' +
       item('meOpen', IC.user, 'Match details', 'Teams, overs, venue, date, toss and result', false) +
       item('openSettings', IC.user, 'Match settings', 'Overs, balls per over, strike rotation, add players', false) +
       item('voiceToggle', IC.voice, 'Voice calls: ' + (prefs.voice ? 'on' : 'off'), 'Speaks fours, sixes, wickets and the score each over', false) +
@@ -1577,6 +1785,7 @@ const SHEETS = {
       item('wagonToggle', IC.chart, 'Shot map: ' + (prefs.wagon ? 'on' : 'off'), prefs.wagon ? 'After each scoring shot, tap where it went or skip' : 'Mark where each shot went for the charts, PDF and poster', false) +
       item('theme', IC.screen, isDark() ? 'Dark mode: on' : 'Dark mode: off', isDark() ? 'Switch to light for bright sunlight' : 'Glass look with soft glows, easy on the eyes', false) +
       item('lang', IC.voice, isNe() ? 'Language: नेपाली' : 'Language: English', isNe() ? 'Tap to switch to English' : 'Switch screens, PDF, poster and shared text to Nepali', false) +
+      '<h4>Help and transfer</h4>' +
       item('helpOpen', IC.log, 'How to score', 'A one-minute guide for a new scorer', false) +
       item('qrSend', IC.qr, 'Show QR code', 'The other phone scans it. No internet or file needed', false) +
       item('sendMatch', IC.dl, 'Send match file', 'To another phone, or keep it as a backup', false) +
@@ -1664,8 +1873,8 @@ const SHEETS = {
       <li><b>New over:</b> the app asks you for the next bowler.</li>
       <li><b>Mistakes:</b> tap Undo for the last ball, or fix any ball in Ball log.</li>
       <li><b>Saving:</b> everything is saved on this phone as you go, even without internet.</li>
-      <li><b>Live stream:</b> More, then <b>OBS overlay</b>, puts a scorebug, cards and charts over your camera in OBS. Add the overlay address as a Browser source at 1920 by 1080, then link this phone to it over Wi-Fi.</li></ol>
-      <div class="btns" style="margin:4px 0 6px"><button class="btn sec" data-a="obsOpen">OBS overlay set-up</button></div>
+      <li><b>Live stream:</b> the <b>Broadcast</b> tab puts a scorebug, captions, cards and charts over your camera in OBS. Add the overlay address as a Browser source at 1920 by 1080, then link this phone to it over Wi-Fi.</li></ol>
+      <div class="btns" style="margin:4px 0 6px"><button class="btn sec" data-a="obsOpen">Broadcast set-up</button></div>
       <div class="stk"><button class="btn block" data-a="closeSheet">Got it</button></div>`};
   },
   potm(m){
@@ -1706,7 +1915,7 @@ function chip(b){
 
 function topBar(m){
   return `<header class="top"><div class="brand"><div class="mark ak">${IC.anka}</div><div><b>ANKA<span class="dv" lang="ne">अङ्क</span></b><small>${m ? esc(m.title) + (m.venue ? ', ' + esc(m.venue) : '') : 'Cricket scorer app'}</small></div></div>
-  <div class="tr"><button class="lang thm" data-a="theme" aria-label="${isDark() ? 'Switch to light mode' : 'Switch to dark mode'}">${isDark() ? IC_SUN : IC_MOON}</button><button class="lang lsw" data-a="lang" data-keep aria-label="Language: English or Nepali"><span class="${isNe() ? '' : 'on'}">EN</span><span class="${isNe() ? 'on' : ''}" lang="ne">ने</span></button><div class="sync"><i></i>${m ? 'Saved' : 'Offline ready'}</div></div></header>`;
+  <div class="tr">${m ? `<button class="lang thm mnb" data-a="more" aria-label="Menu">${IC_MENU}</button>` : ''}<button class="lang thm" data-a="theme" aria-label="${isDark() ? 'Switch to light mode' : 'Switch to dark mode'}">${isDark() ? IC_SUN : IC_MOON}</button><button class="lang lsw" data-a="lang" data-keep aria-label="Language: English or Nepali"><span class="${isNe() ? '' : 'on'}">EN</span><span class="${isNe() ? 'on' : ''}" lang="ne">ने</span></button><div class="sync"><i></i>${m ? 'Saved' : 'Offline ready'}</div></div></header>`;
 }
 
 function scoreView(m){
@@ -1781,7 +1990,7 @@ function scoreView(m){
       ${!inn.bowlerId ? `<button class="btn block" style="margin-bottom:12px" data-a="openBowler">Select next bowler</button>` : ''}
       <div class="keys">${[0,1,2,3,4,6].map(n => `<button class="k ${n===4?'four':n===6?'six':''} ${a?'armed':''}" data-a="run" data-n="${n}">${n}<small>${keySub(n)}</small></button>`).join('')}<button class="k kx ${a?'armed':''}" data-a="runsMore" aria-label="More runs, like 5 or 8">5+<small>More runs</small></button><button class="k kx ${a?'armed':''}" data-a="runsOt" aria-label="Overthrow">OT<small>Overthrow</small></button></div>
       <div class="xs">${['wd','nb','b','lb'].map(x=>`<button class="x ${a===x?'armed':''}" data-a="arm" data-x="${x}">${{wd:'Wide',nb:'No ball',b:'Bye',lb:'Leg bye'}[x]}</button>`).join('')}</div>
-      <div class="acts"><button class="a w" data-a="wicket">Wicket</button><button class="a s" data-a="swap">${IC.swap}Swap</button><button class="a s" data-a="undo">${IC.undo}Undo</button><button class="a s" data-a="more" style="pointer-events:auto;opacity:1">${IC.more}More</button></div>
+      <div class="acts"><button class="a w" data-a="wicket">Wicket</button><button class="a s" data-a="swap">${IC.swap}Swap</button><button class="a s" data-a="undo">${IC.undo}Undo</button></div>
       <p class="swhint">Swipe left to undo · swipe up for extras</p>
     </div>`;
   }
@@ -1903,7 +2112,7 @@ function setupView(){
       <div class="three"><label class="f"><span>Players / team</span><input name="count" type="number" inputmode="numeric" min="2" max="30" value="${esc(P.count || 11)}"></label><label class="f"><span>Balls / over</span><input name="bpo" type="number" inputmode="numeric" min="1" max="12" value="${P.bpo || 6}"></label><label class="f"><span>Max / bowler</span><input name="maxBowl" type="number" inputmode="numeric" min="1" max="100" value="4"></label></div>
       <div class="two"><div><label class="f"><span>Team A players</span><textarea name="pa">${esc(P.pa || d())}</textarea></label></div>
       <div><label class="f"><span>Team B players</span><textarea name="pb">${esc(P.pb || d())}</textarea></label></div></div>
-      <p class="muted" style="font-size:13px;margin:-4px 0 12px">One name per line. You can add more players later from More.</p>
+      <p class="muted" style="font-size:13px;margin:-4px 0 12px">One name per line. You can add more players later from the Menu.</p>
     </details>
     <details class="adv" ${P.sa || P.sb ? 'open' : ''}><summary>Impact players (optional)</summary>
       <p class="muted" style="font-size:13px;margin:4px 0 12px;line-height:1.5">Players per team is how many play. Substitutes are extra: one can come in and replace a playing player, who then takes no further part.</p>
@@ -1927,9 +2136,9 @@ function setupView(){
 function render(){
   const m = M();
   let tab = ui.tab; if(!m && tab !== 'matches') tab = 'setup';
-  const view = tab === 'setup' ? setupView() : tab === 'score' ? scoreView(m) : tab === 'card' ? cardView(m) : tab === 'charts' ? chartsView(m) : tab === 'log' ? logView(m) : matchesView(m);
+  const view = tab === 'setup' ? setupView() : tab === 'score' ? scoreView(m) : tab === 'card' ? cardView(m) : tab === 'charts' ? chartsView(m) : tab === 'log' ? logView(m) : tab === 'live' ? liveTabView(m) : matchesView(m);
   $('#app').innerHTML = topBar(m) + view + '<footer class="credit"><b>ANKA</b> <span lang="ne">अङ्क</span><br>Developed by <a href="https://rabbitsolutions.com.np" target="_blank" rel="noopener">Rabbit Solutions</a></footer>';
-  const tabs = [['score','Score',IC.score],['card','Scorecard',IC.card],['charts','Charts',IC.chart],['log','Ball log',IC.log],['matches','Matches',IC.match]];
+  const tabs = [['score','Score',IC.score],['card','Scorecard',IC.card],['charts','Charts',IC.chart],['live','Broadcast',IC_BCAST],['log','Ball log',IC.log],['matches','Matches',IC.match]];
   $('#tabs').innerHTML = m && tab !== 'setup' ? '<div>' + tabs.map(([k,l,i]) => `<button class="${tab===k?'on':''}" data-a="tab" data-v="${k}">${i}${l}</button>`).join('') + '</div>' : '';
   $('#tabs').style.display = m && tab !== 'setup' ? '' : 'none';
   const big = $('#big'); if(ui.big && m){ big.className = 'open'; big.innerHTML = bigView(m); } else { ui.big = false; big.className = ''; big.innerHTML = ''; }
@@ -2754,7 +2963,7 @@ const NE = {
   'Team A':'टिम A','Team B':'टिम B','Team':'टिम','Saved squad':'सुरक्षित टोली','Choose…':'छान्नुहोस्…','Overs per side':'प्रति टिम ओभर','Toss won by':'टस जित्ने','Elected to':'रोजाइ',
   'Bat first':'पहिले ब्याटिङ','Bowl first':'पहिले बलिङ','Players, venue & more options':'खेलाडी, मैदान र थप विकल्प','Match title':'खेलको नाम','Venue':'मैदान','Ground or school':'मैदान वा विद्यालय',
   'Players / team':'प्रति टिम खेलाडी','Balls / over':'प्रति ओभर बल','Max / bowler':'प्रति बलर बढीमा','Team A players':'टिम A का खेलाडी','Team B players':'टिम B का खेलाडी',
-  'One name per line. You can add more players later from More.':'एक लाइनमा एउटा नाम। पछि थपबाट अरू खेलाडी थप्न सकिन्छ।','One name per line':'एक लाइनमा एउटा नाम',
+  'One name per line. You can add more players later from the Menu.':'एक लाइनमा एउटा नाम। पछि थपबाट अरू खेलाडी थप्न सकिन्छ।','One name per line':'एक लाइनमा एउटा नाम',
   'Impact players':'इम्प्याक्ट खेलाडी','Optional substitutes, like the IPL':'IPL जस्तै ऐच्छिक सब्स्टिच्युट','Team A substitutes':'टिम A का सब्स्टिच्युट','Team B substitutes':'टिम B का सब्स्टिच्युट',
   'Substitutes allowed per team':'प्रति टिम सब्स्टिच्युट','When they can come in':'कहिले भित्र आउन सक्छन्','IPL rule':'IPL नियम','Any time':'जुनसुकै बेला','Any':'जुनसुकै',
   'IPL rule: one substitute per team, brought in at the start of an innings, at the end of an over or when a wicket falls. The player replaced takes no further part.':'IPL नियम: प्रति टिम एक सब्स्टिच्युट, इनिङ्स सुरु हुँदा, ओभर सकिँदा वा विकेट खस्दा भित्र आउँछ। बाहिरिने खेलाडीले पछि खेल्दैन।',
@@ -2851,7 +3060,7 @@ const NE = {
   'Dots':'डट','Wd':'वाइड','Nb':'नो बल',
   'Swipe left to undo':'फिर्ताका लागि बायाँ स्वाइप','swipe up for extras':'अतिरिक्तका लागि माथि स्वाइप','Quick start':'छिटो सुरु','Same teams again':'उही टिमबीच फेरि','Who won the toss?':'टस कसले जित्यो?',
   'Won the toss, bat first':'टस जितेर पहिले ब्याटिङ','Won the toss, bowl first':'टस जितेर पहिले बलिङ','Change teams or players first':'पहिले टिम वा खेलाडी बदल्नुहोस्','Swipe up':'माथि स्वाइप',
-  'Pick the extra, then tap the runs.':'अतिरिक्त छान्नुहोस्, अनि रन थिच्नुहोस्।','Where did it go?':'बल कता गयो?','Skip this ball':'यो बल छोड्नुहोस्','You can turn the shot map off in More.':'थपमा गएर सट मानचित्र बन्द गर्न सकिन्छ।',
+  'Pick the extra, then tap the runs.':'अतिरिक्त छान्नुहोस्, अनि रन थिच्नुहोस्।','Where did it go?':'बल कता गयो?','Skip this ball':'यो बल छोड्नुहोस्','You can turn the shot map off in the Menu.':'थपमा गएर सट मानचित्र बन्द गर्न सकिन्छ।',
   'Tap where the ball went. The batter stands in the middle; the top is straight down the ground.':'बल गएको ठाउँमा थिच्नुहोस्। ब्याटर बीचमा छन्; माथि सिधा मैदानतर्फ हो।',
   'Shot map':'सट मानचित्र','Other runs':'अन्य रन','Straight':'सिधा','Keeper':'किपर','Vibration: on':'कम्पन: खुला','Vibration: off':'कम्पन: बन्द','Vibration on':'कम्पन खुला','Vibration off':'कम्पन बन्द',
   'Short buzz on each key, double pulse on 4 and 6, strong buzz on a wicket':'हरेक बटनमा हल्का कम्पन, 4 र 6 मा दोहोरो, विकेटमा बलियो कम्पन','Shot map: on':'सट मानचित्र: खुला','Shot map: off':'सट मानचित्र: बन्द',
@@ -3058,7 +3267,7 @@ SHEETS.wagon = (m, x) => ({kicker:plural(x.runs, 'run') + ' off the bat', title:
   <div class="row" style="margin:0 0 10px;gap:10px"><p class="muted" style="font-size:13px;margin:0;flex:1">Tap where the ball went. Top is straight down the ground.</p><div class="seg mini">${[['oval','Oval'],['box','Box']].map(([k, l]) => `<button class="${groundOf(m) === k ? 'on' : ''}" data-a="wgShape" data-v="${k}">${l}</button>`).join('')}</div></div>
   <div class="wgpick" data-a="wgTap">${svgWagon({inns:[{events:[]},{events:[]}]}, [], {size:320, dark:isDark(), shape:groundOf(m)})}</div>
   <div class="stk"><button class="btn sec block" data-a="wgSkip">Skip this ball</button></div>
-  <p class="muted" style="font-size:12px;margin:10px 0 0;text-align:center">Oval for a normal ground, Box for box cricket. You can turn the shot map off in More.</p>`});
+  <p class="muted" style="font-size:12px;margin:10px 0 0;text-align:center">Oval for a normal ground, Box for box cricket. You can turn the shot map off in the Menu.</p>`});
 function wagonTap(e, el){
   const sh = ui.sheet && ui.sheet.data, m = M(); if(!sh || !m) return;
   const svg = el.querySelector('svg'), r = svg.getBoundingClientRect(), shape = groundOf(m), W = 320, H = Math.round(W * WGR(shape)), pad = 14*W/300;
@@ -3689,7 +3898,7 @@ SHEETS.qrRecv = (m, x) => ({kicker:'Share without internet', title:'Receive by Q
   <div class="qrcam"><video id="qrv" playsinline muted autoplay></video><i></i></div>
   <p class="qrst" id="qrst">${esc(x.st || 'Point the camera at the QR code on the other phone')}</p>
   <div class="qbar"><i id="qrp" style="width:${x.pct || 0}%"></i></div>
-  <p class="muted" style="font-size:12.5px;line-height:1.5">On the other phone: More, then Show QR code. Nothing goes over the internet.</p>`});
+  <p class="muted" style="font-size:12.5px;line-height:1.5">On the other phone: Menu, then Show QR code. Nothing goes over the internet.</p>`});
 function qrStatus(t, pct){ if(ui.sheet && ui.sheet.type === 'qrRecv'){ ui.sheet.data.st = t; ui.sheet.data.pct = pct; } const s = $('#qrst'), p = $('#qrp'); if(s) s.textContent = tr(t); if(p) p.style.width = pct + '%'; }
 async function qrFeed(text){
   const p = String(text || '').split('|'); if(p.length < 6 || p[0] !== 'ANKA1') return false;
@@ -3949,7 +4158,7 @@ XACT.fxToggle = () => { prefs.fx = prefs.fx === false; savePrefs(); refreshSheet
   'Show QR code':'QR कोड देखाउनुहोस्','The other phone scans it. No internet or file needed':'अर्को फोनले स्क्यान गर्छ। इन्टरनेट वा फाइल चाहिँदैन','Send by QR':'QR बाट पठाउनुहोस्','Receive by QR':'QR बाट लिनुहोस्','Share without internet':'इन्टरनेट बिना सेयर',
   'This match':'यो खेल','Whole tournament':'पूरा प्रतियोगिता','One code':'एउटा कोड','Pause':'रोक्नुहोस्','Play':'चलाउनुहोस्','All parts in, opening…':'सबै भाग आयो, खोल्दै…','Point the camera at the QR code on the other phone':'अर्को फोनको QR कोडतर्फ क्यामेरा फर्काउनुहोस्',
   'On the other phone open ANKA, go to Matches and tap Receive by QR, then point the camera here.':'अर्को फोनमा ANKA खोल्नुहोस्, खेलहरूमा गएर QR बाट लिनुहोस् थिच्नुहोस्, अनि क्यामेरा यता फर्काउनुहोस्।','The codes change by themselves.':'कोडहरू आफैँ बदलिन्छन्।',
-  'Keep the camera on them until every part is in.':'सबै भाग नआएसम्म क्यामेरा यतै राख्नुहोस्।','Turn the screen brightness up if it does not read.':'नपढिए स्क्रिनको उज्यालो बढाउनुहोस्।','On the other phone: More, then Show QR code.':'अर्को फोनमा: थप, अनि QR कोड देखाउनुहोस्।','Nothing goes over the internet.':'इन्टरनेटबाट केही जाँदैन।',
+  'Keep the camera on them until every part is in.':'सबै भाग नआएसम्म क्यामेरा यतै राख्नुहोस्।','Turn the screen brightness up if it does not read.':'नपढिए स्क्रिनको उज्यालो बढाउनुहोस्।','On the other phone: Menu, then Show QR code.':'अर्को फोनमा: थप, अनि QR कोड देखाउनुहोस्।','Nothing goes over the internet.':'इन्टरनेटबाट केही जाँदैन।',
   'That code could not be read. Try again.':'त्यो कोड पढ्न सकिएन। फेरि प्रयास गर्नुहोस्।','Import a file instead':'बरु फाइल आयात गर्नुहोस्','Open a match first':'पहिले खेल खोल्नुहोस्',
   'Sound effects: on':'ध्वनि: खुला','Sound effects: off':'ध्वनि: बन्द','Bat on ball, crowd for 4 and 6, stumps on a wicket, a bell after each over':'बलमा ब्याटको आवाज, 4 र 6 मा दर्शक, विकेटमा स्टम्प, हरेक ओभरपछि घण्टी',
   'Celebration effects: on':'उत्सव दृश्य: खुला','Celebration effects: off':'उत्सव दृश्य: बन्द','Sparks for a four, confetti for a six, fireworks for fifties and the win':'चौकामा झिल्का, छक्कामा रङ्गीन कागज, अर्धशतक र जितमा आतिशबाजी',
@@ -4389,7 +4598,7 @@ XACT.importHelp = () => openSheet('importHelp', {});
   'Powerplay':'पावरप्ले','Middle overs':'बीचका ओभर','Death overs':'अन्तिम ओभर','Phase':'चरण','Runs':'रन','Wkts':'विकेट','Batter':'ब्याटर','Bowler':'बलर','RR':'रन रेट',
   'Ball-by-ball data (CSV)':'बल-बल डाटा (CSV)','Ball-by-ball data saved':'बल-बल डाटा राखियो','None yet':'अहिलेसम्म छैन','Four':'चौका','Six':'छक्का','Other runs':'अन्य रन',
   'Tap where the ball went. Top is straight down the ground.':'बल कता गयो त्यहाँ थिच्नुहोस्। माथि भनेको सिधा मैदानतिर हो।',
-  'Oval for a normal ground, Box for box cricket. You can turn the shot map off in More.':'सामान्य मैदानका लागि गोलो, बक्स क्रिकेटका लागि बक्स। सट म्याप थपमा बन्द गर्न सकिन्छ।'
+  'Oval for a normal ground, Box for box cricket. You can turn the shot map off in the Menu.':'सामान्य मैदानका लागि गोलो, बक्स क्रिकेटका लागि बक्स। सट म्याप थपमा बन्द गर्न सकिन्छ।'
   }; Object.keys(add).forEach(k => { if(!(k in NE)) NE[k] = add[k]; });
   NE_RX.splice(NE_RX.length - 1, 0,
     [/^Quarter-final (\d)$/, 'क्वार्टरफाइनल $1'], [/^Only (\d+), the rest one over less$/, 'केवल $1 जना, बाँकीले एक ओभर कम'],
@@ -4582,7 +4791,8 @@ try { window.matchMedia('(min-width:900px)').addEventListener('change', () => re
    The scorer's data key and match shape are unchanged.
    ============================================================= */
 const OVP = new URLSearchParams((location.search.replace(/^\?/, '') + '&' + location.hash.replace(/^#/, '')).replace(/#/g, '&'));
-const OVL = OVP.has('overlay');
+const MODE = OVP.has('overlay') ? 'overlay' : OVP.has('control') ? 'control' : OVP.has('commentary') ? 'commentary' : 'scorer';
+const OVL = MODE !== 'scorer';
 const OVKEY = 'anka.ovl', OVMIR = 'anka.ovl.mirror';
 const OVC_DEF = {bug:true, card:null, inn:null, pops:true, auto:false, v:0};
 let OVC = Object.assign({}, OVC_DEF);
@@ -4601,11 +4811,11 @@ function ovlSetCtl(patch, from){
   try { localStorage.setItem(OVKEY, JSON.stringify(OVC)); } catch(e){}
   if(from !== 'bc') liveMsg({t:'ctl', c:OVC});
   if(from !== 'link') linkSend({t:'ctl', c:OVC});
-  if(OVL) ovRender(); else if(ui.sheet && ui.sheet.type === 'obs') refreshSheet();
+  if(OVL) ovRender(); else { if(ui.sheet && ui.sheet.type === 'obs') refreshSheet(); crRefresh(); }
 }
 function ovlTakeCtl(c, from){ if(!c || typeof c !== 'object' || (c.v || 0) < (OVC.v || 0)) return; OVC = Object.assign({}, OVC_DEF, c);
   if(from !== 'storage') try { localStorage.setItem(OVKEY, JSON.stringify(OVC)); } catch(e){}
-  if(OVL) ovRender(); else if(ui.sheet && ui.sheet.type === 'obs') refreshSheet(); }
+  if(OVL) ovRender(); else { if(ui.sheet && ui.sheet.type === 'obs') refreshSheet(); crRefresh(); } }
 
 /* =============================================================
    LIVE LINK: WebRTC data channel, paired by hand.
@@ -4613,7 +4823,6 @@ function ovlTakeCtl(c, from){ if(!c || typeof c !== 'object' || (c.v || 0) < (OV
    The phone scans it and answers with a reply code, which goes
    back to the laptop by copy and paste, share or typing.
    ============================================================= */
-const LK = {pc:null, dc:null, role:null, st:'idle', code:'', reply:'', err:'', offer:null, last:0, hb:null, buf:{}, pt:null, sentKey:'', peerSeen:0};
 const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', ICE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 function b32enc(u){ let bits = 0, v = 0, o = ''; for(const b of u){ v = (v << 8) | b; bits += 8; while(bits >= 5){ o += B32[(v >>> (bits - 5)) & 31]; bits -= 5; } v &= 0xFFFF; } if(bits) o += B32[(v << (5 - bits)) & 31]; return o; }
 function b32dec(s){ s = String(s || '').toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V').replace(/[^0-9A-Z]/g, '');
@@ -4666,43 +4875,47 @@ function lkDecode(code){
   if(i !== u.length - 1) throw new Error('bad');
   return x;
 }
+const LK = {role:null, st:'idle', code:'', reply:'', err:'', offer:null, pend:null, hb:null, buf:{}, pt:null, sentKey:'', peers:[], ever:false};
 function lkGather(pc, ms){ return new Promise(res => { if(pc.iceGatheringState === 'complete') return res(); const t = setTimeout(res, ms || 2500);
   pc.addEventListener('icegatheringstatechange', () => { if(pc.iceGatheringState === 'complete'){ clearTimeout(t); res(); } }); }); }
-function lkClose(){ clearInterval(LK.hb); LK.hb = null; try { LK.dc && LK.dc.close(); } catch(e){} try { LK.pc && LK.pc.close(); } catch(e){} LK.pc = null; LK.dc = null; }
-const linkOpen = () => !!(LK.dc && LK.dc.readyState === 'open');
-function lkState(st, err){ LK.st = st; if(err != null) LK.err = err; if(OVL) ovLinkPanel(); else if(ui.sheet && ui.sheet.type === 'obs') refreshSheet(); }
-function lkPeer(pc){
-  pc.onconnectionstatechange = () => { const s = pc.connectionState; if(pc !== LK.pc) return;
-    if(s === 'connected'){ if(LK.st !== 'open' && linkOpen()) lkState('open'); }
-    else if(s === 'disconnected') lkState('drop');
-    else if(s === 'failed'){ lkState('lost', 'The link dropped. Pair again to carry on.'); }
-  };
-}
-function lkWire(dc){
-  LK.dc = dc; dc.binaryType = 'arraybuffer';
-  dc.onopen = () => { LK.last = Date.now(); lkState('open', ''); lkOnOpen(); clearInterval(LK.hb); LK.hb = setInterval(lkBeat, 2000); };
-  dc.onclose = () => { if(LK.dc === dc && LK.st !== 'idle') lkState('lost', 'The link closed. Pair again to carry on.'); };
-  dc.onmessage = e => { LK.last = Date.now(); let o; try { o = JSON.parse(e.data); } catch(err){ return; }
+const lkLive = () => LK.peers.filter(p => p.dc && p.dc.readyState === 'open');
+const linkOpen = () => lkLive().length > 0;
+function lkKill(p){ if(!p) return; p.dead = true; try { p.dc && p.dc.close(); } catch(e){} try { p.pc && p.pc.close(); } catch(e){} }
+function lkClose(){ LK.peers.slice().forEach(lkKill); LK.peers = []; lkKill(LK.pend); LK.pend = null; }
+function lkRefresh(){ if(MODE === 'overlay') ovLinkPanel(); else if(ui.sheet && (ui.sheet.type === 'obs' || ui.sheet.type === 'lkLap')) refreshSheet(); if(typeof crRefresh === 'function') crRefresh(); }
+function lkState(st, err){ LK.st = st; if(err != null) LK.err = err; lkRefresh(); }
+function lkNewPeer(pc){ const p = {pc, dc:null, last:Date.now(), rtt:null, bat:null, weak:false, dead:false};
+  pc.onconnectionstatechange = () => { const s = pc.connectionState; if(p.dead) return;
+    if(s === 'failed' || s === 'closed') lkDrop(p, 'The link dropped. Pair again to carry on.');
+    else if(s === 'disconnected'){ p.weak = true; lkSync(); } else if(s === 'connected'){ p.weak = false; lkSync(); } };
+  return p; }
+function lkSync(){ if(LK.peers.length){ const all = LK.peers.every(p => p.weak); LK.st = all ? 'drop' : 'open'; } lkRefresh(); }
+function lkWireP(p, dc){
+  p.dc = dc; dc.binaryType = 'arraybuffer';
+  dc.onopen = () => { if(p.dead) return; p.last = Date.now(); if(!LK.peers.includes(p)) LK.peers.push(p); if(LK.pend === p) LK.pend = null; LK.ever = true; LK.err = ''; LK.reply = LK.role === 'phone' ? LK.reply : ''; lkSync(); lkOnOpen(p); lkHB(); };
+  dc.onclose = () => { if(!p.dead) lkDrop(p, 'The link closed. Pair again to carry on.'); };
+  dc.onmessage = e => { p.last = Date.now(); if(p.weak){ p.weak = false; lkSync(); } let o; try { o = JSON.parse(e.data); } catch(err){ return; }
     if(o.t === 'part'){ const B = LK.buf[o.id] || (LK.buf[o.id] = []); B[o.i] = o.d; if(B.filter(x => x != null).length === o.n){ delete LK.buf[o.id]; try { o = JSON.parse(B.join('')); } catch(err){ return; } } else return; }
-    lkOnMsg(o); };
+    lkOnMsg(o, p); };
   if(dc.readyState === 'open') setTimeout(() => dc.onopen(), 0);
 }
-function linkSend(o){
-  if(!linkOpen()) return false; const s = JSON.stringify(o), CH = 60000;
-  try { if(s.length <= CH) LK.dc.send(s);
-    else { const id = uid(), n = Math.ceil(s.length / CH); for(let i = 0; i < n; i++) LK.dc.send(JSON.stringify({t:'part', id, i, n, d:s.slice(i*CH, (i+1)*CH)})); } return true; }
-  catch(e){ return false; }
-}
-function lkBeat(){ if(!linkOpen()) return; linkSend({t:'hb'}); if(Date.now() - LK.last > 7000 && LK.st === 'open') lkState('drop'); else if(Date.now() - LK.last <= 7000 && LK.st === 'drop') lkState('open'); }
-
+function lkDrop(p, msg){ const i = LK.peers.indexOf(p); lkKill(p); if(i >= 0) LK.peers.splice(i, 1); else return;
+  if(!LK.peers.length){ LK.st = 'lost'; LK.err = msg; } lkSync(); }
+function lkSendTo(p, s){ const CH = 60000; try { if(s.length <= CH) p.dc.send(s); else { const id = uid(), n = Math.ceil(s.length / CH); for(let i = 0; i < n; i++) p.dc.send(JSON.stringify({t:'part', id, i, n, d:s.slice(i*CH, (i+1)*CH)})); } return true; } catch(e){ return false; } }
+function linkSend(o, except, only){ const L = lkLive().filter(p => p !== except && (!only || p === only)); if(!L.length) return false; const s = JSON.stringify(o); L.forEach(p => lkSendTo(p, s)); return true; }
+let MY_BAT = null;
+try { if(navigator.getBattery) navigator.getBattery().then(b => { const up = () => { MY_BAT = {lv:Math.round(b.level * 100), ch:!!b.charging}; }; up(); b.addEventListener('levelchange', up); b.addEventListener('chargingchange', up); }).catch(() => {}); } catch(e){}
+function lkHB(){ if(LK.hb) return; LK.hb = setInterval(() => {
+  const now = Date.now(); lkLive().forEach(p => lkSendTo(p, JSON.stringify({t:'hb', ts:now, bat:MY_BAT, role:LK.role, mode:MODE})));
+  let ch = false; LK.peers.forEach(p => { const w = now - p.last > 7000; if(w !== p.weak){ p.weak = w; ch = true; } }); if(ch) lkSync(); }, 2000); }
 /* laptop side: make the first code */
 async function lkMakeOffer(){
   lkClose(); LK.role = 'laptop'; LK.code = ''; LK.err = ''; lkState('making');
   try {
-    const pc = new RTCPeerConnection({iceServers:[]}); LK.pc = pc; lkPeer(pc);
-    lkWire(pc.createDataChannel('anka', {ordered:true}));
+    const pc = new RTCPeerConnection({iceServers:[]}), p = lkNewPeer(pc); LK.pend = p;
+    lkWireP(p, pc.createDataChannel('anka', {ordered:true}));
     await pc.setLocalDescription(await pc.createOffer()); await lkGather(pc, 3000);
-    if(pc !== LK.pc) return;
+    if(LK.pend !== p) return;
     const x = sdpPick(pc.localDescription.sdp); LK.offer = x;
     if(!x.cands.length) throw new Error('nocand');
     LK.code = lkEncode(x, 'offer', false); lkState('wait');
@@ -4711,37 +4924,37 @@ async function lkMakeOffer(){
 async function lkTakeReply(code){
   let x; try { x = lkDecode(code); } catch(e){ lkState(LK.st, 'That reply code is not complete or has a typo. Check it and try again.'); return false; }
   if(x.type !== 'answer'){ lkState(LK.st, 'That is a laptop code. Paste the reply code from the phone here.'); return false; }
-  if(!LK.pc || !LK.offer){ lkState(LK.st, 'Make a new pairing code first.'); return false; }
+  if(!LK.pend || !LK.offer){ lkState(LK.st, 'Make a new pairing code first.'); return false; }
   if(x.munged){ const d = iceHash(LK.offer.pwd); x.ufrag = d.ufrag; x.pwd = d.pwd; }
-  try { await LK.pc.setRemoteDescription({type:'answer', sdp:sdpBuild(x, 'answer')}); lkState('connecting', ''); setTimeout(() => { if(LK.st === 'connecting') lkState('connecting', 'Still trying. Check that the phone and this computer are on the same Wi-Fi.'); }, 9000); return true; }
+  try { await LK.pend.pc.setRemoteDescription({type:'answer', sdp:sdpBuild(x, 'answer')}); lkState('connecting', ''); setTimeout(() => { if(LK.st === 'connecting') lkState('connecting', 'Still trying. Check that the phone and this computer are on the same Wi-Fi.'); }, 9000); return true; }
   catch(e){ lkState(LK.st, 'That reply code does not fit this pairing code. Make a new code on both sides.'); return false; }
 }
-/* phone side: answer the laptop's code */
+/* phone side: answer a screen's code. The phone can link to several screens at once and passes control between them. */
 async function lkAnswer(code){
-  let x; try { x = lkDecode(code); } catch(e){ lkState('idle', 'That code is not complete or has a typo. Scan it again.'); return false; }
-  if(x.type !== 'offer'){ lkState('idle', 'That is a reply code. Use the code shown on the laptop.'); return false; }
-  lkClose(); LK.role = 'phone'; LK.reply = ''; LK.err = ''; lkState('making');
+  let x; try { x = lkDecode(code); } catch(e){ lkState(LK.peers.length ? LK.st : 'idle', 'That code is not complete or has a typo. Scan it again.'); return false; }
+  if(x.type !== 'offer'){ lkState(LK.peers.length ? LK.st : 'idle', 'That is a reply code. Use the code shown on the laptop.'); return false; }
+  lkKill(LK.pend); LK.pend = null; LK.role = 'phone'; LK.reply = ''; LK.err = ''; const keep = LK.peers.length ? LK.st : null; lkState('making');
   try {
-    const pc = new RTCPeerConnection({iceServers:[]}); LK.pc = pc; lkPeer(pc);
-    pc.ondatachannel = e => lkWire(e.channel);
+    const pc = new RTCPeerConnection({iceServers:[]}), p = lkNewPeer(pc); LK.pend = p;
+    pc.ondatachannel = e => lkWireP(p, e.channel);
     await pc.setRemoteDescription({type:'offer', sdp:sdpBuild(x, 'offer')});
     const ans = await pc.createAnswer(), d = iceHash(x.pwd); let munged = false;
     try { const sdp = ans.sdp.replace(/a=ice-ufrag:.*/g, 'a=ice-ufrag:' + d.ufrag).replace(/a=ice-pwd:.*/g, 'a=ice-pwd:' + d.pwd);
       await pc.setLocalDescription({type:'answer', sdp}); const got = sdpPick(pc.localDescription.sdp); munged = got.ufrag === d.ufrag && got.pwd === d.pwd; }
     catch(e){ await pc.setLocalDescription(ans); }
-    await lkGather(pc, 2500); if(pc !== LK.pc) return false;
-    const me = sdpPick(pc.localDescription.sdp);
-    LK.reply = lkEncode(me, 'answer', munged); lkState('reply');
+    await lkGather(pc, 2500); if(LK.pend !== p) return false;
+    LK.reply = lkEncode(sdpPick(pc.localDescription.sdp), 'answer', munged); lkState(keep && LK.peers.length ? keep : 'reply');
     return true;
-  } catch(e){ lkState('error', 'This phone could not answer the code. Make a new code on the laptop and try again.'); return false; }
+  } catch(e){ lkState(LK.peers.length ? LK.st : 'error', 'This phone could not answer the code. Make a new code on the laptop and try again.'); return false; }
 }
-function lkOnOpen(){ if(LK.role === 'phone'){ LK.sentKey = ''; linkPushAll(); } else linkSend({t:'hello', ctl:OVC}); }
-function lkOnMsg(o){
-  if(o.t === 'hb') return;
-  if(o.t === 'ctl'){ ovlTakeCtl(o.c, 'link'); return; }
-  if(OVL){ if(o.t === 'b'){ ovTakeBundle(o); } else if(o.t === 'm'){ ovTakeMatch(o); } }
-  else { if(o.t === 'hello'){ if(o.ctl && (o.ctl.v || 0) > (OVC.v || 0)) ovlTakeCtl(o.ctl, 'link'); else linkSend({t:'ctl', c:OVC}); linkPushAll(); }
-    else if(o.t === 'need') linkPushAll(); }
+function lkOnOpen(p){ if(LK.role === 'phone'){ LK.sentKey = ''; LK.reply = ''; linkPushAll(p); } else linkSend({t:'hello', ctl:OVC, mode:MODE}); }
+function lkOnMsg(o, p){
+  if(o.t === 'hb'){ if(o.bat) p.bat = o.bat; p.mode = o.mode || p.mode; lkSendTo(p, JSON.stringify({t:'hbr', ts:o.ts})); return; }
+  if(o.t === 'hbr'){ p.rtt = Date.now() - o.ts; return; }
+  if(o.t === 'ctl'){ ovlTakeCtl(o.c, 'link'); if(MODE === 'scorer') linkSend({t:'ctl', c:OVC}, p); return; }
+  if(MODE !== 'scorer'){ if(o.t === 'b') ovTakeBundle(o); else if(o.t === 'm') ovTakeMatch(o); }
+  else { if(o.t === 'hello'){ p.mode = o.mode; if(o.ctl && (o.ctl.v || 0) > (OVC.v || 0)){ ovlTakeCtl(o.ctl, 'link'); linkSend({t:'ctl', c:OVC}, p); } else linkSend({t:'ctl', c:OVC}, null, p); linkPushAll(p); lkSync(); }
+    else if(o.t === 'need') linkPushAll(p); }
 }
 /* scorer: what goes over the link */
 function linkBundle(){
@@ -4751,7 +4964,7 @@ function linkBundle(){
   return {t:'b', active:db.active, matches:ms, tours, teams:db.teams || null};
 }
 const bundleKey = () => { const m = M(); return (db.active || '') + '|' + (m ? tourOf(m) : '') + '|' + (m && tourOf(m) && tourDef(tourOf(m)) ? tourDef(tourOf(m)).updatedAt || '' : ''); };
-function linkPushAll(){ if(LK.role !== 'phone' || !linkOpen()) return; LK.sentKey = bundleKey(); linkSend(linkBundle()); linkSend({t:'ctl', c:OVC}); }
+function linkPushAll(only){ if(LK.role !== 'phone' || !linkOpen()) return; LK.sentKey = bundleKey(); linkSend(linkBundle(), null, only); linkSend({t:'ctl', c:OVC}, null, only); }
 function linkPushNow(full){ clearTimeout(LK.pt); LK.pt = setTimeout(() => { if(LK.role !== 'phone' || !linkOpen()) return; const m = M();
   if(full || LK.sentKey !== bundleKey()) linkPushAll(); else if(m) linkSend({t:'m', active:db.active, m}); }, 90); }
 function liveOnSave(full){ if(OVL) return; liveMsg({t:'m', active:db.active, at:Date.now()}); linkPushNow(full); }
@@ -4795,7 +5008,7 @@ function ovBug(m, S){
   const idx = S.phase === 'break' ? 0 : m.cur, d = S.d[idx], inn = m.inns[idx], bt = ovT(m, inn.bat), bw = ovT(m, inn.bowl), st = ovStatus(m, S), live = S.phase === 'live' && inn.openers;
   const ov = live ? (d.overDone ? (d.overs[d.overs.length - 1] || null) : d.overs.find(o => o.no === Math.floor(d.legal / BPO))) : null;
   const balls = ov ? ov.balls.map((b, k) => { const c = chip(b).match(/class="ball ([a-z]*)">(.*)<\/span>/); return `<i class="${c ? c[1] : ''}${k === ov.balls.length - 1 ? ' new' : ''}">${c ? c[2] : ''}</i>`; }).join('') : '';
-  const bat = id => { const b = d.byId[id]; return b ? `<p class="${id === d.s ? 'on' : ''}"><i class="mk"></i><span>${esc(b.name)}</span><b>${b.r}</b><small>${b.b}</small></p>` : ''; };
+  const bat = id => { const b = d.byId[id]; return b ? `<p class="${id === d.s ? 'on' : ''}"><i class="mk"></i><span>${esc(b.name)}</span>${ovMsTag(b)}<b>${b.r}</b><small>${b.b}</small></p>` : ''; };
   const bwr = inn.bowlerId ? d.bowlers.find(b => b.id === inn.bowlerId) : (ov ? d.bowlers.find(b => b.id === ov.bw) : null);
   const bwName = bwr ? bwr.name : (inn.bowlerId ? pname(m, inn.bowlerId) : '');
   let info;
@@ -4960,11 +5173,11 @@ function ovRateChart(m, S, k, cols){
 
 /* ---------- pop-ups: worked out by comparing each new state with the last ---------- */
 function ovSnap(m, S){ const i = m.cur, d = S.d[i], bats = {}; d.batters.forEach(b => bats[b.id] = b.r);
-  return {mid:m.id, i, n:m.inns[i].events.length, ids:m.inns[i].events.map(e => e.id), bats, crease:[d.s, d.n], phase:S.phase}; }
+  return {mid:m.id, i, n:m.inns[i].events.length, ids:m.inns[i].events.map(e => e.id), bats, crease:[d.s, d.n], phase:S.phase, bw:m.inns[i].bowlerId, legal:d.legal}; }
 function ovDiff(m, S){
   const now = ovSnap(m, S), was = OV.base; OV.base = now;
   if(!was || was.mid !== now.mid) return;
-  ovBalls(m, S, was, now);
+  ovBalls(m, S, was, now); ovAutoGfx(m, S, was, now);
   if(was.phase !== now.phase){ if(now.phase === 'break') ovPop('st', 'INNINGS BREAK', `${m.teams[m.inns[1].bat].name} need ${S.target} to win`, `${S.d[0].batName} ${S.d[0].runs}/${S.d[0].wkts} in ${oversText(S.d[0].legal)} overs`, 6500);
     if(now.phase === 'done') ovPop('st', 'RESULT', S.result || 'Match over', ovPotmText(m, S), 7000); }
 }
@@ -4993,6 +5206,7 @@ function ovPopNext(){
 }
 /* ---------- render ---------- */
 function ovRender(){
+  if(MODE !== 'overlay'){ ovPick(); modeRender(); return; }
   ovPick(); const m = ovM(), bug = $('#ovbug'), card = $('#ovcard'), wait = $('#ovwait'); if(!bug) return;
   if(!m){ bug.innerHTML = ''; bug.classList.add('off'); card.classList.remove('on'); OV.cardKey = '';
     wait.classList.add('on'); wait.innerHTML = `<div class="mk">${IC.anka}</div><b>ANKA overlay is ready</b><p>Waiting for scores. Score on this computer in the same browser, or link the scoring phone over Wi-Fi.</p><p>Press <b>L</b> to link a phone. Press <b>?</b> for the keys. This message hides once scores arrive.</p>`; return; }
@@ -5057,7 +5271,7 @@ function ovLinkPanel(){
   const stx = {idle:'Not linked', making:'Making a code…', wait:'Waiting for the phone', connecting:'Linking…', open:'Linked to the phone', drop:'Link is weak, waiting…', lost:'Link lost', error:'Could not link'}[st] || st;
   el.innerHTML = `<h3>Link a phone</h3>
     ${open ? `<p>The phone is linked. Scores and card choices from the phone show here live.</p><p class="lst">${esc(stx)}</p><button class="sec" data-ov="close">Hide this panel (L)</button> <button class="sec" data-ov="new">Pair again</button>` : `
-    <p><b>1.</b> On the phone: More, then <b>OBS overlay</b>, then <b>Scan the laptop code</b>, and point it at this QR code.</p>
+    <p><b>1.</b> On the phone: the <b>Broadcast</b> tab, then <b>Link a screen</b>, then <b>Scan the laptop code</b>, and point it at this QR code.</p>
     ${LK.code ? `<canvas id="ovqr" width="300" height="300"></canvas><p style="font-size:16px">Scoring on this same computer? Copy this code into the scorer instead:</p><div class="code" id="ovcode">${esc(grp(LK.code))}</div><button class="sec" data-ov="copy">Copy code</button>` : `<p class="lst">${esc(stx)}</p>`}
     <p style="margin-top:14px"><b>2.</b> Paste or type the reply code the phone shows:</p>
     <textarea id="ovreply" placeholder="Reply code from the phone" spellcheck="false" autocomplete="off"></textarea>
@@ -5191,6 +5405,476 @@ function copyText(t){ return (navigator.clipboard && navigator.clipboard.writeTe
 { const sd = saveDb; saveDb = function(){ sd(); liveOnSave(true); }; }
 if(!OVL && LIVE.bc) LIVE.bc.onmessage = e => { const o = e.data || {}; if(o.t === 'ctl') ovlTakeCtl(o.c, 'bc'); };
 if(!OVL) addEventListener('storage', e => { if(e.key === OVKEY){ try { ovlTakeCtl(JSON.parse(e.newValue), 'storage'); } catch(err){} } });
+
+
+/* =============================================================
+   FEATURES 12: ANKA BROADCAST
+   Control room (scoring app tab, #control page), captions, ticker,
+   holding screens, banners, sting, logo, automatic graphics,
+   win chances, tournament cards, themes, layout, sound, stream
+   delay, commentator page (#commentary) and a phone that links to
+   several screens at once. New fields live in anka.ovl only; the
+   scorer's data and match shape are unchanged.
+   ============================================================= */
+Object.assign(OVC_DEF, {lower:null, ticker:null, hold:null, fx:null, theme:'night', pos:'bottom', size:'full', logo:null, logoPos:'tr', sound:false, delay:0, autoOver:true, autoBowler:true, autoMs:true, every:9, autoCards:null});
+OVC = Object.assign({}, OVC_DEF, OVC);
+OV_CARDS.push(['win','Win chances','Y'], ['leaders','Stats leaders','U'], ['fixtures','Fixtures','J'], ['awards','Awards','K']);
+const THEMES = [['night','Night'],['day','Daylight'],['neon','Neon'],['classic','Classic']];
+const HOLDS = [['soon','Starting soon'],['drinks','Drinks break'],['rain','Rain delay'],['break','Innings break'],['thanks','Thanks for watching']];
+const BANNERS = [['review','Review'],['out','Out'],['notout','Not out']];
+const RD_KEY = 'anka.rundown', BC_KEY = 'anka.bc';
+let BCP = {comm:'', venueNote:'', tickText:'', l1:'', l2:'', soonMins:10};
+try { const b = JSON.parse(localStorage.getItem(BC_KEY)); if(b && typeof b === 'object') BCP = Object.assign(BCP, b); } catch(e){}
+const bcSave = () => { try { localStorage.setItem(BC_KEY, JSON.stringify(BCP)); } catch(e){} };
+
+const IC_MENU = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>';
+const IC_BCAST = '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 14h6M7 10.5h3"/><circle cx="17" cy="10" r="1.4" fill="currentColor" stroke="none"/><path d="M9 21h6"/></svg>';
+Object.assign(NE, {'Broadcast':'प्रसारण','Menu':'मेनु','Match':'खेल','Share':'साझा','Settings':'सेटिङ','Help and transfer':'मद्दत र पठाउने','Broadcast control room':'प्रसारण नियन्त्रण कक्ष','Link a screen':'स्क्रिन जोड्नुहोस्'});
+XACT.obsLink = () => openSheet('obs', {});
+/* ---------- helpers ---------- */
+const nameOfId = (m, id) => { for(const t of ['A','B']){ const p = findPlayer(m, t, id); if(p) return {p, t}; } return null; };
+function tourLine(m, name){
+  const tn = tourOf(m); if(!tn) return null;
+  try { const r = Object.values(careerStats(tn)).find(z => tkey(z.name) === tkey(name)); return r || null; } catch(e){ return null; }
+}
+function winChance(m, S){
+  const d = S.d[1], B = d.maxBalls - d.legal, R = S.target - d.runs, maxW = Math.max(1, m.teams[m.inns[1].bat].players.length - 1), W = Math.max(0, maxW - d.wkts);
+  if(R <= 0) return 1; if(B <= 0 || W <= 0) return 0;
+  const crr = d.legal ? d.runs / d.legal : 1.2, rate = .55 * Math.max(.6, crr) + .45 * 1.25, res = .45 + .55 * Math.pow(W / maxW, .8);
+  const exp = B * rate * res, sd = 2.5 + 1.15 * Math.sqrt(B);
+  const z = (exp - R + .5) / sd, p = 1 / (1 + Math.exp(-1.702 * z));
+  return Math.max(.01, Math.min(.99, p));
+}
+function ovMsTag(b){ if(OVC.autoMs === false || b.out) return ''; const t = [50, 100].find(x => b.r < x && x - b.r <= 6); return t ? `<em class="mc">${t - b.r} TO ${t}</em>` : ''; }
+
+/* ---------- extra full-screen cards ---------- */
+{ const base = ovCard; ovCard = function(key, m, S){
+  const glass = h => `<div class="cd ov-glass">${h}</div>`, tn = tourOf(m);
+  if(key === 'win'){
+    if(m.inns[1].openers && S.phase !== 'break'){ const p = S.phase === 'done' ? (S.winner === m.inns[1].bat ? 1 : S.winner ? 0 : .5) : winChance(m, S), A = ovT(m, m.inns[1].bat), B = ovT(m, m.inns[0].bat), d = S.d[1];
+      const pa = Math.round(p * 100), B2 = d.maxBalls - d.legal, need = Math.max(0, S.target - d.runs);
+      return glass(cdHead(A, 'Win chances · estimate', ovTitle(m), null) + `<div class="cd-b"><div class="wp"><div class="wp-t"><span>${ovBadge(A)}<b>${esc(A.ini)}</b></span><b class="num">${pa}%</b></div><div class="wp-bar"><i style="width:${pa}%;${tcVars(A.color)};background:var(--tc)"></i><i style="width:${100 - pa}%;${tcVars(B.color)};background:var(--tc)"></i></div><div class="wp-t r"><b class="num">${100 - pa}%</b><span><b>${esc(B.ini)}</b>${ovBadge(B)}</span></div></div>
+        <div class="prs wp-f"><p><span>Runs needed</span><b>${need}</b></p><p><span>Balls left</span><b>${B2}</b></p><p><span>Wickets in hand</span><b>${Math.max(0, m.teams[m.inns[1].bat].players.length - 1 - d.wkts)}</b></p><p><span>Required rate</span><b>${B2 > 0 ? (need / (B2 / BPO)).toFixed(2) : '–'}</b></p><p><span>Current rate</span><b>${runRate(d.runs, d.legal)}</b></p></div>
+        <div class="cd-sub" style="text-align:center">From runs needed, balls left and wickets in hand</div></div>`); }
+    const d = S.d[0], A = ovT(m, m.inns[0].bat), crr = d.legal ? d.runs / (d.legal / BPO) : 0, left = (d.maxBalls - d.legal) / BPO;
+    const at = r => Math.round(d.runs + r * left), rates = [crr, Math.max(crr, 6) + 2, Math.max(crr, 6) + 4].map(r => Math.round(r * 10) / 10);
+    return glass(cdHead(A, 'Projected score', A.name, `${d.runs}/${d.wkts}`, oversText(d.legal) + ' of ' + innOv(m, 0) + ' overs') + `<div class="cd-b"><div class="pj">${rates.map((r, k) => `<div class="pj-c ${k ? '' : 'on'}"><small>${k ? 'At ' + r.toFixed(1) + ' an over' : 'At the current rate ' + r.toFixed(2)}</small><b class="num">${d.legal ? at(r) : '–'}</b></div>`).join('')}</div></div>`);
+  }
+  if(key === 'leaders'){
+    if(!tn) return glass(cdHead(ovT(m, 'A'), 'Stats leaders', ovTitle(m), null) + '<div class="empty">This match is not part of a tournament</div>');
+    const P = Object.values(careerStats(tn)), bat = P.filter(p => p.r > 0).sort((a, b) => b.r - a.r || a.b - b.b).slice(0, 5), bwl = P.filter(p => p.w > 0).sort((a, b) => b.w - a.w || a.rc / (a.ov || 1) - b.rc / (b.ov || 1)).slice(0, 5);
+    const six = P.filter(p => p.x6 > 0).sort((a, b) => b.x6 - a.x6)[0];
+    return glass(cdHead(ovT(m, 'A'), 'Stats leaders', tn, null) + `<div class="cd-b"><div class="cd-cols"><div><div class="cd-sub">Most runs</div><div class="prs">${bat.map(p => `<p><span>${esc(p.name)}<small>${esc(teamLook(p.team).ini)}</small></span><b>${p.r}<small>${plural(p.inn, 'inn')}</small></b></p>`).join('') || '<p class="mut">None yet</p>'}</div></div>
+      <div><div class="cd-sub">Most wickets</div><div class="prs">${bwl.map(p => `<p><span>${esc(p.name)}<small>${esc(teamLook(p.team).ini)}</small></span><b>${p.w}<small>econ ${bowlEcon(p)}</small></b></p>`).join('') || '<p class="mut">None yet</p>'}</div></div></div>
+      ${six ? `<div class="cd-line"><span class="hl">Most sixes: ${esc(six.name)}, ${six.x6}</span></div>` : ''}</div>`);
+  }
+  if(key === 'fixtures'){
+    const t = tn && tourDef(tn); if(!t) return glass(cdHead(ovT(m, 'A'), 'Fixtures', ovTitle(m), null) + '<div class="empty">No fixtures made for this tournament</div>');
+    const L = t.fixtures.filter(f => fixState(f).st !== 'done').slice(0, 7);
+    return glass(cdHead(ovT(m, 'A'), 'Coming up', tn, null) + `<div class="cd-b">${L.length ? `<table class="ovt"><tbody>${L.map(f => { const [a, b] = fixTeams(t, f), st = fixState(f).st; return `<tr class="${st === 'live' ? 'on' : ''}"><td>${ovBadge(teamLook(a))}${esc(a)} <span class="mut">v</span> ${esc(b)}</td><td class="mut">${esc(fixName(f))}</td><td>${st === 'live' ? 'LIVE' : esc([f.date, f.time].filter(Boolean).join(' ') || '')}</td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Every fixture is played</div>'}</div>`);
+  }
+  if(key === 'awards'){
+    if(!tn) return glass(cdHead(ovT(m, 'A'), 'Awards', ovTitle(m), null) + '<div class="empty">This match is not part of a tournament</div>');
+    const a = tourAwards(tn), row = (l, p, v) => p ? `<p><span>${l}<small>${esc(p.name)} · ${esc(teamLook(p.team).ini)}</small></span><b>${v}</b></p>` : '';
+    return glass(cdHead(a.champ ? teamLook(a.champ) && Object.assign({name:a.champ}, teamLook(a.champ)) : ovT(m, 'A'), a.champ ? 'Champions' : 'Tournament awards so far', a.champ || tn, null) + `<div class="cd-b">${a.champ ? `<div class="cd-line"><span class="hl">${esc(a.champ)} · ${esc(a.line || '')}</span></div>` : ''}<div class="prs" style="margin-top:14px">${row('Player of the tournament', a.pot, a.pot ? potLine(a.pot) : '')}${row('Most runs', a.bat, a.bat ? a.bat.r : '')}${row('Most wickets', a.bowl, a.bowl ? a.bowl.w : '')}${row('Most sixes', a.six, a.six ? a.six.x6 : '')}${row('Best fielder', a.field, a.field ? a.field.ct + a.field.st + a.field.ro : '')}</div></div>`);
+  }
+  return base(key, m, S);
+}; }
+
+/* ---------- captions, ticker, holding screens, logo (HTML builders, also used by the preview) ---------- */
+function ovLowerHTML(m, S, L){
+  if(!L) return '';
+  let lk = ovT(m, 'A'), kick = '', title = '', line = '', chips = '';
+  if(L.k === 'player'){ const f = nameOfId(m, L.id); if(!f) return ''; lk = ovT(m, f.t); kick = esc(lk.name); title = f.p.name;
+    const parts = []; [0, 1].forEach(i => { const d = S.d[i]; const b = d.byId[f.p.id]; if(b && (b.b || b.r || b.out)) parts.push(`${b.r}${b.out ? '' : '*'} (${b.b})`); const w = d.bowlers.find(x => x.id === f.p.id); if(w && (w.balls || w.r)) parts.push(`${w.w}-${w.r} (${oversText(w.balls)})`); });
+    line = parts.length ? 'Today ' + parts.join(' · ') : 'In the line-up today';
+    const r = tourLine(m, f.p.name); if(r && r.mt) chips = [r.r ? `<i><b>${r.r}</b>runs</i>` : '', r.r ? `<i><b>${sr(r.r, r.b)}</b>SR</i>` : '', r.w ? `<i><b>${r.w}</b>wkts</i>` : '', `<i><b>${r.mt}</b>${r.mt === 1 ? 'match' : 'matches'}</i>`].join(''); }
+  else if(L.k === 'comm'){ kick = 'Commentary'; title = L.names || 'Commentary team'; line = ovTitle(m); }
+  else if(L.k === 'venue'){ kick = 'Venue'; title = m.venue || 'Today\'s ground'; line = [matchDate(m).toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'}), plural(m.overs, 'over') + ' a side', tourOf(m)].filter(Boolean).join(' · '); }
+  else if(L.k === 'text'){ kick = L.a ? '' : ''; title = L.a || ''; line = L.b || ''; if(!title && !line) return ''; }
+  else if(L.k === 'bowler' || L.k === 'over'){ return ovAutoHTML(m, S, L); }
+  const ic = L.k === 'comm' ? LT_MIC : L.k === 'venue' ? LT_PIN : L.k === 'text' ? IC.anka : '';
+  return `<div class="lt3" style="${L.k === 'player' ? tcVars(lk.color) : 'background:none'}"><div class="lt-a"${L.k === 'player' ? '' : ' style="background:linear-gradient(120deg,#F3931E,#C8640C)"'}>${ic ? `<span class="lt-ic">${ic}</span>` : ovBadge(lk)}</div><div class="lt-b">${kick ? `<small>${kick}</small>` : ''}<b>${esc(title)}</b>${line ? `<em>${esc(line)}</em>` : ''}</div>${chips ? `<div class="lt-c">${chips}</div>` : ''}</div>`;
+}
+function ovAutoHTML(m, S, L){
+  const i = L.inn != null ? L.inn : m.cur, d = S.d[i], bwlk = ovT(m, m.inns[i].bowl);
+  if(L.k === 'bowler'){ const w = d.bowlers.find(b => b.id === L.id), nm = w ? w.name : pname(m, L.id), r = tourLine(m, nm);
+    return `<div class="lt3 au" style="${tcVars(bwlk.color)}"><div class="lt-a">${ovBadge(bwlk)}</div><div class="lt-b"><small>${w && w.balls ? 'Back on to bowl' : 'New bowler'}</small><b>${esc(nm)}</b><em>${w && (w.balls || w.r) ? `Today ${w.w}-${w.r} in ${oversText(w.balls)} overs, economy ${econ(w.r, w.balls)}` : 'First over of the day'}</em></div>${r && r.balls ? `<div class="lt-c"><i><b>${r.w}</b>wkts</i><i><b>${bowlEcon(r)}</b>econ</i></div>` : ''}</div>`; }
+  const ov = d.overs.find(o => o.no === L.no); if(!ov) return '';
+  const w = d.bowlers.find(b => b.id === ov.bw), balls = ov.balls.map(b => { const c = chip(b).match(/class="ball ([a-z]*)">(.*)<\/span>/); return `<i class="${c ? c[1] : ''}">${c ? c[2] : ''}</i>`; }).join('');
+  const blk = ovT(m, m.inns[i].bat);
+  return `<div class="lt3 au lt-ov" style="${tcVars(blk.color)}"><div class="lt-b"><small>End of over ${L.no + 1}</small><b>${plural(ov.runs, 'run')}${ov.wk ? ' · ' + plural(ov.wk, 'wicket') : ''}</b><div class="dots">${balls}</div></div><div class="lt-c col"><i><b>${d.runs}/${d.wkts}</b>score</i>${w ? `<i><b>${w.w}-${w.r}</b>${esc(String(w.name).split(' ').slice(-1)[0])}</i>` : ''}<i><b>${i === 1 && S.phase === 'live' ? ((S.target - d.runs) / Math.max(1 / BPO, (d.maxBalls - d.legal) / BPO)).toFixed(2) : runRate(d.runs, d.legal)}</b>${i === 1 && S.phase === 'live' ? 'RRR' : 'CRR'}</i></div></div>`;
+}
+function ovTickItems(m, S){
+  const T = OVC.ticker || {}, tn = tourOf(m), out = [];
+  if(T.mode === 'text') return [T.text || BCP.tickText || 'Welcome to the live stream'];
+  if(T.mode === 'fixtures'){ const t = tn && tourDef(tn); if(t) t.fixtures.filter(f => fixState(f).st === 'todo').slice(0, 8).forEach(f => { const [a, b] = fixTeams(t, f); out.push(`${fixName(f)}: ${a} v ${b}${f.time ? ' · ' + f.time : ''}`); }); return out.length ? out : ['No more fixtures']; }
+  const ms = tn ? tourMatches(tn) : [m];
+  ms.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 10).forEach(x => { const s = summarize(x); if(!x.inns[0].openers) return;
+    const sc = k => x.inns[k].openers ? `${x.teams[x.inns[k].bat].ini || teamIni(x.teams[x.inns[k].bat].name)} ${s.d[k].runs}/${s.d[k].wkts} (${oversText(s.d[k].legal)})` : '';
+    out.push([sc(0), sc(1)].filter(Boolean).join(' v ') + (s.phase === 'done' ? ' · ' + s.result : x.id === m.id ? ' · LIVE' : '')); });
+  if(T.text) out.push(T.text);
+  return out.length ? out : [ovTitle(m)];
+}
+function ovTickerHTML(m, S){
+  if(!OVC.ticker) return ''; const items = ovTickItems(m, S), txt = items.map(t => `<span>${esc(t)}</span>`).join('<i>◆</i>'), len = items.join(' ').length;
+  const lab = OVC.ticker.mode === 'fixtures' ? 'COMING UP' : OVC.ticker.mode === 'text' ? 'NEWS' : tourOf(m) ? 'SCORES' : 'LIVE';
+  return `<div class="tk"><div class="tk-l">${lab}</div><div class="tk-m"><div class="tk-r" style="animation-duration:${Math.max(18, Math.round(len / 7))}s">${txt}<i>◆</i>${txt}<i>◆</i></div></div></div>`;
+}
+function ovHoldHTML(m, S){
+  const H = OVC.hold; if(!H) return '';
+  const A = ovT(m, 'A'), B = ovT(m, 'B'), title = (HOLDS.find(h => h[0] === H.k) || [, ''])[1];
+  let line = '';
+  if(H.k === 'soon') line = `<span class="hd-clock" data-at="${H.at || 0}">${ovClock(H.at)}</span>`;
+  else if(H.k === 'break') line = S.phase === 'break' || m.inns[1].openers ? `${esc(m.teams[m.inns[1].bat].name)} need <em>${S.target}</em> to win` : 'Back soon';
+  else if(H.k === 'thanks') line = S.phase === 'done' ? esc(S.result || '') : 'See you next match';
+  else if(H.k === 'rain') line = 'Play will resume when the weather clears';
+  else line = 'Play resumes shortly';
+  const sc = k => m.inns[k].openers ? `<small class="num">${S.d[k].runs}/${S.d[k].wkts}</small>` : '';
+  const scOf = t => m.inns[0].bat === t ? sc(0) : sc(1);
+  return `<div class="hd k-${H.k}" style="--ta:${A.color};--tb:${B.color}"><div class="hd-bg"></div><div class="hd-in">
+    <div class="hd-kick">${esc(ovTitle(m))}</div><div class="hd-title">${esc(title)}</div>
+    <div class="hd-teams"><div style="${tcVars(A.color)}">${ovBadge(A)}<b>${esc(A.name)}</b>${scOf('A')}</div><span>V</span><div style="${tcVars(B.color)}">${ovBadge(B)}<b>${esc(B.name)}</b>${scOf('B')}</div></div>
+    <div class="hd-line">${line}</div><div class="hd-foot">${m.venue ? esc(m.venue) + ' · ' : ''}${matchDate(m).toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'})}</div></div>
+    <div class="hd-brand"><span class="mk">${IC.anka}</span>ANKA</div></div>`;
+}
+function ovClock(at){ const s = Math.max(0, Math.round(((at || 0) - Date.now()) / 1000)); return at ? (s ? String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') : 'Starting now') : 'Starting soon'; }
+function ovLogoHTML(){ return OVC.logo ? `<div class="lg ${OVC.logoPos === 'tl' ? 'tl' : 'tr'}"><img src="${esc(OVC.logo)}" alt=""></div>` : ''; }
+function ovBannerHTML(m, S, F){
+  const lab = (BANNERS.find(b => b[0] === F.k) || [, ''])[1], d = S.d[m.cur], who = F.who || (d.byId[d.s] ? d.byId[d.s].name : '');
+  return `<div class="bn k-${F.k}"><div class="bn-w">${F.k === 'review' ? 'Decision pending' : esc(lab)}</div>${F.k === 'review' ? `<div class="bn-s">${esc(lab)} · ${esc(who)}</div>` : who ? `<div class="bn-s">${esc(who)}</div>` : ''}</div>`;
+}
+const LT_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';
+const LT_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+const STING_HTML = () => `<div class="stg"><i></i><i></i><i></i><i></i><div class="stg-m">${IC.anka}</div></div>`;
+
+/* ---------- overlay: extra layers, themes, layout ---------- */
+function ovExtras(m, S){
+  const st = $('#ovs'); if(!st) return;
+  const lay = id => { let el = document.getElementById(id); if(!el){ el = document.createElement('div'); el.id = id; st.insertBefore(el, $('#ovpop')); } return el; };
+  const root = $('#ovl'); THEMES.forEach(t => root.classList.toggle('th-' + t[0], (OVC.theme || 'night') === t[0])); root.classList.toggle('pos-top', OVC.pos === 'top'); root.classList.toggle('compact', OVC.size === 'compact'); root.classList.toggle('tick-on', !!OVC.ticker);
+  const set = (el, html, key, id) => { if(el._k === key) return false; el._k = key; const had = !!el.firstChild;
+    if(id && el._id === id && html && had && !el.firstChild.classList.contains('out')){ el.innerHTML = html; const f = el.firstChild; if(f) f.classList.add('in', 'on', 'still'); return true; }
+    el._id = id; if(!html){ if(had){ const old = el.firstChild; old.classList.add('out'); setTimeout(() => { if(el._k === key) el.innerHTML = ''; }, 500); } return true; }
+    el.innerHTML = html; const f = el.firstChild; if(f){ f.classList.add('in'); void f.offsetWidth; f.classList.add('on'); } return true; };
+  const bk = OV.bugKey;
+  set(lay('ovtick'), m && OVC.ticker ? ovTickerHTML(m, S) : '', JSON.stringify([OVC.ticker, OVC.ticker && OVC.ticker.mode !== 'text' ? bk : 0]), JSON.stringify(OVC.ticker));
+  set(lay('ovlogo'), ovLogoHTML(), (OVC.logo || '').length + OVC.logoPos);
+  const L = OVC.lower; set(lay('ovlower'), m && L ? ovLowerHTML(m, S, L) : '', JSON.stringify([L, L && L.k === 'player' ? bk : 0]), JSON.stringify(L));
+  $('#ovpop') && $('#ovpop').classList.toggle('up', !!L);
+  set(lay('ovhold'), m && OVC.hold ? ovHoldHTML(m, S) : '', JSON.stringify([OVC.hold, OVC.hold ? bk : 0]), JSON.stringify(OVC.hold));
+  lay('ovauto'); lay('ovfx');
+  if(OVC.fx && OVC.fx.id && OVC.fx.id !== OV.fxSeen){ OV.fxSeen = OVC.fx.id; if(Date.now() - (OVC.fx.t || 0) < 15000 && m) ovPlayFx(m, S, OVC.fx); }
+}
+function ovPlayFx(m, S, F){
+  const el = $('#ovfx'); if(!el) return;
+  if(F.k === 'sting'){ el.innerHTML = STING_HTML(); ovSound('sting'); setTimeout(() => { if(el.firstChild && el.firstChild.classList.contains('stg')) el.innerHTML = ''; }, 1700); return; }
+  el.innerHTML = ovBannerHTML(m, S, F); const b = el.firstChild; void b.offsetWidth; b.classList.add('on'); ovSound(F.k === 'out' ? 'out' : 'pop');
+  setTimeout(() => { b.classList.add('out'); setTimeout(() => { if(b.parentNode) b.remove(); }, 500); }, 5200);
+}
+function ovAutoGfx(m, S, was, now){
+  if(MODE !== 'overlay' || OV.preview) return;
+  if(was.i !== now.i) return;
+  const i = now.i, d = S.d[i];
+  if(OVC.autoOver !== false && now.legal > was.legal && now.legal % BPO === 0 && now.legal > 0 && S.phase === 'live'){ ovAutoShow({k:'over', no:now.legal / BPO - 1, inn:i}, m, S, 6500); return; }
+  if(OVC.autoBowler !== false && now.bw && now.bw !== was.bw && S.phase === 'live') ovAutoShow({k:'bowler', id:now.bw, inn:i}, m, S, 6000);
+}
+function ovAutoShow(L, m, S, ms){
+  const el = $('#ovauto'); if(!el) return; const html = ovAutoHTML(m, S, L); if(!html) return;
+  clearTimeout(OV.autoT2); el.innerHTML = html; const f = el.firstChild; void f.offsetWidth; f.classList.add('on'); ovSound('soft');
+  OV.autoT2 = setTimeout(() => { f.classList.add('out'); setTimeout(() => { if(f.parentNode) f.remove(); }, 500); }, ms);
+}
+/* sound: short synthesized swooshes, off unless turned on */
+let OVA = null;
+function ovSound(kind){
+  if(!OVC.sound || OV.preview || MODE !== 'overlay') return;
+  try { OVA = OVA || new (window.AudioContext || window.webkitAudioContext)(); if(OVA.state === 'suspended') OVA.resume();
+    const t = OVA.currentTime, len = kind === 'sting' ? .9 : kind === 'soft' ? .35 : .55, buf = OVA.createBuffer(1, Math.ceil(OVA.sampleRate * len), OVA.sampleRate), ch = buf.getChannelData(0);
+    for(let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 1.6);
+    const src = OVA.createBufferSource(), f = OVA.createBiquadFilter(), g = OVA.createGain(); src.buffer = buf; f.type = 'bandpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(kind === 'out' ? 300 : 500, t); f.frequency.exponentialRampToValueAtTime(kind === 'out' ? 120 : 3200, t + len * .8);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(kind === 'soft' ? .12 : .3, t + .05); g.gain.exponentialRampToValueAtTime(.001, t + len);
+    src.connect(f); f.connect(g); g.connect(OVA.destination); src.start(t);
+    if(kind === 'sting' || kind === 'out'){ const o = OVA.createOscillator(), og = OVA.createGain(); o.frequency.setValueAtTime(kind === 'out' ? 110 : 220, t); o.frequency.exponentialRampToValueAtTime(55, t + .5); og.gain.setValueAtTime(.25, t); og.gain.exponentialRampToValueAtTime(.001, t + .6); o.connect(og); og.connect(OVA.destination); o.start(t); o.stop(t + .6); }
+  } catch(e){}
+}
+{ const pp = ovPopNext; ovPopNext = function(){ if(OV.popQ.length) ovSound('pop'); return pp(); }; }
+{ const r0 = ovRender; ovRender = function(){ r0(); if(MODE === 'overlay'){ const m = ovM(); ovExtras(m, m ? sum(m) : null); } }; }
+setInterval(() => { document.querySelectorAll('.hd-clock').forEach(c => { c.textContent = ovClock(+c.dataset.at); }); }, 1000);
+/* stream delay: score data waits the set number of seconds before it shows */
+const ovDelayMs = () => MODE === 'overlay' && !OV.preview ? Math.max(0, Math.min(120, +OVC.delay || 0)) * 1000 : 0;
+{ const tb = ovTakeBundle, tm = ovTakeMatch, ll = ovLoadLocal;
+  ovTakeBundle = o => { const d = ovDelayMs(); if(d) setTimeout(() => tb(o), d); else tb(o); };
+  ovTakeMatch = o => { const d = ovDelayMs(); if(d) setTimeout(() => tm(o), d); else tm(o); };
+  ovLoadLocal = function(){ const d = ovDelayMs(); if(!d || !OV.booted) return ll(); const raw = localStorage.getItem(KEY);
+    setTimeout(() => { try { const r = JSON.parse(raw); if(r && r.matches){ OV.local = r; const a = r.matches[r.active]; OV.lastLocal = a ? a.updatedAt || 0 : 0; } } catch(e){} ovRender(); }, d); }; }
+/* overlay keys added by the broadcast module */
+document.addEventListener('keydown', e => { if(MODE !== 'overlay' || OV.preview || (e.target.closest && e.target.closest('textarea,input')) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toUpperCase();
+  if(k === 'X') ovlSetCtl({card:null, auto:false, lower:null, hold:null, ticker:null, bug:false});
+  else if(k === 'S') ovlSetCtl({fx:{id:uid(), k:'sting', t:Date.now()}});
+  else if(k === 'M') ovlSetCtl({ticker:OVC.ticker ? null : {mode:'scores'}});
+  else return; e.preventDefault(); }, true);
+
+/* =============================================================
+   CONTROL ROOM: scoring app tab, and the #control page
+   ============================================================= */
+const CR = {tab:'live', pv:null, pvLabel:'', f:{}};
+function rdLoad(){ try { const r = JSON.parse(localStorage.getItem(RD_KEY)); if(r && Array.isArray(r.items)) return r; } catch(e){} return rdDefault(); }
+function rdDefault(){ return {i:-1, items:[
+  {l:'Starting soon', p:{hold:{k:'soon'}, card:null, lower:null}}, {l:'Toss', p:{hold:null, card:'toss'}}, {l:'Line-ups', p:{card:'lineup'}},
+  {l:'Venue caption', p:{card:null, lower:{k:'venue'}}}, {l:'Scorebug only', p:{card:null, lower:null, hold:null, bug:true}},
+  {l:'Innings break', p:{hold:{k:'break'}, card:null, lower:null}}, {l:'Scorebug only', p:{card:null, lower:null, hold:null, bug:true}},
+  {l:'Result', p:{hold:null, card:'result', lower:null}}, {l:'Awards', p:{card:'awards'}}, {l:'Thanks for watching', p:{hold:{k:'thanks'}, card:null}}]}; }
+let RD = rdLoad();
+const rdSave = () => { try { localStorage.setItem(RD_KEY, JSON.stringify(RD)); } catch(e){} };
+function crTake(p, label){
+  const patch = JSON.parse(JSON.stringify(p));
+  if(patch.hold && patch.hold.k === 'soon' && !patch.hold.at) patch.hold.at = Date.now() + Math.max(0, +BCP.soonMins || 0) * 60000;
+  if(patch.fx) patch.fx = Object.assign({}, patch.fx, {id:uid(), t:Date.now()});
+  if('card' in patch && !('auto' in patch)) patch.auto = false;
+  ovlSetCtl(patch); CR.pv = null; CR.pvLabel = ''; vib(12);
+}
+function crPick(p, label){ if(prefs.crInstant){ crTake(p, label); return; } CR.pv = p; CR.pvLabel = label; crRefresh(); }
+function crOnAir(){
+  const c = OVC, bits = [];
+  if(c.hold) bits.push((HOLDS.find(h => h[0] === c.hold.k) || [, 'Holding screen'])[1]);
+  if(c.auto) bits.push('Cards turning'); else if(c.card) bits.push((OV_CARDS.find(x => x[0] === c.card) || [, c.card])[1]);
+  if(c.lower) bits.push({player:'Player caption', comm:'Commentators caption', venue:'Venue caption', text:'Text caption'}[c.lower.k] || 'Caption');
+  if(c.ticker) bits.push('Ticker');
+  bits.push(c.bug !== false ? 'Scorebug' : 'Scorebug hidden');
+  return bits.join(' · ');
+}
+function crPreviewHTML(m, S, patch){
+  const keep = OVC; OVC = Object.assign({}, OVC, patch || {}, patch && 'card' in patch ? {auto:false} : {});
+  let h = '';
+  try {
+    const want = OVC.card;
+    h += OVC.hold ? `<div id="ovhold">${ovHoldHTML(m, S).replace('class="hd ', 'class="hd on ')}</div>` : '';
+    h += OVC.ticker ? `<div id="ovtick">${ovTickerHTML(m, S)}</div>` : '';
+    h += OVC.logo ? `<div id="ovlogo">${ovLogoHTML()}</div>` : '';
+    h += want ? `<div class="ov-card on${['lineup','bat'].includes(want) ? ' tall' : ''}">${ovCard(want, m, S)}</div>` : '';
+    h += OVC.lower ? `<div id="ovlower">${ovLowerHTML(m, S, OVC.lower).replace('class="lt3', 'class="lt3 on')}</div>` : '';
+    h += patch && patch.fx ? `<div id="ovfx">${patch.fx.k === 'sting' ? '<div class="pv-note">ANKA logo wipe, 1 second</div>' : ovBannerHTML(m, S, patch.fx).replace('class="bn ', 'class="bn on ')}</div>` : '';
+    h += `<div class="ov-bug${OVC.bug === false ? ' off' : ''}">${ovBug(m, S)}</div>`;
+    const cls = ['pv', 'th-' + (OVC.theme || 'night'), OVC.pos === 'top' ? 'pos-top' : '', OVC.size === 'compact' ? 'compact' : ''].join(' ');
+    h = `<div id="ovl" class="${cls}"><div class="ov-stage">${h}</div></div>`;
+  } catch(e){ h = '<div class="muted">Preview not available</div>'; }
+  OVC = keep; return h;
+}
+function crFitPreview(){ document.querySelectorAll('#ovl.pv').forEach(p => { const s = p.querySelector('.ov-stage'); if(s) s.style.transform = `scale(${(p.clientWidth / 1920).toFixed(4)})`; }); }
+addEventListener('resize', crFitPreview);
+function crStatus(){
+  const live = lkLive(), n = live.length;
+  if(LK.role === 'phone' && n){ const rt = live.map(p => p.rtt).filter(x => x != null); return {cls: LK.st === 'drop' ? 'wait' : 'open', t:`Linked to ${plural(n, 'screen')}${rt.length ? ' · ' + Math.max(...rt) + ' ms' : ''}${LK.st === 'drop' ? ' · signal weak' : ''}`}; }
+  if(LK.role === 'laptop' && n){ const p = live[0], b = p.bat; return {cls: LK.st === 'drop' ? 'wait' : 'open', t:`Linked to the scoring phone${p.rtt != null ? ' · ' + p.rtt + ' ms' : ''}${b ? ' · phone battery ' + b.lv + '%' + (b.ch ? ' charging' : '') : ''}`}; }
+  if(LK.st === 'lost') return {cls:'lost', t:'Link lost. Pair again to carry on'};
+  if(['making','reply','wait','connecting'].includes(LK.st)) return {cls:'wait', t:'Pairing…'};
+  return {cls:'', t: MODE === 'scorer' ? 'No screen linked yet' : 'Not linked to the phone yet'};
+}
+function crView(m){
+  if(!m) return `<div class="stack"><div class="card cta"><h3>No match open</h3><p>Open or start a match to run graphics.</p></div></div>`;
+  const S = sum(m), seg = [['live','Live'],['gfx','Graphics'],['look','Look'],['setup','Set-up']];
+  const st = crStatus(), f = CR.f;
+  const head = `<div class="card cr-top"><div class="row" style="gap:10px"><div class="obs-st ${st.cls}" style="flex:1"><i></i>${esc(st.t)}</div><button class="btn sec" data-a="crLink">${IC.qr}${MODE === 'scorer' ? 'Link a screen' : 'Link phone'}</button></div>
+    <div class="cr-air"><small>ON AIR</small><b>${esc(crOnAir())}</b></div>
+    <div class="two" style="margin-top:10px"><button class="btn red" data-a="crPanic">Hide everything</button><button class="btn sec" data-a="obsBug">${OVC.bug !== false ? 'Hide scorebug' : 'Show scorebug'}</button></div></div>
+    <div class="seg cr-seg">${seg.map(([k, l]) => `<button class="${CR.tab === k ? 'on' : ''}" data-a="crTab" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const pv = `<div class="card cr-pv"><div class="row"><h2 class="sec" style="margin:0">${CR.pv ? 'Preview: ' + esc(CR.pvLabel) : 'On air now'}</h2>${CR.pv ? '<span class="pv-dot pv">PREVIEW</span>' : '<span class="pv-dot">LIVE</span>'}</div>
+    <div class="cr-mon">${crPreviewHTML(m, S, CR.pv)}</div>
+    ${CR.pv ? `<div class="two" style="margin-top:10px"><button class="btn" data-a="crTake">Take to air</button><button class="btn sec" data-a="crClearPv">Cancel</button></div>` : `<p class="muted" style="font-size:12.5px;margin:8px 0 0">Tap a graphic below to see it here first, then Take to put it on air.</p>`}
+    <label class="cr-sw"><input type="checkbox" data-a="crInstant" ${prefs.crInstant ? 'checked' : ''}> Put graphics on air at once, without a preview</label></div>`;
+  let body = '';
+  if(CR.tab === 'live'){
+    const rd = RD.items.map((it, k) => `<div class="rd ${k === RD.i ? 'on' : ''}"><span class="num">${k + 1}</span><b>${esc(it.l)}</b><button class="linkbtn" data-a="crRdGo" data-v="${k}">Take</button><button class="pen" data-a="crRdDel" data-v="${k}" aria-label="Remove">✕</button></div>`).join('');
+    body = pv + `<div class="card"><div class="row"><h2 class="sec" style="margin:0">Running order</h2><button class="btn" data-a="crRdNext">Next ▶</button></div>
+      <p class="muted" style="font-size:12.5px;margin:6px 0 8px">${RD.i >= 0 && RD.items[RD.i] ? 'On air: ' + esc(RD.items[RD.i].l) + (RD.items[RD.i + 1] ? '. Next: ' + esc(RD.items[RD.i + 1].l) : '') : 'Next takes the first item.'}</p>
+      <div class="rds">${rd}</div><div class="two" style="margin-top:8px"><button class="btn sec" data-a="crRdAdd" ${CR.pv ? '' : 'disabled'}>Add preview here</button><button class="btn sec" data-a="crRdReset">Reset order</button></div></div>
+      <div class="card"><h2 class="sec">Full-screen cards</h2><div class="obs-grid">${OV_CARDS.map(c => `<button class="chip ${OVC.card === c[0] && !OVC.auto ? 'on' : ''}" data-a="crCard" data-v="${c[0]}">${c[1]}</button>`).join('')}</div>
+      <div class="two" style="margin-top:8px"><button class="btn sec" data-a="crCardOff" ${OVC.card || OVC.auto ? '' : 'disabled'}>Hide the card</button><button class="btn sec" data-a="crInn">${OVC.inn === 0 ? '1st innings' : OVC.inn === 1 ? '2nd innings' : 'Live innings'}</button></div></div>
+      <div class="card"><h2 class="sec">Instant</h2><div class="obs-grid">${BANNERS.map(b => `<button class="chip" data-a="crBanner" data-v="${b[0]}">${b[1]}</button>`).join('')}<button class="chip" data-a="crSting">Logo wipe</button></div>
+      <p class="muted" style="font-size:12.5px;margin:8px 0 0">Banners show for 5 seconds over the stream. The logo wipe covers a camera change.</p></div>`;
+  } else if(CR.tab === 'gfx'){
+    const opts = t => squadNow(m, t).concat(benchOf(m, t)).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+    const d = S.d[m.cur];
+    body = pv + `<div class="card"><h2 class="sec">Captions</h2>
+      <label class="f"><span>Player</span><select id="cr-pl" data-a="crNoop"><optgroup label="${esc(m.teams.A.name)}">${opts('A')}</optgroup><optgroup label="${esc(m.teams.B.name)}">${opts('B')}</optgroup></select></label>
+      <div class="two"><button class="btn sec" data-a="crCapPl">Player caption</button><button class="btn sec" data-a="crCapStr" ${d.s ? '' : 'disabled'}>Batter on strike</button></div>
+      <label class="f" style="margin-top:10px"><span>Commentators</span><input id="cr-comm" data-cf="comm" value="${esc(f.comm != null ? f.comm : BCP.comm)}" placeholder="Names, like Ram and Sita"></label>
+      <div class="two"><button class="btn sec" data-a="crCapComm">Commentators</button><button class="btn sec" data-a="crCapVenue">Venue and date</button></div>
+      <label class="f" style="margin-top:10px"><span>Your own caption</span><input id="cr-l1" data-cf="l1" value="${esc(f.l1 != null ? f.l1 : BCP.l1)}" placeholder="Big line"></label>
+      <label class="f"><input id="cr-l2" data-cf="l2" value="${esc(f.l2 != null ? f.l2 : BCP.l2)}" placeholder="Small line under it" aria-label="Small line"></label>
+      <div class="two"><button class="btn sec" data-a="crCapText">Text caption</button><button class="btn sec" data-a="crCapOff" ${OVC.lower ? '' : 'disabled'}>Hide caption</button></div></div>
+      <div class="card"><h2 class="sec">Ticker</h2><div class="chips">${[['scores','Scores'],['fixtures','Fixtures'],['text','My message']].map(([k, l]) => `<button class="chip ${OVC.ticker && OVC.ticker.mode === k ? 'on' : ''}" data-a="crTick" data-v="${k}">${l}</button>`).join('')}<button class="chip" data-a="crTick" data-v="" ${OVC.ticker ? '' : 'disabled'}>Off</button></div>
+      <label class="f" style="margin-top:10px"><span>Message</span><input id="cr-tt" data-cf="tickText" value="${esc(f.tickText != null ? f.tickText : BCP.tickText)}" placeholder="Like: Next match at 3 PM, free entry"></label></div>
+      <div class="card"><h2 class="sec">Holding screens</h2><div class="obs-grid">${HOLDS.map(h => `<button class="chip ${OVC.hold && OVC.hold.k === h[0] ? 'on' : ''}" data-a="crHold" data-v="${h[0]}">${h[1]}</button>`).join('')}<button class="chip" data-a="crHold" data-v="" ${OVC.hold ? '' : 'disabled'}>End it</button></div>
+      <label class="f" style="margin-top:10px"><span>Starting soon countdown, minutes</span><input id="cr-mins" data-cf="soonMins" type="number" inputmode="numeric" min="0" max="180" value="${esc(f.soonMins != null ? f.soonMins : BCP.soonMins)}"></label></div>
+      <div class="card"><h2 class="sec">Automatic graphics</h2>${[['autoOver','Over summary after each over'],['autoBowler','Bowler card when a bowler comes on'],['autoMs','Runs to a fifty or hundred on the scorebug'],['pops','Pop-ups for fours, sixes, wickets and fifties']].map(([k, l]) => `<label class="cr-sw"><input type="checkbox" data-a="crToggle" data-v="${k}" ${OVC[k] !== false ? 'checked' : ''}> ${l}</label>`).join('')}</div>
+      <div class="card"><h2 class="sec">Cards turning by themselves</h2><label class="cr-sw"><input type="checkbox" data-a="crToggle" data-v="auto" ${OVC.auto ? 'checked' : ''}> Turn the cards like a carousel</label>
+      <div class="chips" style="margin:8px 0">${[6,9,12,15].map(s => `<button class="chip ${+OVC.every === s ? 'on' : ''}" data-a="crEvery" data-v="${s}">${s} s</button>`).join('')}</div>
+      <div class="obs-grid">${OV_AUTO.concat(['win','leaders']).map(k => `<button class="chip ${(OVC.autoCards || OV_AUTO).includes(k) ? 'on' : ''}" data-a="crAutoCard" data-v="${k}">${(OV_CARDS.find(c => c[0] === k) || [, k])[1]}</button>`).join('')}</div></div>`;
+  } else if(CR.tab === 'look'){
+    body = pv + `<div class="card"><h2 class="sec">Theme</h2><div class="obs-grid">${THEMES.map(([k, l]) => `<button class="chip ${(OVC.theme || 'night') === k ? 'on' : ''}" data-a="crSet" data-k="theme" data-v="${k}">${l}</button>`).join('')}</div></div>
+      <div class="card"><h2 class="sec">Scorebug</h2><div class="chips"><button class="chip ${OVC.pos !== 'top' ? 'on' : ''}" data-a="crSet" data-k="pos" data-v="bottom">At the bottom</button><button class="chip ${OVC.pos === 'top' ? 'on' : ''}" data-a="crSet" data-k="pos" data-v="top">At the top</button></div>
+      <div class="chips" style="margin-top:8px"><button class="chip ${OVC.size !== 'compact' ? 'on' : ''}" data-a="crSet" data-k="size" data-v="full">Full</button><button class="chip ${OVC.size === 'compact' ? 'on' : ''}" data-a="crSet" data-k="size" data-v="compact">Compact</button></div></div>
+      <div class="card"><h2 class="sec">Your logo or sponsor</h2>${OVC.logo ? `<div class="cr-logo"><img src="${esc(OVC.logo)}" alt="Logo"></div>` : '<p class="muted" style="font-size:13px">A PNG with a see-through background looks best. It stays on this device and the linked screens.</p>'}
+      <div class="two"><button class="btn sec" data-a="crLogo">${OVC.logo ? 'Change logo' : 'Add a logo'}</button>${OVC.logo ? '<button class="btn sec" data-a="crLogoOff">Remove</button>' : '<span></span>'}</div>
+      ${OVC.logo ? `<div class="chips" style="margin-top:8px"><button class="chip ${OVC.logoPos === 'tl' ? 'on' : ''}" data-a="crSet" data-k="logoPos" data-v="tl">Top left</button><button class="chip ${OVC.logoPos !== 'tl' ? 'on' : ''}" data-a="crSet" data-k="logoPos" data-v="tr">Top right</button></div>` : ''}
+      <input type="file" id="cr-logo-in" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hide"></div>
+      <div class="card"><h2 class="sec">Sound</h2><label class="cr-sw"><input type="checkbox" data-a="crToggle" data-v="sound" ${OVC.sound ? 'checked' : ''}> Short swooshes with pop-ups, banners and the logo wipe</label>
+      <p class="muted" style="font-size:12.5px;margin:6px 0 0">In OBS, tick Control audio via OBS on the browser source to mix it.</p></div>`;
+  } else {
+    const out = OVC.out || '1080', size = {720:'1280 × 720', 1080:'1920 × 1080', 2160:'3840 × 2160'}[out];
+    body = `<div class="card"><h2 class="sec">Overlay in OBS</h2><ol class="guide obs"><li>Add a <b>Browser</b> source, untick Local file, and paste this address:</li></ol>
+      <div class="obs-url">${esc(ovlUrl())}</div><div class="two" style="margin-top:8px"><button class="btn sec" data-a="crCopy" data-v="overlay">${IC.copy} Copy</button><button class="btn sec" data-a="obsPreview">${IC.screen} Open</button></div>
+      <div class="chips" style="margin:12px 0 6px">${[['720','720p'],['1080','1080p'],['2160','4K']].map(([k, l]) => `<button class="chip ${out === k ? 'on' : ''}" data-a="crSet" data-k="out" data-v="${k}">${l}</button>`).join('')}</div>
+      <ol class="guide obs" start="2"><li>Set the source to <b>${size}</b>, the same as your OBS canvas. The graphics scale to fit.</li><li>To link this phone: right-click the source, Interact, press <b>L</b>, then tap Link a screen here and scan.</li></ol></div>
+      <div class="card"><h2 class="sec">Control page for the laptop</h2><p class="muted" style="font-size:13px;line-height:1.5">Big buttons for the person running graphics. In OBS: Docks, then Custom Browser Docks, then paste this. Or open it in any browser and link it to this phone too.</p>
+      <div class="obs-url">${esc(ovlUrl().replace('#overlay', '#control'))}</div><button class="btn sec block" style="margin-top:8px" data-a="crCopy" data-v="control">${IC.copy} Copy</button></div>
+      <div class="card"><h2 class="sec">Commentator screen</h2><p class="muted" style="font-size:13px;line-height:1.5">Live stats and talking points for the commentators, on a laptop or tablet. Link it to this phone the same way.</p>
+      <div class="obs-url">${esc(ovlUrl().replace('#overlay', '#commentary'))}</div><button class="btn sec block" style="margin-top:8px" data-a="crCopy" data-v="commentary">${IC.copy} Copy</button></div>
+      <div class="card"><h2 class="sec">Stream delay</h2><p class="muted" style="font-size:13px;line-height:1.5">If your stream runs behind the ground, the score waits this long so it matches the video. Cards you pick still show at once.</p>
+      <div class="chips">${[0,3,5,10,15,30].map(s => `<button class="chip ${(+OVC.delay || 0) === s ? 'on' : ''}" data-a="crSet" data-k="delay" data-v="${s}">${s ? s + ' s' : 'None'}</button>`).join('')}</div></div>
+      <div class="card"><h2 class="sec">Overlay keys</h2><p class="muted" style="font-size:13px;line-height:1.6">In the Interact window: <b>B</b> scorebug, <b>1</b>-<b>8</b>, <b>Q W E R T Y U J K</b> cards, <b>A</b> carousel, <b>M</b> ticker, <b>S</b> logo wipe, <b>X</b> hide everything, <b>Esc</b> hide the card, <b>L</b> link, <b>?</b> all keys.</p></div>`;
+  }
+  return `<div class="stack cr">${head}${body}</div>`;
+}
+function crRefresh(){
+  if(MODE === 'control'){ ctlRender(); return; }
+  if(MODE !== 'scorer' || ui.tab !== 'live') return;
+  const a = document.activeElement; if(a && a.closest && a.closest('#app') && /INPUT|TEXTAREA|SELECT/.test(a.tagName)){ CR.dirty = true; return; }
+  if(ui.sheet) { CR.dirty = true; return; }
+  const y = scrollY; render(); window.scrollTo(0, y);
+}
+document.addEventListener('focusout', () => { if(CR.dirty){ CR.dirty = false; setTimeout(crRefresh, 30); } });
+document.addEventListener('input', e => { const k = e.target && e.target.dataset && e.target.dataset.cf; if(k){ CR.f[k] = e.target.value; BCP[k] = e.target.value; bcSave(); } });
+document.addEventListener('change', e => { const el = e.target; if(!el) return;
+  if(el.id === 'cr-logo-in'){ const file = el.files && el.files[0]; if(!file) return; const rd = new FileReader(); rd.onload = () => { const img = new Image(); img.onload = () => { const s = Math.min(1, 360 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); ovlSetCtl({logo:c.toDataURL('image/png')}); }; img.src = String(rd.result); }; rd.readAsDataURL(file); el.value = ''; }
+  if(el.dataset && el.dataset.a === 'crToggle'){ const k = el.dataset.v; if(k === 'auto') ovlSetCtl({auto:el.checked, card:null}); else ovlSetCtl({[k]:el.checked}); }
+  if(el.dataset && el.dataset.a === 'crInstant'){ prefs.crInstant = el.checked; savePrefs(); }
+});
+XACT.crNoop = () => {};
+XACT.crTab = (el, v) => { CR.tab = v; crRefresh(); };
+XACT.crLink = () => { if(MODE === 'scorer') openSheet('obs', {}); else { openSheet('lkLap', {}); if(!['wait','connecting'].includes(LK.st) || !LK.code) lkMakeOffer(); } };
+XACT.crPanic = () => { crTake({card:null, auto:false, lower:null, hold:null, ticker:null, bug:false}); vib([30, 30, 60]); };
+XACT.crTake = () => { if(CR.pv) crTake(CR.pv, CR.pvLabel); };
+XACT.crClearPv = () => { CR.pv = null; crRefresh(); };
+XACT.crCard = (el, v) => crPick({card:v, hold:null}, (OV_CARDS.find(c => c[0] === v) || [, v])[1]);
+XACT.crCardOff = () => crTake({card:null, auto:false});
+XACT.crInn = () => { const n = OVC.inn == null ? 0 : OVC.inn === 0 ? 1 : null; ovlSetCtl({inn:n}); };
+XACT.crBanner = (el, v) => crTake({fx:{k:v}});
+XACT.crSting = () => crTake({fx:{k:'sting'}});
+XACT.crRdNext = () => { if(!RD.items.length) return; RD.i = Math.min(RD.items.length - 1, RD.i + 1); rdSave(); crTake(RD.items[RD.i].p, RD.items[RD.i].l); };
+XACT.crRdGo = (el, v) => { RD.i = +v; rdSave(); crTake(RD.items[RD.i].p, RD.items[RD.i].l); };
+XACT.crRdDel = (el, v) => { RD.items.splice(+v, 1); if(RD.i >= RD.items.length) RD.i = RD.items.length - 1; rdSave(); crRefresh(); };
+XACT.crRdAdd = () => { if(!CR.pv) return; const at = RD.i >= 0 ? RD.i + 1 : RD.items.length; RD.items.splice(at, 0, {l:CR.pvLabel, p:CR.pv}); rdSave(); toast('Added to the running order', 'ok'); crRefresh(); };
+XACT.crRdReset = () => { RD = rdDefault(); rdSave(); crRefresh(); };
+XACT.crCapPl = () => { const id = ($('#cr-pl') || {}).value; const m = M(); const f = m && nameOfId(m, id); if(f) crPick({lower:{k:'player', id}}, f.p.name + ' caption'); };
+XACT.crCapStr = () => { const m = M(); const d = sum(m).d[m.cur]; if(d.s) crPick({lower:{k:'player', id:d.s}}, pname(m, d.s) + ' caption'); };
+XACT.crCapComm = () => { const v = String(CR.f.comm != null ? CR.f.comm : BCP.comm).trim(); if(!v){ toast('Type the commentators\' names first', 'bad'); return; } crPick({lower:{k:'comm', names:v}}, 'Commentators'); };
+XACT.crCapVenue = () => crPick({lower:{k:'venue'}}, 'Venue and date');
+XACT.crCapText = () => { const a = String(CR.f.l1 != null ? CR.f.l1 : BCP.l1).trim(), b = String(CR.f.l2 != null ? CR.f.l2 : BCP.l2).trim(); if(!a && !b){ toast('Type a caption first', 'bad'); return; } crPick({lower:{k:'text', a, b}}, 'Text caption'); };
+XACT.crCapOff = () => crTake({lower:null});
+XACT.crTick = (el, v) => { if(!v){ crTake({ticker:null}); return; } const text = String(CR.f.tickText != null ? CR.f.tickText : BCP.tickText).trim(); crPick({ticker:{mode:v, text}}, {scores:'Ticker: scores', fixtures:'Ticker: fixtures', text:'Ticker: message'}[v]); };
+XACT.crHold = (el, v) => { if(!v){ crTake({hold:null}); return; } crPick({hold:{k:v}, card:null}, (HOLDS.find(h => h[0] === v) || [, v])[1]); };
+XACT.crEvery = (el, v) => ovlSetCtl({every:+v});
+XACT.crAutoCard = (el, v) => { const L = (OVC.autoCards || OV_AUTO).slice(), i = L.indexOf(v); if(i >= 0) L.splice(i, 1); else L.push(v); ovlSetCtl({autoCards:L}); };
+XACT.crSet = (el, v) => { const k = el.dataset.k; ovlSetCtl({[k]: k === 'delay' ? +v : v}); };
+XACT.crLogo = () => { const i = $('#cr-logo-in'); if(i) i.click(); };
+XACT.crLogoOff = () => ovlSetCtl({logo:null});
+XACT.crCopy = (el, v) => { const u = ovlUrl().replace('#overlay', '#' + v); copyText(u).then(ok => toast(ok ? 'Address copied' : 'Select the address and copy it', ok ? 'ok' : 'bad')); };
+XACT.obsOpen = () => { closeSheet(); ui.tab = 'live'; render(); window.scrollTo(0, 0); };
+/* carousel list follows the chosen cards and time */
+{ const al = ovAutoList; ovAutoList = function(m, S){ const pick = OVC.autoCards; return (pick ? OV_AUTO.concat(['win','leaders']).filter(k => pick.includes(k)) : al(m, S)).filter(k => (k !== 'table' && k !== 'leaders' || tourOf(m)) && (k !== 'rrr' || (m.inns[1].openers && S.d[1].overs.length))); }; }
+if(!OVP.get('every')) OVP.set('every', '');
+{ const at = ovAutoTick; ovAutoTick = function(m, S, step){ const want = Math.max(4, +OVC.every || 9) * 1000; if(OV.autoT && OV.autoEvery !== want){ clearInterval(OV.autoT); OV.autoT = null; } OV.autoEvery = want; if(!OVP.get('every')) OVP.set('every', String(want / 1000)); else if(+OVP.get('every') * 1000 !== want && OV.autoSetBy === 'ctl') OVP.set('every', String(want / 1000)); OV.autoSetBy = 'ctl'; return at(m, S, step); }; }
+
+/* ---------- laptop pairing sheet (control and commentary pages) ---------- */
+SHEETS.lkLap = () => {
+  const open = linkOpen(), st = crStatus();
+  return {kicker:'Link the scoring phone', title:'Link phone', html: open ? `<div class="obs-st open"><i></i>${esc(st.t)}</div><p class="muted" style="font-size:13px;line-height:1.5">Scores and graphics from the phone show here live.</p><button class="btn sec block" data-a="lkNew">Pair again</button>` : `
+    <ol class="guide obs"><li>On the phone: Broadcast tab, then <b>Link a screen</b>, then scan this code.</li></ol>
+    ${LK.code ? `<div class="qrbox"><canvas id="lk-qr" width="400" height="400"></canvas></div><div class="obs-code" style="font-size:12px">${esc(grp(LK.code))}</div><button class="btn sec block" style="margin-top:8px" data-a="lkCopy">${IC.copy} Copy code</button>` : `<p class="muted">${esc(st.t)}</p>`}
+    <ol class="guide obs" start="2"><li>Paste or type the reply code the phone shows:</li></ol>
+    <textarea class="obs-in" id="lk-reply" placeholder="Reply code" spellcheck="false" autocomplete="off"></textarea>
+    <div class="two" style="margin-top:8px"><button class="btn" data-a="lkGo">Link</button><button class="btn sec" data-a="lkNew">New code</button></div>
+    ${LK.err ? `<p style="color:#F0465A;font-size:13px">${esc(LK.err)}</p>` : ''}`};
+};
+function lkDrawQR(){ const cv = $('#lk-qr'); if(!cv || !LK.code) return; const q = QR.encode(Array.from(new TextEncoder().encode('ANKAL:' + LK.code)), 'M'), z = 4, n = q.size + 2 * z, px = Math.max(3, Math.floor(400 / n)), x = cv.getContext('2d'); cv.width = cv.height = n * px;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#000'; for(let y = 0; y < q.size; y++) for(let k = 0; k < q.size; k++) if(q.mod[y][k]) x.fillRect((k + z) * px, (y + z) * px, px, px); }
+{ const rs = refreshSheet; refreshSheet = function(){ rs(); if(ui.sheet && ui.sheet.type === 'lkLap') lkDrawQR(); }; }
+XACT.lkNew = () => lkMakeOffer();
+XACT.lkCopy = () => copyText(LK.code).then(ok => toast(ok ? 'Code copied' : 'Select the code and copy it', ok ? 'ok' : 'bad'));
+XACT.lkGo = () => { const v = ($('#lk-reply') || {}).value || ''; lkTakeReply(v); };
+
+/* =============================================================
+   #control and #commentary pages
+   ============================================================= */
+function modeRender(){ if(MODE === 'control') ctlRender(); else if(MODE === 'commentary') commRender(); }
+function modeHeader(title){
+  const st = crStatus();
+  return `<header class="top"><div class="brand"><div class="mark ak">${IC.anka}</div><div><b>ANKA<span class="dv">${esc(title)}</span></b><small>${esc(st.t)}</small></div></div>
+    <div class="tr"><button class="lang thm" data-a="crLink" aria-label="Link phone">${IC.qr}</button></div></header>`;
+}
+function ctlRender(){ const a = $('#app'); if(!a) return; const act = document.activeElement; if(act && act.closest && act.closest('#app') && /INPUT|TEXTAREA|SELECT/.test(act.tagName)){ CR.dirty = true; return; }
+  const m = ovM(); a.innerHTML = modeHeader('Control room') + crView(m) + '<footer class="credit"><b>ANKA</b> broadcast control<br>Developed by <a href="https://rabbitsolutions.com.np" target="_blank" rel="noopener">Rabbit Solutions</a></footer>'; crFitPreview(); }
+function commRender(){
+  const a = $('#app'); if(!a) return; const m = ovM();
+  if(!m){ a.innerHTML = modeHeader('Commentary') + `<div class="stack"><div class="card cta"><h3>Waiting for scores</h3><p>Link this screen to the scoring phone with the button at the top right, or score in this same browser.</p></div></div>`; return; }
+  const S = sum(m), i = S.phase === 'break' ? 0 : m.cur, d = S.d[i], inn = m.inns[i], st = ovStatus(m, S), A = ovT(m, inn.bat);
+  const bats = [d.s, d.n].map(id => d.byId[id]).filter(Boolean), bw = inn.bowlerId ? d.bowlers.find(b => b.id === inn.bowlerId) : null;
+  const tps = commPoints(m, S, i);
+  const last = d.overs.slice(-3).reverse().map(o => `<div class="cm-ov"><b>Over ${o.no + 1}</b><span>${o.balls.map(chip).join('')}</span><em class="num">${o.runs}</em></div>`).join('');
+  const parts = d.parts.filter(p => p.balls || p.runs), cp = parts[parts.length - 1];
+  const tn = tourOf(m); let rec = '';
+  if(tn){ try { const P = Object.values(careerStats(tn)), tb = P.slice().sort((x, y) => y.r - x.r)[0], tw = P.slice().sort((x, y) => y.w - x.w)[0];
+    const tops = tourMatches(tn).map(x => { const s = summarize(x); return [0, 1].filter(k => x.inns[k].openers).map(k => ({t:x.teams[x.inns[k].bat].name, r:s.d[k].runs, w:s.d[k].wkts})); }).flat().sort((x, y) => y.r - x.r)[0];
+    rec = `<div class="card"><h2 class="sec">${esc(tn)} so far</h2><div class="cm-kv">${tb && tb.r ? `<p><span>Most runs</span><b>${esc(tb.name)} ${tb.r}</b></p>` : ''}${tw && tw.w ? `<p><span>Most wickets</span><b>${esc(tw.name)} ${tw.w}</b></p>` : ''}${tops ? `<p><span>Highest total</span><b>${esc(tops.t)} ${tops.r}/${tops.w}</b></p>` : ''}</div></div>`; } catch(e){} }
+  a.innerHTML = modeHeader('Commentary') + `<div class="stack cm">
+    <div class="card cm-score" style="${tcVars(A.color)}"><div class="row"><div><small>${esc(ovTitle(m))} · ${innName(i)}</small><h2>${esc(A.name)}</h2></div><div class="cm-big num">${d.runs}/${d.wkts}<small>${oversText(d.legal)} / ${innOv(m, i)}</small></div></div><div class="cm-st">${st.k === 'done' ? esc(st.text) : st.text}</div></div>
+    <div class="card"><h2 class="sec">Talking points</h2><ul class="cm-tp">${tps.map(t => `<li>${esc(t)}</li>`).join('') || '<li>They build as the match goes on.</li>'}</ul></div>
+    <div class="cm-grid"><div class="card"><h2 class="sec">At the crease</h2>${bats.map(b => `<div class="cm-p ${b.id === d.s ? 'on' : ''}"><b>${esc(b.name)}${b.id === d.s ? ' *' : ''}</b><span class="num">${b.r} (${b.b}) · 4s ${b.x4} · 6s ${b.x6} · SR ${sr(b.r, b.b)}</span></div>`).join('') || '<p class="muted">—</p>'}
+      ${cp ? `<div class="cm-p"><b>Partnership</b><span class="num">${cp.runs} off ${cp.balls}</span></div>` : ''}</div>
+      <div class="card"><h2 class="sec">Bowling</h2>${bw ? `<div class="cm-p on"><b>${esc(bw.name)}</b><span class="num">${bw.w}-${bw.r} (${oversText(bw.balls)}) · econ ${econ(bw.r, bw.balls)} · dots ${bw.dots}</span></div>` : ''}${d.bowlers.filter(b => b !== bw && b.balls).slice(0, 4).map(b => `<div class="cm-p"><b>${esc(b.name)}</b><span class="num">${b.w}-${b.r} (${oversText(b.balls)})</span></div>`).join('')}</div></div>
+    <div class="card"><h2 class="sec">Last overs</h2>${last || '<p class="muted">None yet</p>'}</div>
+    <div class="card"><h2 class="sec">Phases</h2><div class="cm-kv">${phases(m, S, i).map(p => `<p><span>${p.l} <small>${p.range}</small></span><b>${p.runs}/${p.wk} · RR ${p.rr}</b></p>`).join('')}</div></div>
+    ${rec}</div>`;
+}
+function commPoints(m, S, i){
+  const d = S.d[i], out = [], inn = m.inns[i];
+  [d.s, d.n].forEach(id => { const b = d.byId[id]; if(!b) return; const t = [50, 100].find(x => b.r < x && x - b.r <= 10); if(t) out.push(`${b.name} needs ${t - b.r} more for a ${t === 50 ? 'fifty' : 'hundred'}.`); if(b.x6 >= 2) out.push(`${b.name} has hit ${b.x6} sixes.`);
+    const r = tourLine(m, b.name); if(r && r.mt > 1) out.push(`${b.name} has ${r.r} runs in ${r.inn} innings this tournament.`); });
+  const parts = d.parts.filter(p => p.balls || p.runs), cp = parts[parts.length - 1];
+  if(cp && cp.open && cp.runs >= 20){ const best = Math.max(...parts.map(p => p.runs)); out.push(`Partnership of ${cp.runs} off ${cp.balls} balls${cp.runs >= best && parts.length > 1 ? ', the best of the innings' : ''}.`); }
+  const L = d.overs.slice(-3), lr = L.reduce((a, o) => a + o.runs, 0), lb = L.reduce((a, o) => a + o.balls.filter(b => (b.ex === 'none' || b.ex === 'nb') && !b.ot && (b.bat === 4 || b.bat === 6)).length, 0);
+  if(L.length >= 2) out.push(`${lr} runs from the last ${plural(L.length, 'over')}${lb ? ', with ' + lb + (lb === 1 ? ' boundary' : ' boundaries') : ''}.`);
+  const bw = inn.bowlerId && d.bowlers.find(b => b.id === inn.bowlerId); if(bw && bw.balls >= BPO) out.push(`${bw.name}: ${bw.w}-${bw.r}, economy ${econ(bw.r, bw.balls)}${bw.m ? ', ' + plural(bw.m, 'maiden') : ''}.`);
+  if(i === 1 && S.phase === 'live'){ const need = S.target - d.runs, left = d.maxBalls - d.legal; out.push(`${d.batName} need ${need} off ${left} balls. Win chances about ${Math.round(winChance(m, S) * 100)}%.`); }
+  else if(i === 0 && d.legal >= BPO * 2) out.push(`Run rate ${runRate(d.runs, d.legal)}. At this rate they reach about ${Math.round(d.runs / d.legal * d.maxBalls)}.`);
+  const ex = d.ex.total; if(ex >= 8) out.push(`${ex} extras given so far.`);
+  return out.slice(0, 8);
+}
+setInterval(() => { if(MODE === 'commentary') commRender(); if(MODE === 'control' && lkLive().length) { const s = $('.cr-top .obs-st'); if(s){ const st = crStatus(); s.className = 'obs-st ' + st.cls; s.innerHTML = '<i></i>' + esc(st.t); } } }, 4000);
+
+/* ---------- boot for the extra modes, preview frames ---------- */
+{ const ob = ovBoot; ovBoot = function(){
+  if(MODE === 'overlay'){ OV.preview = OVP.has('preview'); ob(); OV.booted = true; OV.fxSeen = OVC.fx && OVC.fx.id; ovRender(); return; }
+  document.documentElement.classList.add('mode-' + MODE); document.title = MODE === 'control' ? 'ANKA control room' : 'ANKA commentary';
+  save = function(){}; saveDb = function(){}; ui.tab = 'overlay';
+  themeApply(); render = function(){ modeRender(); }; ovLoadLocal(); ovLoadMirror(); OV.booted = true;
+  addEventListener('storage', e => { if(e.key === KEY){ ovLoadLocal(); ovRender(); } else if(e.key === OVKEY){ try { ovlTakeCtl(JSON.parse(e.newValue), 'storage'); } catch(err){} } else if(e.key === RD_KEY){ RD = rdLoad(); crRefresh(); } });
+  if(LIVE.bc) LIVE.bc.onmessage = e => { const o = e.data || {}; if(o.t === 'm'){ ovLoadLocal(); if(o.at) OV.lastLocal = Math.max(OV.lastLocal, o.at); ovRender(); } else if(o.t === 'ctl') ovlTakeCtl(o.c, 'bc'); };
+  ovRender(); setTimeout(crFitPreview, 50);
+}; }
+
+/* ---------- scoring app: menu in the top bar, Broadcast tab ---------- */
+{ const os = openSheet; openSheet = function(type, data){ os(type, data); const sh = $('#sheet'); if(sh) sh.classList.toggle('full', type === 'more'); if(type === 'more') setTimeout(() => { const q = $('#mnq'); if(q && !('ontouchstart' in window)) q.focus(); }, 60); }; }
+{ const mo = SHEETS.more; SHEETS.more = function(m, x){ const r = mo(m, x); r.title = 'Menu'; r.kicker = m ? m.title : 'ANKA'; r.html = `<input class="mn-q" id="mnq" type="search" placeholder="Search the menu" autocomplete="off" aria-label="Search the menu">` + r.html + '<p class="muted mn-none" style="display:none;text-align:center;margin:24px 0">Nothing matches</p>'; return r; }; }
+document.addEventListener('input', e => { if(e.target && e.target.id === 'mnq'){ const q = e.target.value.trim().toLowerCase(), b = $('#shb'); if(!b) return; let any = false;
+  b.querySelectorAll('.mi').forEach(el => { const hit = !q || el.textContent.toLowerCase().includes(q); el.style.display = hit ? '' : 'none'; if(hit) any = true; });
+  b.querySelectorAll('h4').forEach(h => { let n = h.nextElementSibling, vis = false; while(n && n.tagName !== 'H4'){ if(n.classList.contains('mi') && n.style.display !== 'none') vis = true; n = n.nextElementSibling; } h.style.display = vis || !q ? '' : 'none'; });
+  const none = b.querySelector('.mn-none'); if(none) none.style.display = any ? 'none' : ''; } });
+function liveTabView(m){ setTimeout(crFitPreview, 0); return crView(m); }
 
 /* =============================================================
    BOOT + PWA
