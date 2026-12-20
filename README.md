@@ -52,6 +52,7 @@ The **Broadcast** tab turns ANKA into a control room for a live stream:
 - Preview a graphic on the phone, then **Take** it to air. A running order and a red **Hide everything** button are on the same screen.
 - Themes (Night, Daylight, Neon, Classic), scorebug at the top or bottom, your own logo, optional sound and a stream delay.
 - `index.html#control` is a big-button control page for a laptop or an OBS dock, and `index.html#commentary` gives commentators live stats and talking points.
+- Viewer graphics: fan polls with live vote bars, shout-outs from the live chat, a Scan to follow QR code, a like and share prompt and did-you-know facts. Confetti and sparks mark sixes, fours, wickets and fifties.
 - The phone links to the OBS laptop and the other screens over the same Wi-Fi with a QR code. Nothing goes over the internet.
 
 ## Files

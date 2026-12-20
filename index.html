@@ -1335,6 +1335,97 @@ html.mode-control #tabs,html.mode-commentary #tabs{display:none}
 #ovl.pos-top #ovlogo .lg{top:200px}
 .cm-ov span .ball{flex:none;width:34px;min-width:34px;justify-content:center;padding:0}
 
+
+/* ===== ANKA broadcast: premium finish and viewer graphics ===== */
+#ovfxc{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:26;pointer-events:none}
+/* scorebug: glass edge and rotating info rail */
+.sb:before{content:"";position:absolute;left:0;right:0;top:0;height:2px;z-index:6;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75) 30%,rgba(255,255,255,.2) 70%,transparent);pointer-events:none}
+.sb-rail{position:relative;margin-left:auto;width:470px;overflow:hidden;background:linear-gradient(90deg,var(--p2),var(--ink));border-top:2px solid var(--acc);box-sizing:border-box;clip-path:polygon(18px 0,100% 0,100% 100%,0 100%)}
+.sb-rail span{position:absolute;right:16px;top:0;bottom:0;display:flex;align-items:center;gap:12px;font-size:19px;font-weight:800;letter-spacing:.02em;white-space:nowrap;transform:translateY(100%);opacity:0;transition:transform .5s var(--out,ease),opacity .4s}
+.sb-rail span.on{transform:none;opacity:1}.sb-rail span.out{transform:translateY(-100%);opacity:0}
+.sb-rail b{font-size:13px;font-weight:900;letter-spacing:.14em;color:var(--acc2)}
+#ovl.pos-top .sb-rail{clip-path:polygon(0 0,100% 0,100% 100%,18px 100%)}
+/* shared: entrance and light sweep */
+.pl3,.so3,.fw3,.tv3,.ct3{position:relative;opacity:0;transition:opacity .45s,transform .65s var(--spring,ease),clip-path .6s var(--out,ease)}
+.pl3.on,.so3.on,.fw3.on,.tv3.on,.ct3.on{opacity:1;transform:none}
+.pl3.out,.so3.out,.fw3.out,.tv3.out,.ct3.out{opacity:0;transition-duration:.35s}
+.pl3.still,.so3.still,.fw3.still,.pl3.still *,.so3.still *{transition:none!important;animation:none!important}
+.pl3.still .pl-bar i{transition:width .8s var(--out,ease)!important}
+.lt3{position:relative}
+.pl3:after,.so3:after,.fw3:after,.tv3:after,.lt3:after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:28%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.32),transparent);transform:skewX(-20deg);pointer-events:none;opacity:0}
+.pl3.on:after,.so3.on:after,.fw3.on:after,.tv3.on:after,.lt3.on:after{animation:engSweep 1.1s .35s ease-out}
+@keyframes engSweep{0%{left:-40%;opacity:0}12%{opacity:1}80%{opacity:1}100%{left:110%;opacity:0}}
+.so3,.fw3{overflow:hidden}
+/* fan poll */
+#ovpoll{position:absolute;left:96px;top:150px;z-index:7}
+.pl3{width:640px;transform:translateX(-50px);clip-path:inset(0 100% 0 0);background:linear-gradient(180deg,var(--p2),var(--p1));box-shadow:0 26px 60px rgba(0,0,0,.5);border-top:6px solid var(--acc)}
+.pl3.on{clip-path:inset(0 0 0 0)}
+.pl-h{padding:20px 28px 14px;background:linear-gradient(100deg,rgba(243,147,30,.22),transparent 70%)}
+.pl-k{display:inline-block;padding:3px 10px 2px;font-size:15px;font-weight:900;letter-spacing:.16em;color:var(--ink);background:var(--accg);clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.pl-h b{display:block;margin-top:8px;font-size:44px;font-weight:900;font-stretch:62%;text-transform:uppercase;line-height:1.02}
+.pl-b{padding:6px 28px 4px}
+.pl-o{display:grid;grid-template-columns:44px 1fr auto;grid-template-rows:auto 12px;align-items:center;column-gap:14px;row-gap:6px;padding:10px 0}
+.pl-n{grid-row:1/3;display:grid;place-items:center;width:44px;height:44px;font-style:normal;font-size:24px;font-weight:900;background:rgba(255,255,255,.1);border-radius:4px}
+.pl-l{font-size:28px;font-weight:800;font-stretch:70%;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-p{font-size:34px;font-weight:900;font-stretch:66%}
+.pl-bar{grid-column:2/4;height:12px;background:rgba(255,255,255,.08);overflow:hidden;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
+.pl-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .9s var(--out,ease)}
+.pl3.on .pl-o{animation:ovRow .55s calc(.25s + var(--i) * .08s) var(--out,ease) both}
+.pl-o.win .pl-n{background:var(--accg);color:var(--ink)}.pl-o.win .pl-l,.pl-o.win .pl-p{color:var(--acc2)}
+.pl3.closed .pl-o:not(.win){opacity:.55}
+.pl-f{padding:12px 28px 18px;font-size:18px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+/* shout-out */
+#ovshout{position:absolute;left:96px;bottom:206px;z-index:5;transition:bottom .5s var(--out,ease)}
+#ovshout.up{bottom:372px}
+.so3{display:flex;align-items:stretch;max-width:980px;transform:translateY(30px) scale(.96);filter:drop-shadow(0 20px 40px rgba(0,0,0,.5))}
+.so-a{display:grid;place-items:center;width:112px;flex:none;font-size:42px;font-weight:900;color:#fff;background:linear-gradient(135deg,#7A5CFF,#2F6BEB);clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,0 100%)}
+.so-b{margin-left:-20px;padding:16px 46px 16px 44px;background:var(--paper);color:var(--ink);clip-path:polygon(20px 0,100% 0,calc(100% - 20px) 100%,0 100%)}
+.so-b small{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:900;letter-spacing:.14em;color:#5B4BD6}
+.so-b b{display:block;margin-top:4px;font-size:30px;font-weight:900;font-stretch:70%;text-transform:uppercase}
+.so-b p{margin:4px 0 0;font-size:27px;font-weight:600;line-height:1.3;max-width:760px;font-family:Archivo,Roboto,Arial,sans-serif}
+/* follow QR */
+#ovfollow{position:absolute;right:96px;bottom:372px;z-index:5}
+#ovl.pos-top #ovfollow{bottom:206px}
+.fw3{display:flex;align-items:center;gap:20px;padding:16px 26px 16px 16px;background:linear-gradient(180deg,var(--p2),var(--p1));box-shadow:0 22px 50px rgba(0,0,0,.5);border-left:6px solid var(--acc);transform:translateX(60px)}
+.fw-q{width:150px;height:150px;background:#fff;padding:6px;flex:none}.fw-q svg{display:block;width:100%;height:100%}
+.fw-t small{display:block;font-size:15px;font-weight:900;letter-spacing:.16em;color:var(--acc2)}
+.fw-t b{display:block;margin-top:6px;font-size:36px;font-weight:900;font-stretch:66%;text-transform:uppercase;max-width:330px;line-height:1.05}
+.fw-t em{display:block;margin-top:6px;font-style:normal;font-size:18px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.fw3.on .fw-q{animation:engQr 2.4s .6s ease-in-out infinite}
+@keyframes engQr{0%,100%{box-shadow:0 0 0 0 rgba(243,147,30,.0)}50%{box-shadow:0 0 0 8px rgba(243,147,30,.45)}}
+/* like and share */
+#ovcta{position:absolute;left:0;right:0;bottom:214px;z-index:8;display:flex;justify-content:center;pointer-events:none}
+#ovl.pos-top #ovcta{bottom:96px}
+.ct3{display:flex;align-items:center;gap:8px;padding:10px 30px 10px 12px;border-radius:999px;background:linear-gradient(180deg,var(--p2),var(--p1));box-shadow:0 20px 50px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.08);transform:translateY(40px) scale(.8)}
+.ct-i{display:flex;align-items:center;gap:10px;padding:10px 22px;border-radius:999px;background:rgba(255,255,255,.08);color:#fff}
+.ct-i b{font-size:26px;font-weight:900;letter-spacing:.08em;font-stretch:80%}
+.ct-i.like{background:linear-gradient(135deg,#FF5A6C,#E11D3A)}
+.ct3 em{margin-left:10px;font-style:normal;font-size:22px;font-weight:800;text-transform:uppercase;color:var(--mut);letter-spacing:.04em}
+.ct3.on .ct-i{animation:ovPopIn .6s var(--spring,ease) both}.ct3.on .ct-i:nth-child(2){animation-delay:.12s}.ct3.on .ct-i:nth-child(3){animation-delay:.24s}
+.ct3.on .ct-i.like svg{animation:engBeat 1s .8s ease-in-out 3}
+@keyframes engBeat{30%{transform:scale(1.3)}60%{transform:scale(.95)}}
+/* did you know */
+#ovtriv{position:absolute;right:96px;top:170px;z-index:7}
+.tv3{width:640px;background:var(--paper);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.5);transform:translateX(60px);clip-path:polygon(0 0,100% 0,100% 100%,22px 100%)}
+.tv3.on{clip-path:polygon(0 0,100% 0,100% 100%,22px 100%)}
+.tv-k{display:flex;align-items:center;gap:12px;padding:14px 26px;background:var(--accg);font-size:22px;font-weight:900;letter-spacing:.16em}
+.tv-k span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--acc2);font-size:22px;letter-spacing:0}
+.tv3 p{margin:0;padding:18px 26px 22px;font-size:32px;font-weight:800;line-height:1.25;font-stretch:80%}
+/* themes */
+#ovl.th-day .pl3,#ovl.th-day .fw3,#ovl.th-day .ct3{color:#0B1530}#ovl.th-day .ct-i{color:#0B1530;background:#E3E7F0}#ovl.th-day .ct-i.like{color:#fff}
+#ovl.th-day .pl-n,#ovl.th-day .pl-bar{background:#E3E7F0}#ovl.th-day .sb-rail span{color:#fff}
+#ovl.th-neon .pl3,#ovl.th-neon .fw3,#ovl.th-neon .ct3{box-shadow:0 0 0 2px rgba(0,229,255,.55),0 0 40px rgba(255,43,214,.35),0 20px 60px rgba(0,0,0,.6)}
+/* preview monitor */
+#ovl.pv .pl3,#ovl.pv .so3,#ovl.pv .fw3,#ovl.pv .tv3,#ovl.pv .ct3{opacity:1;transform:none;clip-path:none}
+/* control room */
+.eh{font-size:13px;color:var(--mut);margin:18px 0 8px;font-weight:700}
+.evs{display:flex;flex-direction:column;gap:6px}
+.ev-r{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;border-radius:12px;background:var(--s2);border:1px solid var(--line)}
+.ev-r>span{width:18px;font-weight:800;color:var(--mut)}.ev-r>b{flex:1;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-r .linkbtn{min-height:40px;min-width:44px;padding:0 10px}
+.ev-n{width:58px;min-height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--s1);color:var(--tx);text-align:center;font-size:15px;font-weight:700}
+#ovl.th-day .sb-rail{background:#0F1E40}
+
 </style>
 </head>
 <body>
@@ -5283,7 +5374,7 @@ function ovLinkPanel(){
 }
 function ovHelp(show){
   const el = $('#ovhelp'); if(!el) return; clearTimeout(OV.helpT); el.classList.toggle('on', !!show); if(!show) return;
-  el.innerHTML = `<h3>Overlay keys</h3><p>Click the overlay first (in OBS: right-click the source, then Interact).</p><table>${[['B','Scorebug on or off'],['P','Pop-ups on or off']].concat(OV_CARDS.map(c => [c[2], c[1]])).concat([['A','Cards turn by themselves'],['I','Switch innings for cards'],['Esc','Hide the card'],['L','Link a phone'],['G','Safe-area guide'],['?','This help']]).map(([k, t]) => `<tr><td><kbd>${k}</kbd></td><td>${t}</td></tr>`).join('')}</table>`;
+  el.innerHTML = `<h3>Overlay keys</h3><p>Click the overlay first (in OBS: right-click the source, then Interact).</p><table>${[['B','Scorebug on or off'],['P','Pop-ups on or off']].concat(OV_CARDS.map(c => [c[2], c[1]])).concat([['A','Cards turn by themselves'],['X','Hide everything'],['M','Ticker on or off'],['S','Logo wipe'],['F','Follow QR code'],['C','Like and share prompt'],['I','Switch innings for cards'],['Esc','Hide the card'],['L','Link a phone'],['G','Safe-area guide'],['?','This help']]).map(([k, t]) => `<tr><td><kbd>${k}</kbd></td><td>${t}</td></tr>`).join('')}</table>`;
   OV.helpT = setTimeout(() => el.classList.remove('on'), 12000);
 }
 function ovFit(){ const s = Math.min(innerWidth / 1920, innerHeight / 1080), st = $('#ovs'); if(!st) return; OV.scale = s; st.style.transform = `translate(${((innerWidth - 1920 * s) / 2).toFixed(1)}px,${((innerHeight - 1080 * s) / 2).toFixed(1)}px) scale(${s})`; }
@@ -5735,7 +5826,7 @@ function crView(m){
       <div class="obs-url">${esc(ovlUrl().replace('#overlay', '#commentary'))}</div><button class="btn sec block" style="margin-top:8px" data-a="crCopy" data-v="commentary">${IC.copy} Copy</button></div>
       <div class="card"><h2 class="sec">Stream delay</h2><p class="muted" style="font-size:13px;line-height:1.5">If your stream runs behind the ground, the score waits this long so it matches the video. Cards you pick still show at once.</p>
       <div class="chips">${[0,3,5,10,15,30].map(s => `<button class="chip ${(+OVC.delay || 0) === s ? 'on' : ''}" data-a="crSet" data-k="delay" data-v="${s}">${s ? s + ' s' : 'None'}</button>`).join('')}</div></div>
-      <div class="card"><h2 class="sec">Overlay keys</h2><p class="muted" style="font-size:13px;line-height:1.6">In the Interact window: <b>B</b> scorebug, <b>1</b>-<b>8</b>, <b>Q W E R T Y U J K</b> cards, <b>A</b> carousel, <b>M</b> ticker, <b>S</b> logo wipe, <b>X</b> hide everything, <b>Esc</b> hide the card, <b>L</b> link, <b>?</b> all keys.</p></div>`;
+      <div class="card"><h2 class="sec">Overlay keys</h2><p class="muted" style="font-size:13px;line-height:1.6">In the Interact window: <b>B</b> scorebug, <b>1</b>-<b>8</b>, <b>Q W E R T Y U J K</b> cards, <b>A</b> carousel, <b>M</b> ticker, <b>S</b> logo wipe, <b>F</b> follow QR, <b>C</b> like and share, <b>X</b> hide everything, <b>Esc</b> hide the card, <b>L</b> link, <b>?</b> all keys.</p></div>`;
   }
   return `<div class="stack cr">${head}${body}</div>`;
 }
@@ -5875,6 +5966,189 @@ document.addEventListener('input', e => { if(e.target && e.target.id === 'mnq'){
   b.querySelectorAll('h4').forEach(h => { let n = h.nextElementSibling, vis = false; while(n && n.tagName !== 'H4'){ if(n.classList.contains('mi') && n.style.display !== 'none') vis = true; n = n.nextElementSibling; } h.style.display = vis || !q ? '' : 'none'; });
   const none = b.querySelector('.mn-none'); if(none) none.style.display = any ? 'none' : ''; } });
 function liveTabView(m){ setTimeout(crFitPreview, 0); return crView(m); }
+
+
+/* =============================================================
+   FEATURES 13: ANKA BROADCAST, PREMIUM AND VIEWERS
+   Info rail on the scorebug, confetti and sparks for big moments,
+   fan polls, viewer shout-outs, follow QR, like and share prompt,
+   did-you-know facts. Fields live in anka.ovl only.
+   ============================================================= */
+Object.assign(OVC_DEF, {poll:null, shout:null, follow:false, cta:null, trivia:null, rail:true, burst:true, ctaEvery:0});
+OVC = Object.assign({}, OVC_DEF, OVC);
+Object.assign(BCP, Object.assign({pollQ:'', pollOpts:'', shName:'', shText:'', fwName:'', fwUrl:'', trivI:0}, BCP));
+Object.assign(NE, {'Engage viewers':'दर्शक सहभागिता'});
+
+/* ---------- info rail: rotating facts beside the LIVE tag ---------- */
+function railItems(m, S){
+  const i = S.phase === 'break' ? 0 : m.cur, d = S.d[i], out = []; if(!m.inns[i].openers) return out;
+  const parts = d.parts.filter(p => p.balls || p.runs), cp = parts[parts.length - 1];
+  if(cp && cp.open && S.phase === 'live') out.push(['PARTNERSHIP', `${cp.runs} (${cp.balls})`]);
+  const fw = d.fow[d.fow.length - 1]; if(fw) out.push(['LAST WICKET', `${String(fw.who).toUpperCase()} · ${fw.sc}/${fw.n}`]);
+  const x4 = d.batters.reduce((a, b) => a + b.x4, 0), x6 = d.batters.reduce((a, b) => a + b.x6, 0); if(x4 || x6) out.push(['BOUNDARIES', `${x4} FOURS · ${x6} SIXES`]);
+  const L = d.overs.slice(-3); if(L.length >= 2) out.push(['LAST ' + L.length + ' OVERS', `${L.reduce((a, o) => a + o.runs, 0)}/${L.reduce((a, o) => a + o.wk, 0)}`]);
+  if(i === 1 && S.phase === 'live' && d.legal) out.push(['WIN CHANCES', `${esc(ovT(m, m.inns[1].bat).ini)} ${Math.round(winChance(m, S) * 100)}%`]);
+  if(d.ex.total) out.push(['EXTRAS', String(d.ex.total)]);
+  return out;
+}
+function railPaint(){
+  if(MODE !== 'overlay') return; const top = document.querySelector('#ovbug .sb-top'); if(!top) return;
+  let r = top.querySelector('.sb-rail'); const m = ovM(); if(!m || OVC.rail === false){ if(r) r.remove(); return; }
+  const items = railItems(m, sum(m)); if(!items.length){ if(r) r.remove(); return; }
+  if(!r){ r = document.createElement('div'); r.className = 'sb-rail cx'; top.appendChild(r); }
+  const it = items[(OV.railI || 0) % items.length], key = it.join('|'); if(r._k === key) return; r._k = key;
+  const span = document.createElement('span'); span.innerHTML = `<b>${it[0]}</b>${it[1]}`; r.appendChild(span);
+  const old = [...r.children].slice(0, -1); old.forEach(o => { o.classList.add('out'); setTimeout(() => o.remove(), 500); });
+  void span.offsetWidth; span.classList.add('on');
+}
+setInterval(() => { if(MODE === 'overlay'){ OV.railI = (OV.railI || 0) + 1; railPaint(); } }, 5500);
+
+/* ---------- confetti and sparks ---------- */
+const FX = {parts:[], run:false};
+function fxCanvas(){ let c = document.getElementById('ovfxc'); const st = $('#ovs'); if(!c && st){ c = document.createElement('canvas'); c.id = 'ovfxc'; c.width = 1920; c.height = 1080; st.appendChild(c); } return c; }
+function fxAt(sel){ const el = document.querySelector(sel), st = $('#ovs'); if(!el || !st) return null; const r = el.getBoundingClientRect(), s = st.getBoundingClientRect(), k = OV.scale || 1; return {x:(r.left + r.width / 2 - s.left) / k, y:(r.top + r.height / 2 - s.top) / k}; }
+function fxBurst(kind){
+  if(MODE !== 'overlay' || OV.preview || OVC.burst === false) return; const c = fxCanvas(); if(!c) return;
+  const m = ovM(), tc = m ? ovT(m, m.inns[m.cur].bat).color : '#2F6BEB';
+  const pal = {six:[tc, '#4C8DFF', '#FFFFFF', '#FFB84D'], four:['#FFB84D', '#F3931E', '#FFFFFF', tc], wk:['#FF3B4E', '#FF8A96', '#FFFFFF'], ms:['#F6C46E', '#FFF0CF', '#E08A26', '#FFFFFF'], st:['#F6C46E', tc, '#FFFFFF', '#4C8DFF', '#FF3B4E']}[kind] || ['#fff'];
+  const at = fxAt('#ovbug .sb-sc') || {x:480, y:980}, add = (x, y, vx, vy, n, conf) => { for(let k = 0; k < n; k++){ const a = Math.random() * Math.PI * 2, sp = Math.random();
+    FX.parts.push({x, y, vx:vx + (conf ? (Math.random() - .5) * 9 : Math.cos(a) * sp * 15), vy:vy + (conf ? -Math.random() * 6 : Math.sin(a) * sp * 15), g:conf ? .32 : .22, r:Math.random() * 6.28, vr:(Math.random() - .5) * .4,
+      w:conf ? 10 + Math.random() * 10 : 3 + Math.random() * 4, h:conf ? 6 + Math.random() * 8 : 3 + Math.random() * 4, c:pal[k % pal.length], life:conf ? 150 + Math.random() * 60 : 50 + Math.random() * 30, t:0, conf, drag:conf ? .985 : .95}); } };
+  if(kind === 'four') add(at.x, at.y, 0, -4, 90, false);
+  else if(kind === 'wk'){ add(at.x, at.y, 0, -5, 120, false); }
+  else if(kind === 'six'){ add(80, 1080, 9, -26, 90, true); add(1840, 1080, -9, -26, 90, true); add(at.x, at.y, 0, -6, 60, false); }
+  else { for(let k = 0; k < 8; k++) add(240 * k + 120, -20, 0, 4, 22, true); if(kind === 'st'){ add(80, 1080, 10, -28, 80, true); add(1840, 1080, -10, -28, 80, true); } }
+  if(!FX.run){ FX.run = true; requestAnimationFrame(fxTick); }
+}
+function fxTick(){
+  const c = document.getElementById('ovfxc'); if(!c){ FX.run = false; return; } const x = c.getContext('2d'); x.clearRect(0, 0, 1920, 1080);
+  FX.parts = FX.parts.filter(p => p.t < p.life);
+  FX.parts.forEach(p => { p.t++; p.vx *= p.drag; p.vy = p.vy * p.drag + p.g; p.x += p.vx; p.y += p.vy; p.r += p.vr; const a = Math.max(0, 1 - p.t / p.life);
+    x.save(); x.globalAlpha = p.conf ? Math.min(1, a * 2) : a; x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c;
+    if(p.conf) x.fillRect(-p.w / 2, -p.h / 2 * Math.abs(Math.cos(p.t / 6)), p.w, p.h * Math.abs(Math.cos(p.t / 6)) + 1);
+    else { x.shadowColor = p.c; x.shadowBlur = 12; x.beginPath(); x.arc(0, 0, p.w, 0, 7); x.fill(); } x.restore(); });
+  if(FX.parts.length) requestAnimationFrame(fxTick); else { FX.run = false; x.clearRect(0, 0, 1920, 1080); }
+}
+{ const pn = ovPopNext; ovPopNext = function(){ const p = OV.popQ[0]; const r = pn(); if(p && OV.popOn) fxBurst(p.cls); return r; }; }
+
+/* ---------- viewer graphics: HTML builders (overlay and preview) ---------- */
+function pollHTML(P){
+  if(!P || !P.opts || !P.opts.length) return '';
+  const tot = P.votes.reduce((a, b) => a + (+b || 0), 0), mx = Math.max(...P.votes.map(v => +v || 0)), nums = P.opts.map((o, k) => k + 1);
+  return `<div class="pl3${P.close ? ' closed' : ''}"><div class="pl-h"><span class="pl-k">${P.close ? 'POLL RESULT' : 'FAN POLL'}</span><b>${esc(P.q || 'Your call')}</b></div>
+    <div class="pl-b">${P.opts.map((o, k) => { const v = +P.votes[k] || 0, pc = tot ? Math.round(v / tot * 100) : 0, win = P.close && tot && v === mx;
+      return `<div class="pl-o${win ? ' win' : ''}" style="--i:${k}"><i class="pl-n">${k + 1}</i><span class="pl-l">${esc(o)}</span><b class="pl-p num">${tot ? pc + '%' : ''}</b><div class="pl-bar"><i style="width:${tot ? Math.max(2, pc) : 0}%"></i></div></div>`; }).join('')}</div>
+    <div class="pl-f">${P.close ? `${plural(tot, 'vote')} · thank you for voting` : `Vote in the live chat: type ${nums.slice(0, -1).join(', ')}${nums.length > 1 ? ' or ' + nums[nums.length - 1] : ''}${tot ? ' · ' + plural(tot, 'vote') + ' so far' : ''}`}</div></div>`;
+}
+function shoutHTML(Sh){
+  if(!Sh || !(Sh.text || Sh.name)) return ''; const ini = String(Sh.name || '?').trim().split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase() || '?';
+  return `<div class="so3"><div class="so-a">${esc(ini)}</div><div class="so-b"><small>${IC_CHAT} FROM THE LIVE CHAT</small><b>${esc(Sh.name || 'A viewer')}</b><p>${esc(Sh.text || '')}</p></div></div>`;
+}
+function qrSVG(text){
+  try { const q = QR.encode(Array.from(new TextEncoder().encode(text)), 'M'), n = q.size; let d = '';
+    for(let y = 0; y < n; y++) for(let x = 0; x < n; x++) if(q.mod[y][x]) d += `M${x} ${y}h1v1h-1z`;
+    return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#0B1020"/></svg>`; } catch(e){ return ''; }
+}
+function followHTML(){
+  const url = String(OVC.followUrl || BCP.fwUrl || '').trim(), name = String(OVC.followName || BCP.fwName || '').trim(); if(!OVC.follow || !url) return '';
+  return `<div class="fw3"><div class="fw-q">${qrSVG(url)}</div><div class="fw-t"><small>SCAN TO FOLLOW</small><b>${esc(name || 'Our page')}</b><em>Every match live, free</em></div></div>`;
+}
+function ctaHTML(){ return `<div class="ct3"><span class="ct-i like">${IC_HEART}<b>LIKE</b></span><span class="ct-i">${IC_SHARE}<b>SHARE</b></span><span class="ct-i">${IC_BELL}<b>FOLLOW</b></span><em>for every ball, live</em></div>`; }
+function triviaHTML(T){ return T && T.text ? `<div class="tv3"><div class="tv-k"><span>?</span>DID YOU KNOW</div><p>${esc(T.text)}</p></div>` : ''; }
+const IC_CHAT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>';
+const IC_HEART = '<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>';
+const IC_SHARE = '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+const IC_BELL = '<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zM18 16v-5a6 6 0 0 0-4.5-5.8V4.5a1.5 1.5 0 0 0-3 0v.7A6 6 0 0 0 6 11v5l-2 2v1h16v-1z"/></svg>';
+
+/* ---------- overlay: layers ---------- */
+function engPaint(){
+  if(MODE !== 'overlay') return; const st = $('#ovs'); if(!st) return; const m = ovM();
+  const lay = id => { let el = document.getElementById(id); if(!el){ el = document.createElement('div'); el.id = id; st.insertBefore(el, $('#ovpop')); } return el; };
+  const put = (el, html, id) => { if(el._h === html) return; const same = el._id === id && id && el.firstChild && html; el._h = html; el._id = id;
+    if(!html){ const f = el.firstChild; if(f){ f.classList.add('out'); setTimeout(() => { if(!el._h) el.innerHTML = ''; }, 500); } return; }
+    el.innerHTML = html; const f = el.firstChild; if(!f) return; if(same){ f.classList.add('on', 'still'); return; } void f.offsetWidth; f.classList.add('on'); ovSound('soft'); };
+  const P = OVC.poll && OVC.poll.show !== false ? OVC.poll : null;
+  put(lay('ovpoll'), m && P ? pollHTML(P) : '', P ? P.id : '');
+  put(lay('ovshout'), m && OVC.shout ? shoutHTML(OVC.shout) : '', OVC.shout ? JSON.stringify(OVC.shout) : '');
+  $('#ovshout').classList.toggle('up', !!OVC.lower);
+  put(lay('ovfollow'), m ? followHTML() : '', 'f');
+  lay('ovcta'); lay('ovtriv');
+  if(OVC.cta && OVC.cta.id !== OV.ctaSeen){ OV.ctaSeen = OVC.cta.id; if(Date.now() - (OVC.cta.t || 0) < 15000) engOnce('ovcta', ctaHTML(), 7000); }
+  if(OVC.trivia && OVC.trivia.id !== OV.trivSeen){ OV.trivSeen = OVC.trivia.id; if(Date.now() - (OVC.trivia.t || 0) < 15000) engOnce('ovtriv', triviaHTML(OVC.trivia), 9000); }
+  railPaint();
+}
+function engOnce(id, html, ms){ const el = $('#' + id); if(!el || !html) return; el.innerHTML = html; const f = el.firstChild; void f.offsetWidth; f.classList.add('on'); ovSound('pop');
+  clearTimeout(el._t); el._t = setTimeout(() => { f.classList.add('out'); setTimeout(() => { if(f.parentNode) f.remove(); }, 600); }, ms); }
+{ const r1 = ovRender; ovRender = function(){ r1(); if(MODE === 'overlay'){ engPaint(); } }; }
+setInterval(() => { if(MODE !== 'overlay' || !+OVC.ctaEvery) return; const now = Date.now(); if(!OV.ctaLast) OV.ctaLast = now; if(now - OV.ctaLast >= OVC.ctaEvery * 60000){ OV.ctaLast = now; engOnce('ovcta', ctaHTML(), 7000); } }, 5000);
+document.addEventListener('keydown', e => { if(MODE !== 'overlay' || OV.preview || (e.target.closest && e.target.closest('textarea,input')) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toUpperCase();
+  if(k === 'F') ovlSetCtl({follow:!OVC.follow});
+  else if(k === 'C') ovlSetCtl({cta:{id:uid(), t:Date.now()}});
+  else return; e.preventDefault(); }, true);
+
+/* ---------- preview monitor shows them too ---------- */
+{ const pv = crPreviewHTML; crPreviewHTML = function(m, S, patch){ const h = pv(m, S, patch); const keep = OVC; OVC = Object.assign({}, OVC, patch || {}); let x = '';
+  try { const P = OVC.poll && OVC.poll.show !== false ? OVC.poll : null;
+    x = (P ? `<div id="ovpoll">${pollHTML(P).replace('class="pl3', 'class="pl3 on')}</div>` : '') + (OVC.shout ? `<div id="ovshout"${OVC.lower ? ' class="up"' : ''}>${shoutHTML(OVC.shout).replace('class="so3', 'class="so3 on')}</div>` : '')
+      + (OVC.follow ? `<div id="ovfollow">${followHTML().replace('class="fw3', 'class="fw3 on')}</div>` : '')
+      + (patch && patch.cta ? `<div id="ovcta">${ctaHTML().replace('class="ct3', 'class="ct3 on')}</div>` : '') + (patch && patch.trivia ? `<div id="ovtriv">${triviaHTML(patch.trivia).replace('class="tv3', 'class="tv3 on')}</div>` : ''); } catch(e){}
+  OVC = keep; return h.replace('<div class="ov-bug', x + '<div class="ov-bug'); }; }
+
+/* ---------- control room: engage viewers ---------- */
+function pollPresets(m){
+  const S = sum(m), d = S.d[m.cur], top = d.batters.slice().sort((a, b) => b.r - a.r).slice(0, 2).map(b => b.name).concat(d.bowlers.slice().sort((a, b) => b.w - a.w || a.r - b.r).slice(0, 1).map(b => b.name));
+  const both = [0, 1].filter(i => m.inns[i].openers).map(i => S.d[i]); const all = []; both.forEach(x => { x.batters.forEach(b => all.push({n:b.name, s:b.r})); x.bowlers.forEach(b => all.push({n:b.name, s:b.w * 20})); });
+  const potmC = [...new Map(all.sort((a, b) => b.s - a.s).map(z => [z.n, z])).values()].slice(0, 3).map(z => z.n);
+  return [['win', 'Who will win?', [m.teams.A.name, m.teams.B.name]], ['ball', 'What comes next ball?', ['Dot ball', 'One or two', 'Boundary', 'Wicket']],
+    ['potm', 'Player of the match?', potmC.length >= 2 ? potmC : top], ['score', S.phase === 'live' && m.cur === 1 ? 'Will they chase it?' : 'Total score?', S.phase === 'live' && m.cur === 1 ? ['Yes, easily', 'Yes, last over', 'No'] : ['Under ' + Math.round((d.legal ? d.runs / d.legal * d.maxBalls : 60) - 10), 'Around ' + Math.round(d.legal ? d.runs / d.legal * d.maxBalls : 60), 'Over ' + Math.round((d.legal ? d.runs / d.legal * d.maxBalls : 60) + 10)]]];
+}
+function engCard(m){
+  const P = OVC.poll, f = CR.f, v = (k) => esc(f[k] != null ? f[k] : BCP[k]);
+  const votes = P ? P.opts.map((o, k) => `<div class="ev-r"><span class="num">${k + 1}</span><b>${esc(o)}</b><button class="linkbtn" data-a="engVote" data-v="${k}:-1" aria-label="Take one vote off">−</button><input class="ev-n" type="number" inputmode="numeric" min="0" value="${+P.votes[k] || 0}" data-a="engVoteSet" data-v="${k}" aria-label="Votes for ${esc(o)}"><button class="linkbtn" data-a="engVote" data-v="${k}:1">+1</button><button class="linkbtn" data-a="engVote" data-v="${k}:5">+5</button></div>`).join('') : '';
+  return `<div class="card"><h2 class="sec">Engage viewers</h2>
+    <h4 class="eh">Fan poll</h4><div class="chips">${pollPresets(m).map(p => `<button class="chip" data-a="engPreset" data-v="${p[0]}">${esc(p[1])}</button>`).join('')}</div>
+    <label class="f" style="margin-top:10px"><span>Question</span><input data-cf="pollQ" id="eng-q" value="${v('pollQ')}" placeholder="Who will win?"></label>
+    <label class="f"><span>Answers, one per line</span><textarea data-cf="pollOpts" id="eng-o" rows="3" placeholder="Answer 1&#10;Answer 2">${v('pollOpts')}</textarea></label>
+    <div class="two"><button class="btn sec" data-a="engPollShow">${P ? 'Start a new poll' : 'Show the poll'}</button><button class="btn sec" data-a="engPollOff" ${P ? '' : 'disabled'}>Hide the poll</button></div>
+    ${P ? `<p class="muted" style="font-size:12.5px;margin:10px 0 6px">Count the numbers people type in your live chat, then add them here. The bars move live.</p><div class="evs">${votes}</div>
+      <button class="btn ${P.close ? 'sec' : ''} block" style="margin-top:8px" data-a="engPollClose">${P.close ? 'Open voting again' : 'Show the result'}</button>` : ''}
+    <h4 class="eh">Shout-out from the live chat</h4>
+    <label class="f"><span>Viewer name</span><input data-cf="shName" value="${v('shName')}" placeholder="Like: Sita from Dhangadhi"></label>
+    <label class="f"><span>Their comment</span><textarea data-cf="shText" rows="2" placeholder="Paste the comment here">${v('shText')}</textarea></label>
+    <div class="two"><button class="btn sec" data-a="engShout">Show on stream</button><button class="btn sec" data-a="engShoutOff" ${OVC.shout ? '' : 'disabled'}>Hide it</button></div>
+    <h4 class="eh">Follow QR code</h4>
+    <label class="f"><span>Page name</span><input data-cf="fwName" value="${v('fwName')}" placeholder="Like: Our Cricket Live"></label>
+    <label class="f"><span>Link to your page</span><input data-cf="fwUrl" type="url" inputmode="url" value="${v('fwUrl')}" placeholder="https://facebook.com/yourpage"></label>
+    <div class="two"><button class="btn sec" data-a="engFollow">${OVC.follow ? 'Update the QR code' : 'Show the QR code'}</button><button class="btn sec" data-a="engFollowOff" ${OVC.follow ? '' : 'disabled'}>Hide it</button></div>
+    <h4 class="eh">Quick prompts</h4>
+    <div class="two"><button class="btn sec" data-a="engCta">Like and share</button><button class="btn sec" data-a="engTrivia">Did you know</button></div>
+    <div class="chips" style="margin-top:8px"><span class="muted" style="font-size:13px;align-self:center">Like and share by itself:</span>${[[0,'Off'],[10,'Every 10 min'],[20,'Every 20 min']].map(([n, l]) => `<button class="chip ${(+OVC.ctaEvery || 0) === n ? 'on' : ''}" data-a="crSet" data-k="ctaEvery" data-v="${n}">${l}</button>`).join('')}</div>
+    <h4 class="eh">Finish</h4>
+    <label class="cr-sw"><input type="checkbox" data-a="crToggle" data-v="rail" ${OVC.rail !== false ? 'checked' : ''}> Rotating facts beside the LIVE tag</label>
+    <label class="cr-sw"><input type="checkbox" data-a="crToggle" data-v="burst" ${OVC.burst !== false ? 'checked' : ''}> Confetti and sparks for sixes, fours, wickets and fifties</label></div>`;
+}
+{ const cv = crView; crView = function(m){ const h = cv(m); if(!m || CR.tab !== 'gfx') return h; const i = h.indexOf('<div class="card"><h2 class="sec">Captions</h2>'); return i < 0 ? h : h.slice(0, i) + engCard(m) + h.slice(i); }; }
+const pollOpts = () => String(CR.f.pollOpts != null ? CR.f.pollOpts : BCP.pollOpts).split(/\n|,/).map(s => s.trim()).filter(Boolean).slice(0, 5);
+XACT.engPreset = (el, v) => { const m = M() || ovM(); const p = pollPresets(m).find(x => x[0] === v); if(!p) return; CR.f.pollQ = BCP.pollQ = p[1]; CR.f.pollOpts = BCP.pollOpts = p[2].join('\n'); bcSave(); crRefresh(); };
+XACT.engPollShow = () => { const o = pollOpts(); if(o.length < 2){ toast('Add at least two answers', 'bad'); return; } const q = String(CR.f.pollQ != null ? CR.f.pollQ : BCP.pollQ).trim() || 'Your call';
+  crPick({poll:{id:uid(), q, opts:o, votes:o.map(() => 0), close:false}}, 'Fan poll'); };
+XACT.engPollOff = () => crTake({poll:null});
+const pollNow = () => OVC.poll || (CR.pv && CR.pv.poll);
+function pollSet(fn){ const P = pollNow(); if(!P) return; const n = JSON.parse(JSON.stringify(P)); fn(n); if(OVC.poll && OVC.poll.id === P.id) ovlSetCtl({poll:n}); else { CR.pv = Object.assign({}, CR.pv, {poll:n}); crRefresh(); } }
+XACT.engVoteSet = () => {};
+XACT.engVote = (el, v) => { const [k, d] = v.split(':').map(Number); pollSet(P => { P.votes[k] = Math.max(0, (+P.votes[k] || 0) + d); }); };
+XACT.engPollClose = () => pollSet(P => { P.close = !P.close; });
+document.addEventListener('change', e => { const el = e.target; if(el && el.dataset && el.dataset.a === 'engVoteSet'){ const k = +el.dataset.v, n = Math.max(0, parseInt(el.value, 10) || 0); pollSet(P => { P.votes[k] = n; }); } });
+XACT.engShout = () => { const name = String(CR.f.shName != null ? CR.f.shName : BCP.shName).trim(), text = String(CR.f.shText != null ? CR.f.shText : BCP.shText).trim(); if(!text && !name){ toast('Paste a comment first', 'bad'); return; } crPick({shout:{name, text}}, 'Shout-out'); };
+XACT.engShoutOff = () => crTake({shout:null});
+XACT.engFollow = () => { const url = String(CR.f.fwUrl != null ? CR.f.fwUrl : BCP.fwUrl).trim(), name = String(CR.f.fwName != null ? CR.f.fwName : BCP.fwName).trim(); if(!url){ toast('Add the link to your page first', 'bad'); return; } crPick({follow:true, followUrl:url, followName:name}, 'Follow QR code'); };
+XACT.engFollowOff = () => crTake({follow:false});
+XACT.engCta = () => crTake({cta:{k:'cta'}});
+XACT.engTrivia = () => { const m = M() || ovM(); if(!m) return; const S = sum(m), L = commPoints(m, S, S.phase === 'break' ? 0 : m.cur); if(!L.length){ toast('Facts build up once play starts', 'bad'); return; }
+  BCP.trivI = ((+BCP.trivI || 0) + 1) % L.length; bcSave(); crPick({trivia:{text:L[BCP.trivI]}}, 'Did you know'); };
+{ const ct = crTake; crTake = function(p, label){ const q = Object.assign({}, p); if(q.cta) q.cta = Object.assign({}, q.cta, {id:uid(), t:Date.now()}); if(q.trivia) q.trivia = Object.assign({}, q.trivia, {id:uid(), t:Date.now()}); return ct(q, label); }; }
+{ const oa = crOnAir; crOnAir = function(){ const b = [oa()]; if(OVC.poll) b.unshift(OVC.poll.close ? 'Poll result' : 'Fan poll'); if(OVC.shout) b.unshift('Shout-out'); if(OVC.follow) b.unshift('Follow QR'); return b.join(' · '); }; }
 
 /* =============================================================
    BOOT + PWA
