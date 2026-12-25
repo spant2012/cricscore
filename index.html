@@ -5480,7 +5480,7 @@ function ovBoot(){
 /* =============================================================
    SCORER SIDE: OBS sheet (show cards, link the laptop, set-up)
    ============================================================= */
-const ovlUrl = () => { const u = location.href.split('#')[0].split('?')[0]; return u + '#overlay'; };
+const ovlUrl = () => { const u = window.ANKA_WEB || location.href.split('#')[0].split('?')[0]; return u + '#overlay'; };
 SHEETS.obs = (m, x) => {
   const on = k => OVC.card === k ? 'on' : '', st = LK.st, open = linkOpen() && LK.role === 'phone';
   const stx = open ? (st === 'drop' ? 'Linked, signal weak' : 'Linked to the OBS laptop') : st === 'making' ? 'Making the reply code…' : st === 'reply' ? 'Waiting for the laptop' : st === 'lost' ? 'Link lost' : st === 'error' ? 'Could not link' : 'Not linked';

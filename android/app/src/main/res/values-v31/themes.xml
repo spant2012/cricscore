@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Anka" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/anka_bg</item>
+        <item name="android:colorBackground">@color/anka_bg</item>
+        <item name="android:statusBarColor">@color/anka_bg</item>
+        <item name="android:navigationBarColor">@color/anka_bg</item>
+        <item name="android:colorAccent">#F3931E</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowSplashScreenBackground">@color/anka_bg</item>
+    </style>
+</resources>

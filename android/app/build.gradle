@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Version comes from the build number on GitHub, so every new APK installs over the last one.
+def runNo = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+
+android {
+    namespace 'np.com.rabbitsolutions.anka'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'np.com.rabbitsolutions.anka'
+        minSdk 24
+        targetSdk 35
+        versionCode runNo
+        versionName "1.0.${runNo}"
+    }
+
+    signingConfigs {
+        release {
+            def ks = System.getenv('ANKA_KEYSTORE_FILE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('ANKA_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANKA_KEY_ALIAS') ?: 'anka'
+                keyPassword System.getenv('ANKA_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('ANKA_KEYSTORE_FILE')) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    androidResources {
+        // Keep the web app files exactly as they are.
+        noCompress += ['html', 'js', 'png']
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.core:core:1.13.1'
+}

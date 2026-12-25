@@ -1,0 +1,102 @@
+name: Android app
+
+# Builds the ANKA Android app (APK) from index.html and puts it at a fixed download link:
+# https://github.com/spant2012/cricscore/releases/download/android/ANKA.apk
+on:
+  push:
+    branches: [claude/project-thread-n295o6, claude/project-thread-jwfoeb]
+    paths: [index.html, 'icon-*.png', 'android/**', .github/workflows/android.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Put the web app inside the Android app
+        run: |
+          WWW=android/app/src/main/assets/www
+          cp index.html "$WWW/index.html"
+          cp icon-*.png "$WWW/"
+          # Load the phone bridge before anything else on the page.
+          python3 - "$WWW/index.html" <<'PY'
+          import sys
+          p = sys.argv[1]
+          s = open(p, encoding='utf8').read()
+          tag = '<meta charset="utf-8">'
+          assert tag in s, 'charset tag not found'
+          s = s.replace(tag, tag + '\n<script src="anka-native.js"></script>', 1)
+          open(p, 'w', encoding='utf8').write(s)
+          PY
+          grep -c 'anka-native.js' "$WWW/index.html"
+
+      - name: Signing key
+        id: key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANKA_KEYSTORE_B64 }}
+        run: |
+          # With the key stored as a repository secret the build signs and publishes itself.
+          # Without it, the build is left unsigned for signing with the private key kept off GitHub.
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/anka.jks"
+            echo "ANKA_KEYSTORE_FILE=$RUNNER_TEMP/anka.jks" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build the APK
+        working-directory: android
+        env:
+          ANKA_KEYSTORE_PASSWORD: ${{ secrets.ANKA_KEYSTORE_PASSWORD }}
+          ANKA_KEY_ALIAS: anka
+        run: gradle --no-daemon assembleRelease
+
+      - name: Check the APK
+        run: |
+          ls -l android/app/build/outputs/apk/release/
+          APK=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump badging "$APK" | head -4
+          if [ "${{ steps.key.outputs.signed }}" = "true" ]; then "$BT/apksigner" verify --print-certs "$APK" | head -3; fi
+          mkdir -p out && cp "$APK" out/ANKA.apk
+
+      - name: Keep the build
+        uses: actions/upload-artifact@v4
+        with:
+          name: anka-apk-${{ steps.key.outputs.signed == 'true' && 'signed' || 'unsigned' }}
+          path: out/ANKA.apk
+          retention-days: 14
+
+      - name: Publish the download
+        if: steps.key.outputs.signed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER="1.0.${{ github.run_number }}"
+          NOTES="ANKA cricket scorer for Android, version $VER.
+
+          Download ANKA.apk on your phone, open it and allow your browser to install apps when asked. New versions install over the old one and keep your matches."
+          if gh release view android >/dev/null 2>&1; then
+            gh release edit android --title "ANKA for Android $VER" --notes "$NOTES"
+          else
+            gh release create android --target "$GITHUB_SHA" --title "ANKA for Android $VER" --notes "$NOTES" --latest
+          fi
+          gh release upload android out/ANKA.apk --clobber

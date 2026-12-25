@@ -1,0 +1,9 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.jks
+*.keystore
+# Filled in by the build from the web app at the repo root
+app/src/main/assets/www/index.html
+app/src/main/assets/www/*.png
