@@ -85,6 +85,17 @@ jobs:
           path: out/ANKA.apk
           retention-days: 14
 
+      - name: Hand over the unsigned build for signing
+        if: steps.key.outputs.signed != 'true'
+        run: |
+          # An unsigned APK cannot be installed. It is kept on its own branch only so it can be
+          # signed with the private ANKA key and then published as the download.
+          mkdir hand && cp out/ANKA.apk hand/ANKA-unsigned.apk && cd hand
+          echo "Unsigned build ${{ github.run_number }} from ${GITHUB_SHA::7}. Not installable until signed." > README.txt
+          git init -q -b android-build && git add . 
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Unsigned ANKA build ${{ github.run_number }} from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" android-build
+
       - name: Publish the download
         if: steps.key.outputs.signed == 'true'
         env:
